@@ -11,12 +11,24 @@ Parametrische, 3D-druckbare Transportbox für Tiny Whoops mit Platz für Ladeger
 | Air75 + BETAFPV | 164 × 135 × 46 |
 | Air75 + VIFLY WhoopStor 3 | 173 × 147 × 57 |
 
+## Konfigurator
+
+Drohne, Ladegerät und Akku wählen, die Box in 3D ansehen und die Druckdateien als ZIP laden. Zum Ansehen auf dem eigenen Rechner braucht es Node.js:
+
+```
+node werkzeuge/server.cjs
+```
+
+Danach http://localhost:8123 öffnen. Die Seite besteht nur aus statischen Dateien und läuft auf jedem Webspace.
+
 ## Inhalt
 
+- `index.html`, `konfigurator/`: die Webseite
 - `webseite/`: Vorschaubilder, 3D-Modelle (GLB), Druckdateien (STL) und `daten.json` für alle 36 Kombinationen
 - `webseite/PARAMETER.md`: alle Eingaben, Bereiche, Gerätemaße und Formeln
 - `modell/`: Quelldateien des parametrischen Modells (Partdown 3, für 3D Builds). Maße stehen in `masse.part.txt`, Geräte in `geraete.part.txt`
-- `werkzeuge/`: Skripte für Export und Kollisionsprüfung, zum Nachlesen. Sie brauchen den Kernel von 3D Builds, der nicht in diesem Repo liegt
+- `CLAUDE.md`: Vorgaben und Ablauf für die Weiterarbeit mit Claude
+- `werkzeuge/`: `server.cjs` für die lokale Ansicht, dazu Skripte für Export und Kollisionsprüfung zum Nachlesen. Diese brauchen den Kernel von 3D Builds, der nicht in diesem Repo liegt
 
 ## Drucken
 

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whoop-Transportbox zum Selberdrucken</title>
+<meta name="description" content="Drohne, Ladegerät und Akku wählen und die passende Transportbox als Druckdateien herunterladen.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='20' rx='5' fill='%2337525a'/%3E%3Crect x='12' y='13' width='8' height='9' rx='2' fill='%23f07a2a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="konfigurator/stil.css">
+</head>
+<body>
+<main>
+  <section class="buehne" aria-label="3D-Vorschau">
+    <canvas id="leinwand" tabindex="0" role="img" aria-label="3D-Modell der Box. Mit den Pfeiltasten drehen, mit Plus und Minus zoomen."></canvas>
+    <img id="ersatzbild" alt="Vorschau der Box" hidden>
+    <p id="status" role="status"></p>
+    <div class="steuerung">
+      <button id="klappe" type="button">Deckel schließen</button>
+      <label class="schalter"><input id="inhalt" type="checkbox" checked> Inhalt zeigen</label>
+      <button id="ansicht" type="button">Ansicht zurücksetzen</button>
+    </div>
+  </section>
+
+  <form class="wahl" id="wahl">
+    <header>
+      <h1>Whoop-Transportbox</h1>
+      <p>Wähl deine Ausrüstung. Die Box passt sich an, die Druckdateien lädst du unten herunter.</p>
+    </header>
+
+    <fieldset>
+      <legend>Drohne</legend>
+      <div class="karten" id="drohnen"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ladegerät</legend>
+      <div class="karten" id="ladegeraete"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Akku</legend>
+      <div id="akkus"></div>
+      <div class="akku-info">
+        <img id="akkubild" alt="">
+        <p id="akkutext"></p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Farben</legend>
+      <p class="klein">Nur für die Vorschau, die Farbe bestimmt dein Filament.</p>
+      <div class="farbzeile"><span id="fb">Box</span><div class="farben" id="farbe-box" role="radiogroup" aria-labelledby="fb"></div></div>
+      <div class="farbzeile"><span id="ft">Kleinteile</span><div class="farben" id="farbe-teile" role="radiogroup" aria-labelledby="ft"></div></div>
+    </fieldset>
+
+    <section class="ergebnis" aria-labelledby="ergebnis-titel">
+      <h2 id="ergebnis-titel">Deine Box</h2>
+      <p id="name"></p>
+      <dl class="masse" id="masse"></dl>
+      <ul class="hinweise" id="hinweise"></ul>
+      <button id="zip" type="button" class="haupt">Alle Druckdateien laden</button>
+      <p class="klein" id="zipstatus" role="status">ZIP mit fünf Bauteilen und dem Teststück</p>
+
+      <h3>Einzelne Teile</h3>
+      <ul class="teile" id="teile"></ul>
+
+      <h3>Zuerst das Teststück</h3>
+      <p>Zwei kleine Teile zeigen, ob Akkuhalt und Gewinde bei deinem Drucker passen.</p>
+      <ul class="teile" id="test"></ul>
+
+      <h3>Drucken und zusammenbauen</h3>
+      <ul class="liste">
+        <li>PETG mit 0,4-mm-Düse, ohne Stützen. Die Dateien liegen schon richtig herum.</li>
+        <li>Dazu brauchst du drei Senkkopfschrauben M3 × 30: zwei für die Scharniere, eine für den Verschluss.</li>
+        <li>Lade Akkus nie in der geschlossenen Box.</li>
+      </ul>
+    </section>
+  </form>
+</main>
+<noscript>Diese Seite braucht JavaScript.</noscript>
+<script src="konfigurator/betrachter.js"></script>
+<script src="konfigurator/app.js"></script>
+</body>
+</html>

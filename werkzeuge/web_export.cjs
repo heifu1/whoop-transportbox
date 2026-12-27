@@ -57,6 +57,19 @@ function glb(ts) {
   return Buffer.concat([head, h(js.length, 0x4E4F534A), js, h(off, 0x004E4942), ...bins]);
 }
 
+// Ein Bauteil in Lage der geschlossenen Box, Millimeter, Z oben, fuer den Betrachter der Webseite
+function szene(b) {
+  const nv = b.P.length / 3, M = b.M, P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < nv; i++) { const p = b.P.subarray(i * 3, i * 3 + 3), n = b.N.subarray(i * 3, i * 3 + 3), w = [0, 1, 2].map(k => M[k] * n[0] + M[4 + k] * n[1] + M[8 + k] * n[2]), l = Math.hypot(...w) || 1; for (let k = 0; k < 3; k++) { const v = Math.fround(M[k] * p[0] + M[4 + k] * p[1] + M[8 + k] * p[2] + M[12 + k]); P[i * 3 + k] = v; lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); N[i * 4 + k] = Math.round(w[k] / l * 127); } }
+  const g = new Map(); b.col.forEach((c, t) => { const k = c.join(); if (!g.has(k)) g.set(k, []); g.get(k).push(b.I[t * 3], b.I[t * 3 + 1], b.I[t * 3 + 2]); });
+  const bins = [], views = [], acc = []; let off = 0; const add = (a, o, target) => { const x = Buffer.from(a.buffer, a.byteOffset, a.byteLength), pad = Buffer.alloc((4 - x.length % 4) % 4); views.push({ buffer: 0, byteOffset: off, byteLength: x.length, target, ...(o.stride ? { byteStride: o.stride } : {}) }); delete o.stride; off += x.length + pad.length; bins.push(x, pad); acc.push({ bufferView: views.length - 1, ...o }); return acc.length - 1; };
+  const a = { POSITION: add(P, { componentType: 5126, count: nv, type: 'VEC3', min: lo, max: hi }, 34962), NORMAL: add(N, { componentType: 5120, normalized: true, count: nv, type: 'VEC3', stride: 4 }, 34962) }, lin = x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }, mats = [], prims = [];
+  for (const [k, l] of g) { mats.push({ pbrMetallicRoughness: { baseColorFactor: [...k.split(',').map(x => lin(+x)), 1], metallicFactor: 0, roughnessFactor: 0.6 } }); prims.push({ attributes: a, indices: add(nv < 65536 ? new Uint16Array(l) : new Uint32Array(l), { componentType: nv < 65536 ? 5123 : 5125, count: l.length, type: 'SCALAR' }, 34963), material: mats.length - 1 }); }
+  let js = Buffer.from(JSON.stringify({ asset: { version: '2.0' }, extensionsUsed: ['KHR_mesh_quantization'], extensionsRequired: ['KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: prims }], materials: mats, accessors: acc, bufferViews: views, buffers: [{ byteLength: off }] })); js = Buffer.concat([js, Buffer.alloc((4 - js.length % 4) % 4, 32)]);
+  const h = (n, t) => { const x = Buffer.alloc(8); x.writeUInt32LE(n, 0); x.writeUInt32LE(t, 4); return x; }, head = Buffer.alloc(12); head.write('glTF'); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + js.length + off, 8);
+  return Buffer.concat([head, h(js.length, 0x4E4F534A), js, h(off, 0x004E4942), ...bins]);
+}
+
 // ---------- PNG, durchsichtiger Hintergrund ----------
 function crc(b) { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; } return ~c >>> 0; }
 function png(w, h, px) { const raw = Buffer.alloc(h * (w * 4 + 1)); for (let y = 0; y < h; y++) px.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4); const ch = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l, b, c]); }; const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6; return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', ih), ch('IDAT', zlib.deflateSync(raw)), ch('IEND', Buffer.alloc(0))]); }
@@ -82,7 +95,9 @@ function render(ts, az, el, w = 900, h = 675) {
 // ---------- Varianten bauen ----------
 const jobs = [];
 for (let d = 0; d < 2; d++) for (let l = 0; l < 2; l++) { for (const a of [2, 0, 1, 3, 4, 5, 6, 7, 8]) jobs.push({ d, l, a, id: `${d}${l}${a}` }); jobs.push({ d, l, a: 2, id: `${d}${l}offen`, pose: 'scharnier=105deg,riegel=90deg' }); }
+const fertig = process.argv.includes('--ohne-bau');
 const build = j => new Promise((ok, no) => {
+  if (fertig) return ok(path.join(W, j.id + '.json'));
   const dir = path.join(W, j.id, 'project'), f = path.join(W, j.id + '.json'); mk(dir);
   for (const x of fs.readdirSync(src)) if (/\.(part|asm)\.txt$|^design\.json$|^manifest\.txt$/.test(x)) fs.copyFileSync(path.join(src, x), path.join(dir, x));
   const m = path.join(dir, 'main.asm.txt'); let t = fs.readFileSync(m, 'utf8');
@@ -100,16 +115,20 @@ function auswerten(j, f) {
   if (j.pose) { put(`boxen/${v}/offen.png`, render([...teile, ...geraete, ...schr].flatMap(n => tris(body(b, n), true)), 28, 38, 1200, 900)); return; }
   if (j.a === 2 && !j.l) daten.drohnen[j.d] = geraet('drohnen', D, drohnen[j.d][1], { whoop_typ: j.d }, tris(body(b, 'whoop'), false), 150, 38);
   if (j.a === 2 && !j.d) daten.ladegeraete[j.l] = geraet('ladegeraete', L, lader[j.l][1], { lader_typ: j.l }, tris(body(b, 'ladegeraet'), false), 35, 42);
-  if (!j.d && !j.l) { const all = tris(body(b, 'akkus'), false), x0 = box(all).lo[0]; const ts = all.filter(t => t.v.every(p => p[0] < x0 + 9)).map(t => ({ c: t.c, v: t.v.map(([x, y, z]) => [z, y, -x]), n: t.n.map(([x, y, z]) => [z, y, -x]) })); daten.akkus[j.a] = geraet('akkus', A, akkus[j.a][1], { akku_typ: j.a }, ts, 35, 40); }
+  if (!j.d && !j.l) { const all = tris(body(b, 'akkus'), false), x0 = box(all).lo[0]; const ts = all.filter(t => t.v.every(p => p[0] < x0 + 9)).map(t => ({ c: t.c, v: t.v.map(([x, y, z]) => [z, y, -x]), n: t.n.map(([x, y, z]) => [z, y, -x]) })); daten.akkus[j.a] = geraet('akkus', A, akkus[j.a][1], { akku_typ: j.a, kapazitaet: +akkus[j.a][1].match(/(\d+) mAh/)[1], reihe: akkus[j.a][1].replace(/ \d+ mAh/, ''), herkunft: j.a === 2 ? 'gemessen' : 'hochgerechnet' }, ts, 35, 40); }
   const e = { id: `${v}-${A}`, drohne: D, ladegeraet: L, akku: A, whoop_typ: j.d, lader_typ: j.l, akku_typ: j.a, teile: {} };
   const zu = [...teile, ...schr].flatMap(n => tris(body(b, n), true)); e.aussen = box(zu).size;
   for (const n of teile) { const s = stl(body(b, n), n), h = crypto.createHash('sha1').update(s.o).digest('hex'); if (!bekannt.has(n + h)) bekannt.set(n + h, put(`boxen/${v}/${n}${j.a !== 2 ? '-' + A : ''}.stl`, s.o)); e.teile[n] = { datei: bekannt.get(n + h), groesse: s.size, auflage_mm2: s.auflage }; }
   e.bild_offen = `boxen/${v}/offen.png`; e.bild_zu = `boxen/${v}/zu.png`; e.modell = `boxen/${v}/box.glb`;
   if (j.a === 2) { put(e.bild_zu, render(zu, 35, 30, 1200, 900)); put(e.modell, glb(zu)); }
+  e.szene = {};
+  for (const n of [...teile, ...geraete, ...schr]) { const g = szene(body(b, n)), h = crypto.createHash('sha1').update(g).digest('hex').slice(0, 8); e.szene[n] = `szene/${n}-${h}.glb`; if (!bekannt.has(e.szene[n])) bekannt.set(e.szene[n], put(e.szene[n], g)); }
+  const achse = n => b.joints.find(x => x.name === n).axis; e.achsen = { scharnier: achse('scharnier'), riegel: achse('riegel') };
+  for (const n of teile) { const p = b.bodies.find(x => x.id.split('#')[1] === n).print || {}; e.teile[n].druck = p; }
   daten.boxen.push(e);
 }
 (async () => {
-  const only = process.argv[3], list = only ? jobs.filter(j => only.split(',').includes(j.id)) : jobs; mk(OUT);
+  const only = (process.argv[3] || '').startsWith('--') ? undefined : process.argv[3], list = only ? jobs.filter(j => only.split(',').includes(j.id)) : jobs; mk(OUT);
   // Akku 0 zuerst, dann heissen gemeinsame Teile nach der Version
   const res = new Map(); let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const j = list[i++]; try { res.set(j, await build(j)); } catch (e) { fehler.push(e.message); } } }));
