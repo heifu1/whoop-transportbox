@@ -1,0 +1,102 @@
+partdown 3
+// rough: Vorschau nach Produktfotos. Außenmaß = Fachmaß minus 1 mm, Buchsen und Tasten nach Bild
+part "Ladegerät" {
+  color "#f0f1f2"
+  bought
+  designation ""
+  // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  mass m.lader_g
+  let lx = m.lader_x
+  let ly = m.lader_y
+  let bx = m.lader_b - 1 mm
+  let by = m.lader_l - 1 mm
+  let hz = m.lader_h - 1 mm
+  let zu = -m.tiefe_u + 0.1 mm
+  let zo = zu + hz
+  // why: es gibt keine Bedingungen, darum rückt das nicht gewählte Gerät seine Details 5 mm ins Gehäuse
+  let nb = [0 mm, 5 mm][lader_typ]
+  let nv = [5 mm, 0 mm][lader_typ]
+  sketch plan on xy(zu) { umriss = rect(bx, by, center: [lx, ly], corner: 7 mm) }
+  gehaeuse = extrude(plan, hz)
+  kante = fillet(edges(gehaeuse.top), 1.2 mm)
+
+  // VIFLY WhoopStor 3: schwarze Platte mit Schrauben, Anzeige, Tasten und sechs Buchsenpaaren
+  sketch v_platte_plan on xy(zo - nv - 0.1 mm) { platte = rect(52 mm - 2 * nv, 105 mm - 10 * nv, center: [lx, ly], corner: 5.5 mm) }
+  v_platte = extrude(v_platte_plan, 0.4 mm)
+  color v_platte "#202325"
+  let zv = zo - nv + 0.2 mm
+  sketch v_anzeige_plan on xy(zv) { rahmen = rect(12 mm, 23 mm, center: [lx - 4.9 mm, ly - 30.8 mm * (1 - nv / 10 mm)], corner: 0.5 mm) }
+  v_anzeige = extrude(v_anzeige_plan, 0.3 mm)
+  color v_anzeige "#27306b"
+  sketch v_felder_plan on xy(zv + 0.2 mm) { felder = repeat(rect(3 mm, 6.4 mm), at: [[lx - 4.4 mm, ly - 37.8 mm + 2 * nv], [lx - 4.4 mm, ly - 30.8 mm + 2 * nv], [lx - 4.4 mm, ly - 23.8 mm + 2 * nv], [lx - 0.9 mm, ly - 37.8 mm + 2 * nv], [lx - 0.9 mm, ly - 30.8 mm + 2 * nv], [lx - 0.9 mm, ly - 23.8 mm + 2 * nv]]) }
+  v_felder = extrude(v_felder_plan, 0.2 mm)
+  color v_felder "#dfe6f4"
+  sketch v_tasten_plan on xy(zv) { tasten = repeat(circle(r: 2.9 mm), at: [[lx + 16.5 mm, ly - 40.7 mm + 4 * nv], [lx + 16.5 mm, ly - 23.2 mm + 4 * nv]]) }
+  v_tasten = extrude(v_tasten_plan, 0.6 mm)
+  color v_tasten "#b9bfc4"
+  sketch v_schrauben_plan on xy(zv) { schrauben = repeat(circle(r: 1.7 mm), at: [[lx - 22.4 mm + nv, ly - 49 mm + 4 * nv], [lx + 22.4 mm - nv, ly - 49 mm + 4 * nv], [lx - 22.4 mm + nv, ly + 49 mm - 4 * nv], [lx + 22.4 mm - nv, ly + 49 mm - 4 * nv]]) }
+  v_schrauben = extrude(v_schrauben_plan, 0.4 mm)
+  color v_schrauben "#0c0d0e"
+  let ys = [-7.5 mm, 11.7 mm, 31.2 mm]
+  let s = 1 - nv / 10 mm
+  let ph = [[lx - 18.4 mm * s, ly + ys[0]], [lx - 18.4 mm * s, ly + ys[1]], [lx - 18.4 mm * s, ly + ys[2] * s], [lx + 18.5 mm * s, ly + ys[0]], [lx + 18.5 mm * s, ly + ys[1]], [lx + 18.5 mm * s, ly + ys[2] * s]]
+  let bt = [[lx - 18.4 mm * s, ly + ys[0] + 7.6 mm], [lx - 18.4 mm * s, ly + ys[1] + 7.6 mm], [lx - 18.4 mm * s, ly + ys[2] * s + 7.4 mm], [lx + 18.5 mm * s, ly + ys[0] + 7.6 mm], [lx + 18.5 mm * s, ly + ys[1] + 7.6 mm], [lx + 18.5 mm * s, ly + ys[2] * s + 7.4 mm]]
+  sketch v_buchsen_plan on xy(zv) {
+    ph = repeat(rect(8.4 mm, 5.8 mm, corner: 0.3 mm) - rect(5.4 mm, 3.4 mm), at: ph)
+    bt = repeat(rect(6.2 mm, 4.4 mm, corner: 1 mm) - rect(4.2 mm, 2.4 mm, corner: 0.6 mm), at: bt)
+  }
+  v_buchsen = extrude(v_buchsen_plan, 0.5 mm)
+  color v_buchsen "#e6e0cb"
+  // Anschlüsse vorn: DC, XT60 und USB-C, seitlich Lüftungsschlitze
+  sketch v_dc_plan on xz(by / 2 - ly + 0.3 mm - 3 * nv) {
+    dc = rect(10.5 mm, 10.5 mm, center: [lx - 15 mm + 2 * nv, zu + 14 mm - nv]) - circle(r: 3.4 mm, center: [lx - 15 mm + 2 * nv, zu + 14 mm - nv])
+  }
+  v_dc = extrude(v_dc_plan, 1 mm, down: true)
+  color v_dc "#17191b"
+  sketch v_xt_plan on xz(by / 2 - ly + 0.3 mm - 3 * nv) {
+    xt = rect(16 mm, 9 mm, center: [lx - 1.5 mm, zu + 13 mm - nv], corner: 1 mm) - repeat(circle(r: 1.9 mm), at: [[lx - 5.1 mm, zu + 13 mm - nv], [lx + 2.1 mm, zu + 13 mm - nv]])
+  }
+  v_xt = extrude(v_xt_plan, 1 mm, down: true)
+  color v_xt "#e9b41c"
+  sketch usb_plan on xz(by / 2 - ly + 0.2 mm) { usb = rect(9.2 mm, 3.2 mm, center: [lx - 3 mm + 0.6 * nv, zu + 23 mm - 2.4 * nv], corner: 1.5 mm) }
+  usb = extrude(usb_plan, 1 mm, down: true)
+  color usb "#2a2e31"
+  sketch v_luft_plan on yz(lx - bx / 2 - 0.2 mm + nv) {
+    vorn = repeat(rect(1.1 mm, 11 mm), at: row(from: [ly - 35 mm + 2 * nv, zu + 12 mm - 0.6 * nv], to: [ly - 21 mm + 2 * nv, zu + 12 mm - 0.6 * nv], count: 6))
+    hinten = repeat(rect(1.1 mm, 11 mm), at: row(from: [ly + 30 mm - 2 * nv, zu + 12 mm - 0.6 * nv], to: [ly + 36 mm - 2 * nv, zu + 12 mm - 0.6 * nv], count: 3))
+  }
+  v_luft = extrude(v_luft_plan, bx + 0.4 mm - 2 * nv)
+  color v_luft "#9aa1a6"
+
+  // BETAFPV: sechs BT2.0-Buchsen oben, drei Buchsen, Schalter und Rillen an der Seite, Fuge ringsum
+  sketch b_buchsen_plan on xy(zo - nb - 0.1 mm) { buchsen = repeat(rect(6 mm, 4.6 mm, corner: 1.2 mm) - rect(3.6 mm, 2.4 mm, corner: 0.6 mm), at: [[lx - 12 mm, ly + 1.6 mm], [lx - 12 mm, ly + 16.8 mm], [lx - 12 mm, ly + 32 mm], [lx + 11 mm, ly + 1.6 mm], [lx + 11 mm, ly + 16.8 mm], [lx + 11 mm, ly + 32 mm]]) }
+  b_buchsen = extrude(b_buchsen_plan, 0.4 mm)
+  color b_buchsen "#cdbb8c"
+  sketch b_linie_plan on xy(zo - nb - 0.1 mm) { linie = rect(24 mm, 0.7 mm, center: [lx, ly - 13 mm]) }
+  b_linie = extrude(b_linie_plan, 0.2 mm)
+  color b_linie "#a9adb1"
+  sketch b_seite_plan on yz(lx + bx / 2 - 0.8 mm - nb) { buchsen = repeat(rect(7.4 mm, 4.4 mm, corner: 0.4 mm), at: [[ly - 4 mm, zu + 13.6 mm], [ly + 11 mm, zu + 13.6 mm], [ly + 26 mm, zu + 13.6 mm]]) }
+  b_seite = extrude(b_seite_plan, 1 mm)
+  color b_seite "#c79a3a"
+  sketch b_schalter_plan on yz(lx + bx / 2 - 0.8 mm - nb) { schalter = rect(9 mm, 4.6 mm, center: [ly - 23 mm, zu + 6.5 mm], corner: 0.6 mm) }
+  b_schalter = extrude(b_schalter_plan, 1.1 mm)
+  color b_schalter "#c4c8cb"
+  sketch b_rillen_plan on yz(lx + bx / 2 - 0.8 mm - nb) { rillen = repeat(rect(44 mm, 0.7 mm), at: [[ly + 9 mm, zu + 4 mm], [ly + 9 mm, zu + 5.8 mm], [ly + 9 mm, zu + 7.6 mm]]) }
+  b_rillen = extrude(b_rillen_plan, 0.95 mm)
+  color b_rillen "#b8bdc1"
+  sketch b_fuge_plan on xy(zu + 9.7 mm) { fuge = rect(bx + 0.16 mm - 2 * nb, by + 0.16 mm - 2 * nb, center: [lx, ly], corner: 7.08 mm) }
+  b_fuge = extrude(b_fuge_plan, 0.35 mm)
+  color b_fuge "#b8bdc1"
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

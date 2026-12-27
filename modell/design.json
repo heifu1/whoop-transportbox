@@ -1,0 +1,6 @@
+{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-27T13:35:09Z"},"title":"Whoop-Transportbox","units":"metric","couldInjure":true,"risks":["injury"],"suggest":[
+ {"title":"Try it","about":"Box öffnen, Whoop und Akkus einlegen"},
+ {"title":"Build it","about":"Teststück zuerst, dann drei Schrauben"},
+ {"title":"Federarme belasten","about":"Hält der Einsatz dicke Akkus aus?"},
+ {"title":"Riegel belasten","about":"Hält der Haken bei einem Sturz?"},
+ {"title":"Passung simulieren","about":"Akku einschieben und herausziehen"}],"safetyCheck":{"risks":["injury"],"outcome":"done","at":"2026-12-27T14:03:54.846Z"}}

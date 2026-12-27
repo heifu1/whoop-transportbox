@@ -1,0 +1,177 @@
+partdown 3
+part "Deckel" {
+  material "PETG"
+  color "#3f5a63"
+  made by print(walls: 4, infill: 20, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 4, infill: 25), material "ABS"
+  // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+
+  let zt = m.tiefe_o
+  let oben = m.tiefe_o + m.boden
+  let ya = m.hinten + m.achse
+  let yv = m.vorn - m.achse
+  let xs = m.scharnier_x
+  let diag = m.auge_r * sqrt(0.5)
+
+  // Grundkörper über der Trennfuge z = 0, gezeichnet wie in der geschlossenen Box. Oben ganz flach
+  // Rand und Ecken stehen vor wie bei einem klassischen Hartschalenkoffer
+  sketch umriss on xy { flaeche = rect(m.aussen_l + 2 * m.wulst, m.aussen_b + 2 * m.wulst, corner: m.eckradius + m.wulst) }
+  koerper = extrude(umriss, oben)
+  // Fase statt Rundung, damit die Kante auf dem Druckbett ohne Stützen druckt
+  bettkante = chamfer(edges(koerper.top, koerper.sides), m.kante)
+  bettrundung = fillet(edges(bettkante, koerper.sides), 3 mm)
+  // Kleine Fase an der Trennfuge als Schattenlinie
+  fugenkante = chamfer(edges(koerper.bottom, koerper.sides), 0.6 mm)
+
+  // Tiefe Felder zwischen Rand und Ecken. Die 45-Grad-Schräge trägt den Rand beim Drucken
+  let fz = (oben + 2 * m.rand_h) / 2
+  let fm = (m.feld_i + m.feld_a) / 2
+  sketch feld_vorn_plan on koerper.front { felder = repeat(rect(m.feld_a - m.feld_i, oben, corner: 4.5 mm), at: [[-fm, fz], [fm, fz]]) }
+  felder_vorn = cut(feld_vorn_plan, depth: m.feld_t, draft: 45 deg)
+  sketch feld_hinten_plan on koerper.back { feld = rect(2 * m.feld_h, oben, center: [0, fz], corner: 4.5 mm) }
+  feld_hinten = cut(feld_hinten_plan, depth: m.feld_t, draft: 45 deg)
+  sketch feld_rechts_plan on koerper.right { feld = rect(2 * m.feld_s, oben, center: [0, fz], corner: 4.5 mm) }
+  feld_rechts = cut(feld_rechts_plan, depth: m.feld_t, draft: 45 deg)
+  sketch feld_links_plan on koerper.left { feld = rect(2 * m.feld_s, oben, center: [0, fz], corner: 4.5 mm) }
+  feld_links = cut(feld_links_plan, depth: m.feld_t, draft: 45 deg)
+  // Ränder der Felder weich
+  feldkanten = fillet(edges(felder_vorn, koerper.front) + edges(feld_hinten, koerper.back) + edges(feld_rechts, koerper.right) + edges(feld_links, koerper.left), 1.5 mm)
+
+  // Senkrechte Verstärkungsrippen, etwas tiefer als der Rand
+  let ra = 0.7 mm
+  let ri = 2.3 mm
+  let rechts = m.aussen_l / 2
+  sketch rippen_plan on xy(m.rand_h - 1 mm) {
+    vorn = repeat(polygon([[-2 mm, m.vorn - ra], [2 mm, m.vorn - ra], [3.2 mm, m.vorn + ri], [-3.2 mm, m.vorn + ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: mirrored(m.rippen_vorn, across: y))
+    hinten = repeat(polygon([[-2 mm, m.hinten + ra], [2 mm, m.hinten + ra], [3.2 mm, m.hinten - ri], [-3.2 mm, m.hinten - ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: m.rippen_hinten)
+    seite_r = repeat(polygon([[rechts + ra, -2 mm], [rechts + ra, 2 mm], [rechts - ri, 3.2 mm], [rechts - ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: row(from: [0, -28.5 mm], to: [0, 28.5 mm], count: 4))
+    seite_l = repeat(polygon([[-rechts - ra, -2 mm], [-rechts - ra, 2 mm], [-rechts + ri, 3.2 mm], [-rechts + ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: row(from: [0, -28.5 mm], to: [0, 28.5 mm], count: 4))
+  }
+  rippen = extrude(rippen_plan, oben - m.rand_h + 1 mm)
+  // Die Rippen bekommen am Druckbett dieselbe Fase wie die Ecken
+  let ke = m.kante - m.wulst
+  sketch fase_lang on yz(m.feld_a) {
+    vorn = polygon([[m.vorn + ke + 1 mm, oben + 1 mm], [m.vorn - 4 mm, oben + 1 mm], [m.vorn - 4 mm, oben - 4 mm - ke]])
+    hinten = polygon([[m.hinten - ke - 1 mm, oben + 1 mm], [m.hinten + 4 mm, oben + 1 mm], [m.hinten + 4 mm, oben - 4 mm - ke]])
+  }
+  rippenfase_lang = cut(fase_lang, depth: 2 * m.feld_a)
+  sketch fase_kurz on xz(m.feld_s) {
+    links = polygon([[-rechts + ke + 1 mm, oben + 1 mm], [-rechts - 4 mm, oben + 1 mm], [-rechts - 4 mm, oben - 4 mm - ke]])
+    rechts_ = polygon([[rechts - ke - 1 mm, oben + 1 mm], [rechts + 4 mm, oben + 1 mm], [rechts + 4 mm, oben - 4 mm - ke]])
+  }
+  rippenfase_kurz = cut(fase_kurz, depth: 2 * m.feld_s)
+
+  // Rand an Scharnieren und Verschluss zurückgesetzt, damit sich dort alles frei dreht
+  sketch frei_plan on xy {
+    vorn = rect(m.block_l + 1.2 mm, 6 mm, center: [0, m.vorn - 3 mm])
+    hinten = repeat(rect(m.block_l + 1.2 mm, 6 mm), at: mirrored([[m.scharnier_x + m.block_l / 2, m.hinten + 3 mm]], across: y))
+  }
+  freischnitt = cut(frei_plan)
+  // Seitliche Kanten der Aussparungen weich
+  let fx = m.block_l / 2 + 0.6 mm
+  let sm = -xs - m.block_l / 2
+  freikanten = fillet(edges(near: [fx, m.vorn - m.wulst, oben / 2]) + edges(near: [-fx, m.vorn - m.wulst, oben / 2]) + edges(near: [sm - fx, m.hinten + m.wulst, oben / 2]) + edges(near: [sm + fx, m.hinten + m.wulst, oben / 2]) + edges(near: [-sm - fx, m.hinten + m.wulst, oben / 2]) + edges(near: [-sm + fx, m.hinten + m.wulst, oben / 2]), 1.2 mm)
+
+  // Kleiner Eckradius, damit der erste Akku bis an die Wand rutscht
+  sketch hohl_plan on xy(zt) { hohl = rect(m.innen_l, m.innen_b, corner: 3.5 mm) }
+  hohlraum = cut(hohl_plan, depth: zt)
+
+  // Schwalbenschwanz-Schienen für den Akkueinsatz
+  let yc = m.innen_b / 2 - m.rippen_y
+  let ye = yc + m.rippen_l / 2
+  let ya0 = yc - m.rippen_l / 2
+  let a1 = m.rippe_start - 0.1 mm - m.druckspiel
+  let b1 = m.kamm_ende + 0.1 mm + m.druckspiel
+  sketch schienen_plan on xz(-ye - 2 mm) {
+    links = polygon([[m.links - 1 mm, zt + 0.5 mm], [m.links + a1 - m.schwalbe, zt + 0.5 mm], [m.links + a1 - m.schwalbe, zt], [m.links + a1, zt - m.platte], [m.links + a1, zt - m.platte - 1 mm], [m.links - 1 mm, zt - m.platte - 1 mm]])
+    rechts = polygon([[m.links + b1 + m.schwalbe, zt + 0.5 mm], [m.links + m.einsatz_ende, zt + 0.5 mm], [m.links + m.einsatz_ende, zt - m.platte - 1 mm], [m.links + b1, zt - m.platte - 1 mm], [m.links + b1, zt - m.platte], [m.links + b1 + m.schwalbe, zt]])
+  }
+  schienen = extrude(schienen_plan, m.rippen_l + 2 mm)
+  // Endanschlag zur Scharnierseite, niedriger als die Einsatzplatte
+  sketch anschlag_plan on xy(zt + 0.5 mm) {
+    leiste = rect(m.einsatz_ende + 0 mm, 2 mm - m.druckspiel, center: [m.links + m.einsatz_ende / 2, ye + 1 mm + m.druckspiel / 2])
+  }
+  anschlag = extrude(anschlag_plan, 2.4 mm, down: true)
+  // Rastnase: der Einsatz wird über die Rampe geschoben und sitzt dann fest
+  let xm = m.links + (m.rippe_start + m.kamm_ende) / 2
+  sketch nase_plan on yz(xm - 7 mm) { nase = polygon([[ya0 - m.druckspiel, zt + 0.5 mm], [ya0 - m.druckspiel, zt - 1 mm], [ya0 - m.druckspiel - 0.8 mm, zt - 1 mm], [ya0 - 5 mm, zt], [ya0 - 5 mm, zt + 0.5 mm]]) }
+  rastnase = extrude(nase_plan, 14 mm)
+  // Aushebelschlitz für einen flachen Schraubendreher
+  sketch hebel_plan on xy(zt + 1 mm) { schlitz = rect(8 mm, 10 mm, center: [xm + 16 mm, ya0 - 1 mm]) }
+  hebelschlitz = cut(hebel_plan, depth: 1 mm)
+
+  // Ersatzteilfach: Trennwand zum Canopy und Auflagen für den Fachdeckel
+  let ex = m.links + m.ersatz_x
+  let ix = m.innen_l / 2
+  let iy = m.innen_b / 2
+  sketch wand_plan on xy(0.6 mm) { wand = rect(2 mm, m.innen_b + 1 mm, center: [ex + 1 mm, 0]) }
+  fachwand = extrude(wand_plan, zt - 0.1 mm)
+  sketch auflage_x on xz(-iy - 0.5 mm) {
+    an_wand = polygon([[ex + 1 mm, 3.1 mm], [ex + 3.3 mm, 3.1 mm], [ex + 2 mm, 4.4 mm], [ex + 1 mm, 4.4 mm]])
+    aussen = polygon([[ix + 1 mm, 3.1 mm], [ix - 6.5 mm, 3.1 mm], [ix, 9.6 mm], [ix + 1 mm, 9.6 mm]])
+  }
+  auflagen_laengs = extrude(auflage_x, m.innen_b + 1 mm)
+  sketch auflage_y on yz(ex + 1 mm) {
+    hinten = polygon([[iy + 1 mm, 3.1 mm], [iy - 1.5 mm, 3.1 mm], [iy, 4.6 mm], [iy + 1 mm, 4.6 mm]])
+    vorn = polygon([[-iy - 1 mm, 3.1 mm], [-iy + 1.5 mm, 3.1 mm], [-iy, 4.6 mm], [-iy - 1 mm, 4.6 mm]])
+  }
+  auflagen_quer = extrude(auflage_y, ix - ex)
+  // Rasttaschen für die sechs Nasen, dahinter bleibt die Wand geschlossen. Kurz, damit ihr Dach frei druckt
+  sketch taschen_plan on xy(3.1 mm) { taschen = repeat(rect(2.2 mm, 6.6 mm, center: [ex + 1.9 mm, 0]), at: row(from: [0, -32.5 mm], to: [0, 32.5 mm], count: 6)) }
+  rasttaschen = cut(taschen_plan, depth: 1.4 mm)
+  // Zwei flache Taschen in der Außenwand für die federnden Kuppen des Fachdeckels
+  sketch hakentaschen_plan on xy(3.1 mm) { taschen = repeat(rect(1.8 mm, 5.4 mm), at: [[ix - 0.1 mm, iy - 7.05 mm], [ix - 0.1 mm, -iy + 7.05 mm]]) }
+  hakentaschen = cut(hakentaschen_plan, depth: 1.5 mm)
+  // Einführschräge an der Wandkante, damit die Kuppen beim Drücken von selbst einfedern
+  sketch einfuehr_plan on xz(iy - 3.6 mm) { schraege = polygon([[ix - 0.5 mm, -0.5 mm], [ix + 1.3 mm, -0.5 mm], [ix - 0.5 mm, 1.3 mm]]) }
+  einfuehrschraege = cut(einfuehr_plan, depth: 2 * iy - 7.2 mm)
+
+  // Liegende Bohrung mit 45-Grad-Dach, der Deckel druckt kopfüber
+  let tropfen = formula(d, y, z, s, is: polygon([[y - 0.3535 * d, z + s * 0.3535 * d], [y - 0.107 * d, z + s * 0.6 * d], [y + 0.107 * d, z + s * 0.6 * d], [y + 0.3535 * d, z + s * 0.3535 * d]]))
+
+  // Scharnier: ein Auge je Seite mit eigener Säule, daneben bleibt die Wand frei. Die Säule ist der Anschlag bei gut 180 Grad
+  let yo = ya + m.auge_r - 0.1 mm
+  sketch auge_plan on yz(xs + m.lager_b + m.fuge) {
+    profil = circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.hinten - 1 mm, oben - 1 mm], [yo, oben - 2 mm - (yo - m.hinten)], [yo, 0.2 mm], [m.hinten - 1 mm, 0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: m.durchgang, center: [ya, 0]) - tropfen(m.durchgang, ya, 0 mm, -1)
+  }
+  auge = extrude(auge_plan, m.auge)
+  zweites_scharnier = mirror(auge, across: yz)
+  // Außenkanten der Säulen weich
+  let x2 = xs + m.lager_b + m.fuge
+  let x3 = x2 + m.auge
+  saeulenkanten = fillet(edges(near: [x2, yo, 6 mm]) + edges(near: [x3, yo, 6 mm]) + edges(near: [-x2, yo, 6 mm]) + edges(near: [-x3, yo, 6 mm]), 1 mm)
+
+  // Raste: Brücke zwischen zwei Wangen, so breit wie die Lagerböcke darunter
+  let w1 = m.riegel_b / 2 + m.fuge
+  let wangen_profil = formula(is: polygon([[m.vorn + 1 mm, 0.6 mm], [yv - 2 mm, 0.6 mm], [yv - 2 mm, 9 mm], [m.vorn, 9 mm + m.achse + 2 mm], [m.vorn + 1 mm, 9 mm + m.achse + 2 mm]], corner: [0, 0, 3 mm, 0, 0]))
+  sketch wange_a on yz(-w1 - m.lager_b) { profil = wangen_profil() }
+  wange_links = extrude(wange_a, m.lager_b)
+  sketch wange_b on yz(w1) { profil = wangen_profil() }
+  wange_rechts = extrude(wange_b, m.lager_b)
+  wangenkanten = fillet(edges(near: [-w1 - m.lager_b, yv - 2 mm, 4 mm]) + edges(near: [w1 + m.lager_b, yv - 2 mm, 4 mm]), 1 mm)
+  sketch bruecke_plan on yz(-w1 - 2 mm) { stab = polygon([[yv - 2 mm, 0.6 mm], [yv + 2 mm, 0.6 mm], [yv + 2 mm, m.bruecke_z - 0.8 mm], [yv + 1.2 mm, m.bruecke_z], [yv - 1.2 mm, m.bruecke_z], [yv - 2 mm, m.bruecke_z - 0.8 mm]]) }
+  bruecke = extrude(bruecke_plan, 2 * w1 + 4 mm)
+  // why: 45-Grad-Schrägen von den Wangen zur Brücke, so bleiben nur gut 9 mm frei zu drucken
+  let bz = m.bruecke_z
+  sketch schraegen_plan on xz(-yv - 1.2 mm) {
+    links = polygon([[-w1 - 1 mm, bz + m.raste_h], [-w1, bz + m.raste_h], [-w1 + m.raste_h + 0.5 mm, bz - 0.5 mm], [-w1 - 1 mm, bz - 0.5 mm]])
+    rechts = polygon([[w1 + 1 mm, bz + m.raste_h], [w1, bz + m.raste_h], [w1 - m.raste_h - 0.5 mm, bz - 0.5 mm], [w1 + 1 mm, bz - 0.5 mm]])
+  }
+  schraegen = extrude(schraegen_plan, 2.4 mm)
+
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame scharnier = place(origin: [0, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(koerper.top, at: [0, 0])
+}

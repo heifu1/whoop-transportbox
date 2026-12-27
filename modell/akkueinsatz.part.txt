@@ -1,0 +1,46 @@
+partdown 3
+part "Akkueinsatz" {
+  material "PETG"
+  color "#e0722d"
+  // why: stehend auf der Stirnseite gedruckt, damit die Schichten längs der Federarme laufen
+  made by print(walls: 2, infill: 40, layer: 0.2 mm, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 4, infill: 25), material "ABS"
+  // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  param faecher: count = 0 in 0..12 "Fächer (0 = wie Akkuanzahl)"
+
+  let nf = [akku_anzahl, faecher][min(faecher, 1)]
+  let zt = m.tiefe_o
+  let yc = m.innen_b / 2 - m.rippen_y
+  let rs = m.links + m.rippe_start
+  let ke = rs + nf * m.raster + m.rippe
+  let zl = zt - m.rippen_h
+  // Akkulage: linke Fläche an der Rippe, rechts drückt der Federarm
+  let kontakt = m.rippe + m.oeffnung
+  let mund = m.rippe + m.akku_max + 0.2 mm
+  let fm = feder / 2
+  let bogen = (m.raster + 0.4 mm - mund - fm) / 2
+
+  sketch kamm_plan on xz(-yc - m.rippen_l / 2) {
+    platte = polygon([[rs - 0.1 mm - m.schwalbe, zt - 0.1 mm], [ke + 0.1 mm + m.schwalbe, zt - 0.1 mm], [ke + 0.1 mm, zt - m.platte - 0.1 mm], [rs - 0.1 mm, zt - m.platte - 0.1 mm]])
+    rippen = repeat(rect(m.rippe, m.rippen_h - 0.5 mm, center: [rs + m.rippe / 2, zl + m.rippen_h / 2 - 0.25 mm], corner: 0.9 mm), at: row(from: [0, 0], to: [nf * m.raster, 0], count: nf + 1))
+    // Haarnadelfeder: unten gerundet als Einführhilfe, oben flache Anlage, Ende weggebogen
+    federn = repeat(stroke([rs + m.raster + 0.4 mm, zl + fm + bogen + 1 mm], line([rs + m.raster + 0.4 mm, zl + fm + bogen]), arc([rs + mund + fm, zl + fm + bogen], center: [rs + m.raster + 0.4 mm - bogen, zl + fm + bogen], way: cw), line([rs + kontakt + fm + 0.33 mm, zl + 5.7 mm]), line([rs + kontakt + fm, zl + 9.4 mm]), line([rs + kontakt + fm + 0.4 mm, zl + 10.2 mm]), width: feder), at: row(from: [0, 0], to: [(nf - 1) * m.raster, 0], count: nf))
+  }
+  kamm = extrude(kamm_plan, m.rippen_l)
+
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame mitte = place(origin: [(rs + ke) / 2, yc, zt], z: [0, 0, -1], x: [-1, 0, 0])
+  frame print_bed = place(kamm.end, at: [0, 0])
+}

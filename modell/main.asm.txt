@@ -1,0 +1,53 @@
+partdown 3
+assembly "Whoop-Transportbox" {
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  param deckel_offen = 0 deg in 0..180 deg "Deckel öffnen"
+  param verschluss_offen = 0 deg in 0..90 deg "Verschluss öffnen"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+
+  use unterteil = part("unterteil.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use deckel = part("deckel.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use verschluss = part("verschluss.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use akkueinsatz = part("akkueinsatz.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use fachdeckel = part("fachdeckel.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use whoop = part("whoop.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use ladegeraet = part("ladegeraet.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use akkus = part("akku.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use teststueck = part("teststueck.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  use test_einsatz = part("akkueinsatz.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern, faecher: 2)
+  use schraube_links = part("schraube.part", laenge: schraube)
+  use schraube_rechts = part("schraube.part", laenge: schraube)
+  use schraube_vorn = part("schraube.part", laenge: schraube)
+
+  joint scharnier = revolute(unterteil.scharnier, deckel.scharnier, same_way: true, limit: 0..180 deg, at: deckel_offen)
+  joint riegel = revolute(unterteil.riegel_achse, verschluss.achse, same_way: true, limit: 0..90 deg, at: verschluss_offen)
+  joint einsatz_sitz = fixed(deckel.null, akkueinsatz.null, same_way: true)
+  joint fachdeckel_sitz = fixed(deckel.null, fachdeckel.null, same_way: true)
+  joint s1 = fixed(unterteil.schraube_links, schraube_links.sitz, same_way: true)
+  joint s2 = fixed(unterteil.schraube_rechts, schraube_rechts.sitz, same_way: true)
+  joint s3 = fixed(unterteil.schraube_vorn, schraube_vorn.sitz, same_way: true)
+  joint whoop_platz = fixed(unterteil.null, whoop.null, same_way: true)
+  joint lader_platz = fixed(unterteil.null, ladegeraet.null, same_way: true)
+  joint akku_platz = fixed(deckel.null, akkus.null, same_way: true)
+  // Teststück steht neben der Box, zuerst drucken
+  frame test_platz = place(origin: [m.aussen_l / 2 + 18 mm, -20 mm, -m.tiefe_u - m.boden], z: [0, 0, 1], x: [1, 0, 0])
+  joint test_a = fixed(test_platz, teststueck.null, same_way: true)
+  joint test_b = fixed(teststueck.einsatz_sitz, test_einsatz.mitte, same_way: true)
+  fit akku_halt = pinched(akkus, akkueinsatz, by: 0.5 mm)
+  fit g1 = threaded(schraube_links, unterteil, pitch: 0.5 mm)
+  fit g2 = threaded(schraube_rechts, unterteil, pitch: 0.5 mm)
+  fit g3 = threaded(schraube_vorn, unterteil, pitch: 0.5 mm)
+  fit feder_fachdeckel = pinched(fachdeckel, deckel, by: 0.5 mm)
+
+  pose zu = [scharnier: 0 deg, riegel: 0 deg]
+  pose offen = [scharnier: 180 deg, riegel: 90 deg]
+}

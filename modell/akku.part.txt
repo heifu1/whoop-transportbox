@@ -1,0 +1,36 @@
+partdown 3
+part "Akkus" {
+  // Vorschau nach Produktfoto, Maße und Masse aus der Akkuliste
+  color "#b9d433"
+  bought
+  designation ""
+  // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  mass akku_anzahl * m.akku_g
+  // Die Akkus liegen links an der Rippe, oben auf der Platte und hinten an der Scharnierwand. Der Stecker zeigt zum Verschluss
+  let x0 = m.links + m.rippe_start + m.rippe + m.akku_d / 2
+  let z0 = m.tiefe_o - m.platte - 0.1 mm - m.akku_h / 2
+  let reihe = row(from: [0, 0], to: [(akku_anzahl - 1) * m.raster, 0], count: akku_anzahl)
+  let yh = m.innen_b / 2
+  let spitze = 4 mm
+  let kappe = 9 mm
+  sketch plan on xz(-yh) { zellen = repeat(rect(m.akku_d, m.akku_h, center: [x0, z0], corner: 0.8 mm), at: reihe) }
+  akkus = extrude(plan, m.akku_l - spitze - kappe)
+  sketch kappe_plan on xz(m.akku_l - spitze - kappe - yh - 0.1 mm) { kappen = repeat(rect(m.akku_d - 0.3 mm, m.akku_h - 0.3 mm, center: [x0, z0], corner: 0.5 mm), at: reihe) }
+  kappen = extrude(kappe_plan, kappe + 0.1 mm)
+  color kappen "#202325"
+  sketch spitze_plan on xz(m.akku_l - spitze - yh - 0.1 mm) { spitzen = repeat(rect(3.6 mm, 5 mm, center: [x0, z0 + m.akku_h / 2 - 3.5 mm], corner: 0.6 mm), at: reihe) }
+  spitzen = extrude(spitze_plan, spitze + 0.1 mm)
+  color spitzen "#2c3033"
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

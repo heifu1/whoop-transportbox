@@ -1,0 +1,62 @@
+partdown 3
+part "Verschluss" {
+  material "PETG"
+  color "#e0722d"
+  // why: liegend gedruckt, damit die Schichten um den Haken herum laufen
+  made by print(walls: 5, infill: 60, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 4, infill: 25), material "ABS"
+  // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  param rast = 0.2 mm in 0.1..0.4 mm "Rastmaß über der Brücke"
+  param arm = 3.5 mm in 3..4.4 mm "Dicke des Riegelarms"
+
+  // x zeigt zur Box, y nach oben, der Drehpunkt liegt im Nullpunkt
+  let h = m.bruecke_z - m.drehpunkt_z
+  let tief = sqrt((h - rast) * (h - rast) - 2.5 mm * 2.5 mm)
+  let innen = -2.4 mm
+  // why: mit kürzeren Schrauben wird der Verschluss schmaler, dann gleicht ein dickerer Arm das aus
+  let dicke = min(4.4 mm, arm * sqrt(max(1, 16.8 mm / m.riegel_b)))
+  let aussen = innen - dicke
+
+  // Auge, Arm und Haken in einer Ebene. Die Ecke unten ist der Anschlag bei 90 Grad
+  sketch riegel_plan on xy {
+    auge = circle(r: m.auge_r)
+    anschlag = polygon([[2.4 mm - m.auge_r, 0.05 mm - m.achse], [0, 0.05 mm - m.achse], [0, 0], [1 mm - m.auge_r, 0]])
+    riegel = polygon([[0.6 mm - m.auge_r, 0], [innen, 0], [innen, h - 0.8 mm], [innen + 0.8 mm, h], [1.65 mm, h], [2.5 mm, tief], [4.4 mm, tief], [4.4 mm, h + 2.6 mm], [2.4 mm, h + 4.8 mm], [-3 mm, h + 4.8 mm], [aussen, h + 2 mm], [aussen, 3.5 mm]], corner: [0, 0, 0, 0, 0, 0, 0, 1.5 mm, 1.5 mm, 0, 0, 4 mm])
+    form = auge + anschlag + riegel - circle(d: m.durchgang)
+  }
+  riegel = extrude(riegel_plan, m.riegel_b)
+  // why: beide Hakenecken 45 Grad schräg wie die Raste am Deckel, so druckt der Haken ohne Stützen
+  let hoch = m.raste_h + 0.2 mm
+  sketch ecken_plan on yz(5 mm) {
+    unten = polygon([[tief - 1 mm, -1 mm], [h + hoch + 1 mm, -1 mm], [tief - 1 mm, h + hoch - tief + 1 mm]])
+    oben = polygon([[tief - 1 mm, m.riegel_b + 1 mm], [h + hoch + 1 mm, m.riegel_b + 1 mm], [tief - 1 mm, m.riegel_b - h - hoch + tief - 1 mm]])
+  }
+  hakenecken = cut(ecken_plan, depth: 5 mm - innen)
+  // Grifflasche über die ganze Breite, lang genug für zwei Finger
+  sketch lasche_plan on xy {
+    lasche = polygon([[-3 mm, h + 4.8 mm], [-7 mm, h + 14 mm], [-9.6 mm, h + 13 mm], [aussen, h + 2 mm]])
+  }
+  lasche = extrude(lasche_plan, m.riegel_b)
+  // Griffkante weich, hier zieht der Finger
+  griff = fillet(edges(near: [-7 mm, h + 14 mm, m.riegel_b / 2]) + edges(near: [-9.6 mm, h + 13 mm, m.riegel_b / 2]), 1 mm)
+  // Außenkanten des Arms: oben rund, am Druckbett eine Fase, damit nichts übersteht
+  armrundung = fillet(edges(near: [aussen, h / 2, m.riegel_b]), 0.8 mm)
+  armfase = chamfer(edges(near: [aussen, h / 2, 0]), 0.8 mm)
+  // Übergang vom Auge zum Arm, höchste Biegung
+  kehle = fillet(edges(near: [innen, sqrt(m.auge_r * m.auge_r - innen * innen), m.riegel_b / 2]), 1.5 mm)
+
+  frame achse = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

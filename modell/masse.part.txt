@@ -1,0 +1,128 @@
+partdown 3
+// Alle Eingaben und die daraus berechneten Maße. Die Bauteile lesen nur von hier.
+part "Maße" {
+  use g = part("geraete.part")
+
+  // Auswahl
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+
+  // Geräte aus der Tabelle
+  let abstand = g.whoop_abstand[whoop_typ]
+  let mulde = g.whoop_mulde[whoop_typ]
+  let uebergang = g.whoop_uebergang[whoop_typ]
+  let canopy_b = g.canopy_breite[whoop_typ]
+  let canopy_h = g.canopy_hoehe[whoop_typ]
+  let lader_b = g.lader_breite[lader_typ]
+  let lader_l = g.lader_laenge[lader_typ]
+  let akku_l = g.akku_laenge[akku_typ]
+  let akku_d = g.akku_dicke[akku_typ]
+  let akku_h = g.akku_hoehe[akku_typ]
+  let akku_g = g.akku_masse[akku_typ]
+  let whoop_g = g.whoop_masse[whoop_typ]
+  let lader_h = g.lader_hoehe[lader_typ]
+  let lader_g = g.lader_masse[lader_typ]
+  let whoop_t = g.whoop_tiefe[whoop_typ]
+  let kabel_b = g.kabel_breite[lader_typ]
+  let kabel_h = g.kabel_hoehe[lader_typ]
+  let kabel_u = g.kabel_unten[lader_typ]
+  let kabel_x = g.kabel_versatz[lader_typ]
+  let kabel_d = g.kabel_dach[lader_typ]
+  let schlitze = g.schlitze[lader_typ]
+  // Akkufach entspannt: um die Klemmung enger als der gewählte Akku
+  let oeffnung = akku_d - klemmung
+
+  // Feste Konstruktionsmaße
+  let rand = 0.42 mm
+  let trennwand = 3.9 mm
+  let canopy_spiel = 1 mm
+  let boden = 3 mm
+  let rahmen = 4.8 mm
+  let eckradius = 10 mm
+
+  // Akkueinsatz: Rippe, Akku, Federarm und Federweg ergeben das Raster
+  let rippe = 2 mm
+  let akku_max = akku_d + 0.4 mm
+  let raster = max(12.4 mm, rippe + akku_max + feder + 1.5 mm)
+  let platte = 2 mm
+  let schwalbe = 0.9 mm
+  let rippe_start = 1.5 mm + druckspiel
+  let kamm_ende = rippe_start + akku_anzahl * raster + rippe
+  let schiene = 2 mm
+  let einsatz_ende = kamm_ende + 0.1 mm + schwalbe + druckspiel + schiene
+  let rippen_l = 30 mm
+  let rippen_h = 13 mm
+  let rippen_y = akku_l / 2
+
+  // Innenmaße, alle Längen ab der linken Innenwand
+  let fach = abstand + mulde
+  let whoop_x = max(rand + lader_b + trennwand + fach / 2, einsatz_ende + canopy_spiel + canopy_b / 2)
+  let innen_l = max(whoop_x + fach / 2 + rand, whoop_x + canopy_b / 2 + canopy_spiel + ersatz_breite)
+  let innen_b = max(84 mm, fach + 0.74 mm, lader_l + 4 mm, akku_l + 14 mm)
+  let tiefe_u = max(whoop_t, g.lader_hoehe[lader_typ])
+  let tiefe_o = max(20 mm, canopy_h + 3 mm, akku_h + platte + 3 mm)
+  let ersatz_x = whoop_x + canopy_b / 2 + canopy_spiel
+
+  // Das Ladegerät liegt immer gleich nah an der Kabelöffnung
+  let lader_y = lader_l / 2 + 2 mm - innen_b / 2
+
+  // Außenmaße
+  let aussen_l = innen_l + 2 * rahmen
+  let aussen_b = innen_b + 2 * rahmen
+  let links = -innen_l / 2
+  let vorn = -aussen_b / 2
+  let hinten = aussen_b / 2
+  // Rand und Ecken stehen ringsum vor, dazwischen liegen tiefe Felder mit senkrechten Rippen
+  let wulst = 1.5 mm
+  let feld_t = 3.3 mm
+  let rand_h = 5 mm
+  let ecke = 11 mm
+  let kante = 2.5 mm
+
+  // M3-Verschraubung: Kopf versenkt, Steg, Auge, Gewinde.
+  let kopf_d = 6.1 mm
+  let kopf_t = 3.3 mm
+  let fuge = 0.3 mm
+  let durchgang = 3.4 mm
+  let auge_r = 4.9 mm
+  let achse = auge_r + 0.4 mm
+  // Die Schraubenspitze endet 1 mm vor dem Blockende, dort sitzt die gleiche Senkung wie am Kopf
+  let block_l = kopf_t + schraube + 1 mm
+  // why: der Nutzer will Scharniere und Verschluss symmetrisch, darum sind beide äußeren Lager gleich breit.
+  // Über 17 mm Mitte druckt die Brücke am Deckel nicht mehr sauber frei
+  let auge = min(16.8 mm, block_l - 2 * fuge - 15 mm)
+  let lager_b = (block_l - 2 * fuge - auge) / 2
+  let steg = lager_b - kopf_t
+  let gewinde = lager_b - 1 mm
+  let scharnier_x = -aussen_l / 2 + 15 mm
+
+  // Verschluss, genau in der Mitte der Box und so breit wie die Augen der Scharniere
+  let riegel_b = auge
+  let drehpunkt_z = -12 mm
+  let riegel_x = -riegel_b / 2
+  let bock_x = -block_l / 2
+  let bruecke_z = 5 mm
+
+  // why: alles druckt ohne Stützen. Schrägen an der Raste verkürzen die frei gedruckte Brücke um 8 mm,
+  let raste_h = 4 mm
+
+  // Felder und Rippen außen, links und rechts gespiegelt
+  let lader_x = links + rand + lader_b / 2
+  let feld_i = block_l / 2 + 4.1 mm
+  let feld_a = aussen_l / 2 - ecke
+  let feld_h = -scharnier_x - block_l - 3.6 mm
+  let feld_s = aussen_b / 2 - ecke
+  // Vorn sitzen zwei Rippen links und rechts der Kabelöffnung, weitere folgen im gleichen Abstand
+  let vorn_n = max(0, floor((-lader_x - 39 mm) / 18 mm)) + 1
+  let rippen_vorn = plot(i, from: 0, to: vorn_n, count: vorn_n + 1, at: [9 mm - lader_x - 18 mm * i, 0])
+  let hinten_n = max(1, floor((2 * feld_h - 14 mm) / 18 mm))
+  let rippen_hinten = row(from: [-9 mm * hinten_n, 0], to: [9 mm * hinten_n, 0], count: hinten_n + 1)
+}

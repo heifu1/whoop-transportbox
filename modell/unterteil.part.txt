@@ -1,0 +1,178 @@
+partdown 3
+part "Unterteil" {
+  material "PETG"
+  color "#3f5a63"
+  made by print(walls: 4, infill: 20, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 4, infill: 25), material "ABS"
+  // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
+  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
+  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
+  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
+  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
+  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+
+  let unten = -(m.tiefe_u + m.boden)
+  let wx = m.links + m.whoop_x
+  let lx = m.lader_x
+  let ly = m.lader_y
+  let kx = lx + m.kabel_x
+  let ya = m.hinten + m.achse
+  let yv = m.vorn - m.achse
+  let xs = m.scharnier_x
+  let xr = m.bock_x
+  let diag = m.auge_r * sqrt(0.5)
+
+  // Grundkörper unter der Trennfuge z = 0
+  // Rand und Ecken stehen vor wie bei einem klassischen Hartschalenkoffer
+  sketch umriss on xy { flaeche = rect(m.aussen_l + 2 * m.wulst, m.aussen_b + 2 * m.wulst, corner: m.eckradius + m.wulst) }
+  koerper = extrude(umriss, m.tiefe_u + m.boden, down: true)
+  // Fase statt Rundung, damit die Kante auf dem Druckbett ohne Stützen druckt
+  bettkante = chamfer(edges(koerper.bottom, koerper.sides), m.kante)
+  bettrundung = fillet(edges(bettkante, koerper.sides), 3 mm)
+  // Kleine Fase an der Trennfuge als Schattenlinie
+  fugenkante = chamfer(edges(koerper.top, koerper.sides), 0.6 mm)
+
+  // Tiefe Felder zwischen Rand und Ecken. Die 45-Grad-Schräge trägt den Rand beim Drucken
+  let fz = (unten - 2 * m.rand_h) / 2
+  let fm = (m.feld_i + m.feld_a) / 2
+  sketch feld_vorn_plan on koerper.front { felder = repeat(rect(m.feld_a - m.feld_i, -unten, corner: 4.5 mm), at: [[-fm, fz], [fm, fz]]) }
+  felder_vorn = cut(feld_vorn_plan, depth: m.feld_t, draft: 45 deg)
+  sketch feld_hinten_plan on koerper.back { feld = rect(2 * m.feld_h, -unten, center: [0, fz], corner: 4.5 mm) }
+  feld_hinten = cut(feld_hinten_plan, depth: m.feld_t, draft: 45 deg)
+  sketch feld_rechts_plan on koerper.right { feld = rect(2 * m.feld_s, -unten, center: [0, fz], corner: 4.5 mm) }
+  feld_rechts = cut(feld_rechts_plan, depth: m.feld_t, draft: 45 deg)
+  sketch feld_links_plan on koerper.left { feld = rect(2 * m.feld_s, -unten, center: [0, fz], corner: 4.5 mm) }
+  feld_links = cut(feld_links_plan, depth: m.feld_t, draft: 45 deg)
+  // Ränder der Felder weich
+  feldkanten = fillet(edges(felder_vorn, koerper.front) + edges(feld_hinten, koerper.back) + edges(feld_rechts, koerper.right) + edges(feld_links, koerper.left), 1.5 mm)
+
+  // Senkrechte Verstärkungsrippen, etwas tiefer als der Rand
+  let ra = 0.7 mm
+  let ri = 2.3 mm
+  let rechts = m.aussen_l / 2
+  let kl = max(kx - m.kabel_b / 2 - 5 mm, 1 mm - m.feld_a)
+  let kr = kx + m.kabel_b / 2 + 5 mm
+  sketch rippen_plan on xy(unten) {
+    vorn = repeat(polygon([[-2 mm, m.vorn - ra], [2 mm, m.vorn - ra], [3.2 mm, m.vorn + ri], [-3.2 mm, m.vorn + ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: mirrored(m.rippen_vorn, across: y))
+    hinten = repeat(polygon([[-2 mm, m.hinten + ra], [2 mm, m.hinten + ra], [3.2 mm, m.hinten - ri], [-3.2 mm, m.hinten - ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: m.rippen_hinten)
+    seite_r = repeat(polygon([[rechts + ra, -2 mm], [rechts + ra, 2 mm], [rechts - ri, 3.2 mm], [rechts - ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: row(from: [0, -28.5 mm], to: [0, 28.5 mm], count: 4))
+    seite_l = repeat(polygon([[-rechts - ra, -2 mm], [-rechts - ra, 2 mm], [-rechts + ri, 3.2 mm], [-rechts + ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: [[0, -28.5 mm], [0, 28.5 mm]])
+    // Fester Rahmen um die Kabelöffnung
+    kabelrahmen = polygon([[kl, m.vorn - ra], [kr, m.vorn - ra], [kr + 1.2 mm, m.vorn + ri], [kl - 1.2 mm, m.vorn + ri]], corner: [1.2 mm, 1.2 mm, 0, 0])
+  }
+  rippen = extrude(rippen_plan, -unten - m.rand_h + 1 mm)
+  // Die Rippen bekommen am Druckbett dieselbe Fase wie die Ecken
+  let ke = m.kante - m.wulst
+  sketch fase_lang on yz(m.feld_a) {
+    vorn = polygon([[m.vorn + ke + 1 mm, unten - 1 mm], [m.vorn - 4 mm, unten - 1 mm], [m.vorn - 4 mm, unten + 4 mm + ke]])
+    hinten = polygon([[m.hinten - ke - 1 mm, unten - 1 mm], [m.hinten + 4 mm, unten - 1 mm], [m.hinten + 4 mm, unten + 4 mm + ke]])
+  }
+  rippenfase_lang = cut(fase_lang, depth: 2 * m.feld_a)
+  sketch fase_kurz on xz(m.feld_s) {
+    links = polygon([[-rechts + ke + 1 mm, unten - 1 mm], [-rechts - 4 mm, unten - 1 mm], [-rechts - 4 mm, unten + 4 mm + ke]])
+    rechts_ = polygon([[rechts - ke - 1 mm, unten - 1 mm], [rechts + 4 mm, unten - 1 mm], [rechts + 4 mm, unten + 4 mm + ke]])
+  }
+  rippenfase_kurz = cut(fase_kurz, depth: 2 * m.feld_s)
+
+  // Rand an Scharnieren und Verschluss zurückgesetzt, damit sich dort alles frei dreht
+  sketch frei_plan on xy {
+    vorn = rect(m.block_l + 1.2 mm, 6 mm, center: [0, m.vorn - 3 mm])
+    hinten = repeat(rect(m.block_l + 1.2 mm, 6 mm), at: mirrored([[m.scharnier_x + m.block_l / 2, m.hinten + 3 mm]], across: y))
+  }
+  freischnitt = cut(frei_plan)
+  // Seitliche Kanten der Aussparungen weich
+  let fx = m.block_l / 2 + 0.6 mm
+  let sm = -xs - m.block_l / 2
+  freikanten = fillet(edges(near: [fx, m.vorn - m.wulst, unten / 2]) + edges(near: [-fx, m.vorn - m.wulst, unten / 2]) + edges(near: [sm - fx, m.hinten + m.wulst, unten / 2]) + edges(near: [sm + fx, m.hinten + m.wulst, unten / 2]) + edges(near: [-sm - fx, m.hinten + m.wulst, unten / 2]) + edges(near: [-sm + fx, m.hinten + m.wulst, unten / 2]), 1.2 mm)
+
+  // Whoop-Fach: vier Mulden, Übergänge mit dem Übergangsradius verrundet
+  let a = m.abstand / 2
+  let r = m.mulde / 2
+  let hh = sqrt((r + m.uebergang) * (r + m.uebergang) - a * a)
+  let f = r / (r + m.uebergang)
+  let p1 = a - f * a
+  let p2 = a + f * hh
+  let q = a + r * sqrt(0.5)
+  let e = a + hh - m.uebergang
+  sketch mulden on xy {
+    vier = path([wx + p2, p1], arc([wx + p1, p2], through: [wx + q, q]), arc([wx - p1, p2], through: [wx, e]), arc([wx - p2, p1], through: [wx - q, q]), arc([wx - p2, -p1], through: [wx - e, 0]), arc([wx - p1, -p2], through: [wx - q, -q]), arc([wx + p1, -p2], through: [wx, -e]), arc([wx + p2, -p1], through: [wx + q, -q]), arc([wx + p2, p1], through: [wx + e, 0]))
+  }
+  whoop_fach = cut(mulden, depth: m.whoop_t)
+  // Flugrichtung zur Scharnierseite
+  sketch pfeil_plan on xy(-m.whoop_t) {
+    pfeil = polygon([[wx - 4 mm, -20 mm], [wx + 4 mm, -20 mm], [wx + 4 mm, 4 mm], [wx + 11 mm, 4 mm], [wx, 20 mm], [wx - 11 mm, 4 mm], [wx - 4 mm, 4 mm]])
+  }
+  pfeil = cut(pfeil_plan, depth: 1 mm)
+
+  // Ladegerät-Fach
+  sketch lader_plan on xy { fach = rect(m.lader_b, m.lader_l, center: [lx, ly], corner: 6.5 mm) }
+  lader_fach = cut(lader_plan, depth: m.tiefe_u)
+  // Kabelöffnung nach Gerät. BETAFPV: 12 x 7, Unterkante 9,5 über dem Fachboden, die Decke druckt als Brücke.
+  // VIFLY: XT60, DC und USB-C gemeinsam, die 45-Grad-Ecken verkürzen die Brücke auf 16 mm
+  let kz = m.kabel_u - m.tiefe_u
+  let ko = kz + m.kabel_h
+  let kb = m.kabel_b / 2
+  let kd = m.kabel_d
+  sketch kabel_plan on xz(m.aussen_b / 2 + 4 mm) {
+    schlitz = rect(2 * kb, m.kabel_h, center: [kx, kz + m.kabel_h / 2]) - polygon([[kx - kb - 1 mm, ko + 1 mm], [kx - kb - 1 mm, ko - kd - 1 mm], [kx - kb + kd + 1 mm, ko + 1 mm]]) - polygon([[kx + kb + 1 mm, ko + 1 mm], [kx + kb + 1 mm, ko - kd - 1 mm], [kx + kb - kd - 1 mm, ko + 1 mm]])
+  }
+  kabel = cut(kabel_plan, depth: m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2)
+  // Schräge Lüftungsschlitze: durch die Trennwand über dem Whoop-Boden, durch die Außenwand über dem Ladegerät-Boden
+  let sx = wx - e + 1 mm
+  let sn = m.schlitze - 1
+  let schlitzform = formula(z, is: polygon([[ly - 3.3 mm, z + 2 mm], [ly - 1.3 mm, z + 2 mm], [ly + 3.3 mm, z + 10 mm], [ly + 1.3 mm, z + 10 mm]]))
+  let reihe = row(from: [-2.335 mm * sn, 0], to: [2.335 mm * sn, 0], count: m.schlitze)
+  sketch luft_innen_plan on yz(sx) { schlitze = repeat(schlitzform(-m.whoop_t), at: reihe) }
+  lueftung_innen = cut(luft_innen_plan, depth: sx - lx)
+  sketch luft_aussen_plan on yz(lx) { schlitze = repeat(schlitzform(-m.tiefe_u), at: reihe) }
+  lueftung_aussen = cut(luft_aussen_plan, depth: lx - m.links + 12 mm)
+  // Liegende Bohrungen bekommen ein Dach mit 45 Grad, dann drucken sie ohne Stützen
+  let tropfen = formula(d, y, z, s, is: polygon([[y - 0.3535 * d, z + s * 0.3535 * d], [y - 0.107 * d, z + s * 0.6 * d], [y + 0.107 * d, z + s * 0.6 * d], [y + 0.3535 * d, z + s * 0.3535 * d]]))
+
+  // Scharnier: zwei Augen mit eigener Säule, dazwischen bleibt die Wand frei. Die Säulen sind so tief wie die Augen und stoßen bei gut 180 Grad an
+  let yo = ya + m.auge_r - 0.1 mm
+  let steh = formula(d, is: circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.hinten - 1 mm, unten + 1 mm], [yo, unten + 2 mm + yo - m.hinten], [yo, -0.2 mm], [m.hinten - 1 mm, -0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: d, center: [ya, 0]) - tropfen(d, ya, 0 mm, 1))
+  sketch auge_a on yz(xs) { profil = steh(m.kopf_d) }
+  auge_kopf = extrude(auge_a, m.kopf_t)
+  sketch auge_b on yz(xs + m.kopf_t) { profil = steh(m.durchgang) }
+  auge_steg = extrude(auge_b, m.steg)
+  sketch auge_c on yz(xs + m.block_l - m.gewinde - 1 mm) { profil = steh(m.kern) }
+  auge_gewinde = extrude(auge_c, m.gewinde)
+  // Gleiche Senkung wie auf der Kopfseite, damit beide Enden gleich aussehen
+  sketch auge_d on yz(xs + m.block_l - 1 mm) { profil = steh(m.kopf_d) }
+  auge_ende = extrude(auge_d, 1 mm)
+  zweites_scharnier = mirror(auge_kopf + auge_steg + auge_gewinde + auge_ende, across: yz)
+  // Außenkanten der Säulen weich
+  let x2 = xs + m.lager_b
+  let x3 = xs + m.block_l - m.lager_b
+  let x4 = xs + m.block_l
+  saeulenkanten = fillet(edges(near: [xs, yo, -6 mm]) + edges(near: [x2, yo, -6 mm]) + edges(near: [x3, yo, -6 mm]) + edges(near: [x4, yo, -6 mm]) + edges(near: [-xs, yo, -6 mm]) + edges(near: [-x2, yo, -6 mm]) + edges(near: [-x3, yo, -6 mm]) + edges(near: [-x4, yo, -6 mm]), 1 mm)
+
+  // Lagerböcke des Verschlusses
+  let zv = m.drehpunkt_z
+  let k = min(m.achse + diag, zv - diag - unten)
+  let bock = formula(d, is: circle(r: m.auge_r, center: [yv, zv]) + polygon([[m.vorn + 1 mm, zv + m.auge_r], [yv, zv + m.auge_r], [yv - diag, zv - diag], [yv - diag + k, zv - diag - k], [m.vorn + 1 mm, zv - diag - k]]) - circle(d: d, center: [yv, zv]) - tropfen(d, yv, zv, 1))
+  sketch bock_a on yz(xr) { profil = bock(m.kopf_d) }
+  bock_kopf = extrude(bock_a, m.kopf_t)
+  sketch bock_b on yz(xr + m.kopf_t) { profil = bock(m.durchgang) }
+  bock_steg = extrude(bock_b, m.steg)
+  sketch bock_c on yz(xr + m.block_l - m.gewinde - 1 mm) { profil = bock(m.kern) }
+  bock_gewinde = extrude(bock_c, m.gewinde)
+  sketch bock_d on yz(xr + m.block_l - 1 mm) { profil = bock(m.kopf_d) }
+  bock_ende = extrude(bock_d, 1 mm)
+
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame scharnier = place(origin: [0, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame riegel_achse = place(origin: [m.riegel_x, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
+  frame schraube_links = place(origin: [xs + m.kopf_t, ya, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame schraube_rechts = place(origin: [-xs - m.kopf_t, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame schraube_vorn = place(origin: [xr + m.kopf_t, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(koerper.bottom, at: [0, 0])
+}

@@ -1,0 +1,239 @@
+{
+ "title": "Build it",
+ "about": "Teststück, Druck und Zusammenbau",
+ "show": "build",
+ "format": "4.160",
+ "buy": [
+  {
+   "name": "{material}-Filament, petrol",
+   "parts": [
+    "unterteil.part",
+    "deckel.part",
+    "teststueck.part"
+   ],
+   "note": "Etwa {parts.mass as mass}, für: {parts}. Vor dem Druck trocknen, feuchtes PETG zieht Fäden.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material}-Filament, orange",
+   "parts": [
+    "akkueinsatz.part",
+    "verschluss.part",
+    "fachdeckel.part"
+   ],
+   "note": "Etwa {parts.mass as mass}, für: {parts}. Es geht auch alles in einer Farbe.",
+   "inputs": [
+    "material = PETG"
+   ]
+  }
+ ],
+ "tools": [
+  "2,5-mm-Inbusschlüssel",
+  "Cuttermesser",
+  "Schleifpapier, Körnung 240",
+  "Lineal"
+ ],
+ "inputs": [
+  "0 <= main.whoop_typ <= 1",
+  "0 <= main.lader_typ <= 1",
+  "0 <= main.akku_typ <= 8",
+  "4 <= main.akku_anzahl <= 10",
+  "0.1 mm <= main.druckspiel <= 0.4 mm",
+  "0 mm <= main.klemmung <= 1 mm",
+  "0.6 mm <= main.feder <= 1.2 mm",
+  "20 mm <= main.schraube <= 35 mm",
+  "2.4 mm <= main.kern <= 2.9 mm"
+ ],
+ "before": [
+  {
+   "title": "Zuerst nur das Teststück drucken",
+   "note": "Wähle am Druckbett nur das Teststück und den kurzen Akkueinsatz mit 2 Fächern.\nNimm dasselbe Filament und dieselben Einstellungen wie später für die Box."
+  },
+  {
+   "title": "M3-Gewinde am Teststück wählen",
+   "note": "Dreh eine Schraube langsam und gerade in jedes der 4 Löcher, höchstens 7 mm tief.\nNach jeder Umdrehung ein Stück zurück, dann schneidet sie sich ihr Gewinde.\nNimm das größte Loch, in dem sie noch fest greift.\nTrag die Zahl darüber bei „Kernloch für M3 im Kunststoff“ ein, jetzt {main.kern as length:1}."
+  },
+  {
+   "title": "Akkuhalt am Teststück prüfen",
+   "note": "Schieb den kurzen Einsatz in die Schienen, bis er einrastet. Klemmt er, erhöhe „Druckspiel je Seite“ um 0,05 mm.\nDrück einen Akku hinein, dreh alles um und schüttle es über einem Kissen.\nFällt er heraus, mach „Klemmung der Akkus“ 0,2 mm größer, jetzt {main.klemmung as length:1}.\nHebel ihn mit den Fingern am Akkukörper heraus, zieh nie an Kabel oder Stecker.\nMusst du stark ziehen, mach die Klemmung 0,2 mm kleiner. Danach neu drucken und prüfen."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "akkueinsatz.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Federarme glätten",
+     "note": "Schneide Fäden zwischen den Federarmen weg.\nSchleif Grate an Rippen und Federn ab. Die Akkus dürfen nirgends an einer Kante reiben.",
+     "do": {
+      "tool": "sandpaper",
+      "on": "all",
+      "where": "z < {akkueinsatz.zmax - 3 mm}"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Akkueinsatz in den Deckel schieben",
+   "note": "Leg den Deckel mit der offenen Seite nach oben.\nSetz den Einsatz auf der Verschlussseite ein, die Federn zeigen nach oben.\nSchieb ihn in den Schienen zur Scharnierseite, bis er einrastet.\nZum Ausbauen zuerst alle Akkus herausnehmen: Der Schlitz für den Schraubendreher liegt direkt unter einem Akku.",
+   "moves": [
+    {
+     "on": "deckel",
+     "up": "-z"
+    },
+    {
+     "add": "akkueinsatz",
+     "on": "deckel",
+     "from": "-z",
+     "slide": [
+      0,
+      "-31 mm",
+      0
+     ],
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Fachdeckel einsetzen",
+   "note": "Häng die sechs festen Nasen schräg in die Taschen der Trennwand ein.\nDrück dann die Seite an der Außenwand herunter, bis die zwei Blattfedern einrasten.\nZum Öffnen Finger in die Griffmulde legen, zur Außenwand schieben und anheben.\nLeg dann ein paar kleine Schrauben ins Fach und schüttle den Deckel ohne Akkus kräftig.\nGeht der Fachdeckel auf oder fällt etwas heraus, benutz das Fach nicht mit Akkus im Deckel.",
+   "moves": [
+    {
+     "add": "fachdeckel",
+     "on": "deckel",
+     "from": "-z",
+     "slide": [
+      "1.5 mm",
+      0,
+      0
+     ],
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Geräte zur Probe einlegen",
+   "note": "Leg das Ladegerät in sein Fach und den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
+   "moves": [
+    {
+     "on": "unterteil",
+     "up": "+z"
+    },
+    {
+     "add": "ladegeraet",
+     "on": "unterteil",
+     "from": "+z"
+    },
+    {
+     "add": "whoop",
+     "on": "unterteil",
+     "from": "+z"
+    },
+    {
+     "on": "deckel",
+     "up": "-z"
+    },
+    {
+     "add": "akkus",
+     "on": "akkueinsatz",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Deckel auf das Unterteil setzen",
+   "note": "Der Akkueinsatz gehört über das Ladegerät-Fach.\nDie Augen am Deckel greifen hinten zwischen die Augen am Unterteil.",
+   "moves": [
+    {
+     "on": "unterteil",
+     "up": "+z"
+    },
+    {
+     "add": "deckel",
+     "on": "unterteil",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Zwei Scharnierschrauben eindrehen",
+   "note": "Steck je eine Schraube von außen durch die Augen, links und rechts.\nDreh sie langsam von Hand ein und hör auf, sobald der Kopf anliegt.\nNicht festziehen: Das M3-Gewinde im Kunststoff reißt leicht aus, und das Scharnier klemmt.",
+   "moves": [
+    {
+     "add": "schraube_links",
+     "on": "unterteil",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "schraube_rechts",
+     "on": "unterteil",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Verschluss anschrauben",
+   "note": "Halt den Verschluss waagerecht nach vorn geklappt und schieb sein Auge gerade zwischen die Lagerböcke.\nDreh die dritte Schraube von links ein, nur bis der Kopf anliegt. Auch hier nicht festziehen.\nDer Verschluss muss sich noch leicht drehen und bleibt nach vorn bei 90° stehen.",
+   "moves": [
+    {
+     "add": "verschluss",
+     "on": "unterteil",
+     "from": "-y",
+     "by": "snap"
+    },
+    {
+     "add": "schraube_vorn",
+     "on": "unterteil",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Scharnier und Verschluss prüfen",
+   "note": "Klapp den Deckel ganz auf und wieder zu. Schleift er, dreh die Schrauben eine Viertelumdrehung zurück.\nDrück den Deckel zu und schwenk den Verschluss hoch, bis er hörbar einrastet.\nLade nie in der geschlossenen Box und lass sie nicht im heißen Auto liegen.",
+   "show": [
+    "verschluss",
+    "deckel"
+   ]
+  },
+  {
+   "title": "Teststück aufheben",
+   "note": "Probier neue Akkumodelle zuerst hier aus, bevor du einen neuen Einsatz druckst.",
+   "moves": [
+    {
+     "add": "teststueck",
+     "on": "unterteil",
+     "from": "+z"
+    },
+    {
+     "add": "test_einsatz",
+     "on": "teststueck",
+     "from": "+z",
+     "by": "snap"
+    }
+   ]
+  }
+ ],
+ "flexible": [
+  "akkueinsatz",
+  "fachdeckel",
+  "verschluss"
+ ]
+}
