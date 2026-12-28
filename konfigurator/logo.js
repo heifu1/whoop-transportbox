@@ -7,9 +7,8 @@
   const RASTER = [.1, 1000]; // mm je Bildpunkt der Druckmaske, bei grossen Logos groeber: hoechstens so viele Punkte je Seite
   const RAND = 4;         // mm Abstand zum Rand der ebenen Flaeche
   const FEIN = .22;       // mm Radius: Striche und Luecken unter etwa 0,45 mm fallen weg, die Duese kann sie nicht drucken
-  const BRUECKE = 3;      // mm: so weit spannt die zweite Schicht hoechstens frei ueber der Vertiefung
-  const STEG = .8;        // mm: zwei Bahnen breite Stege teilen breitere Flaechen
   const LUFT = 12;        // Bildpunkte Rand um die Maske
+  const SAUM = 3;         // Bildpunkte Rand um das zugeschnittene Bild, damit auch dort die Kanten weich auslaufen
 
   // ---------- Bild lesen ----------
   async function bild(datei) {
@@ -31,40 +30,46 @@
       return { w: c.width, h: c.height, d: k.getImageData(0, 0, c.width, c.height).data };
     } finally { URL.revokeObjectURL(url); }
   }
-  // Schwelle nach Otsu: trennt die Werte 0..255 in zwei moeglichst verschiedene Gruppen
+  // Schwelle nach Otsu: trennt die Werte 0..255 in zwei moeglichst verschiedene Gruppen. Zwischen ihnen liegen nur Kantenpunkte,
+  // dort ist fast jede Schwelle gleich gut. Darum die Mitte dieses Bereichs, sonst wandert die Kante aus den weichen Kantenpunkten heraus
   function schwelle(werte, da) {
-    const H = new Float64Array(256); let n = 0, summe = 0; for (let i = 0; i < werte.length; i++) if (!da || da[i]) { H[werte[i]]++; n++; summe += werte[i]; }
-    let best = -1, t = 127, a = 0, sa = 0, r = {};
-    for (let i = 0; i < 255; i++) { a += H[i]; sa += i * H[i]; if (!a || a === n) continue; const m0 = sa / a, m1 = (summe - sa) / (n - a), g = a * (n - a) * (m1 - m0) ** 2; if (g > best) { best = g; t = i; r = { abstand: m1 - m0, unten: a / n }; } }
-    return { t, abstand: 0, unten: 1, ...r };
+    const H = new Float64Array(256), G = new Float64Array(256); let n = 0, summe = 0; for (let i = 0; i < werte.length; i++) if (!da || da[i]) { H[werte[i]]++; n++; summe += werte[i]; }
+    let best = 0, a = 0, sa = 0, r = { m0: 0, m1: 0, unten: 1 };
+    for (let i = 0; i < 255; i++) { a += H[i]; sa += i * H[i]; if (!a || a === n) continue; const m0 = sa / a, m1 = (summe - sa) / (n - a); G[i] = a * (n - a) * (m1 - m0) ** 2; if (G[i] > best) { best = G[i]; r = { m0, m1, unten: a / n }; } }
+    let von = 255, bis = 0; for (let i = 0; i < 255; i++) if (best && G[i] >= best * .98) { von = Math.min(von, i); bis = i; }
+    return { ...r, t: Math.min(r.m1 - 1, Math.max(r.m0 + 1, (von + bis + 1) / 2)), abstand: r.m1 - r.m0 };
   }
-  // Was am Bild ist Logo? Ergebnis: Maske und ihr Gegenstueck fuer "Invert"
+  // Was am Bild ist Logo? Ergebnis: Deckung 0..255 und ihr Gegenstueck fuer "Invert". Die Kante liegt bei 127,5,
+  // die Zwischenwerte der Bildkanten bleiben erhalten: Nur so werden aus kleinen Bildern glatte Linien statt Treppen
   function trenne({ w, h, d }) {
-    const n = w * h, da = new Uint8Array(n), wert = new Uint8Array(n), logo = new Uint8Array(n); let klar = 0;
+    const n = w * h, da = new Uint8Array(n), wert = new Uint8Array(n), logo = new Uint8ClampedArray(n), gegen = new Uint8ClampedArray(n); let klar = 0;
+    const stufe = (x, s) => Math.min(255, Math.max(0, x < s.t ? 127.5 * (x - s.m0) / (s.t - s.m0) : 127.5 + 127.5 * (x - s.t) / (s.m1 - s.t)));
     for (let i = 0; i < n; i++) { da[i] = d[i * 4 + 3] > 127 ? 1 : 0; klar += 1 - da[i]; }
     if (klar > n * .01) {
       // Freigestellt: die ganze Form, ausser sie hat selbst deutliches Hell und Dunkel. Dann zaehlt der groessere Teil, der Rest bleibt ausgespart
       for (let i = 0; i < n; i++) wert[i] = d[i * 4] * .299 + d[i * 4 + 1] * .587 + d[i * 4 + 2] * .114;
       const s = schwelle(wert, da), teilen = s.abstand > 90 && Math.min(s.unten, 1 - s.unten) > .04;
-      for (let i = 0; i < n; i++) logo[i] = da[i] && (!teilen || (wert[i] <= s.t) === (s.unten >= .5)) ? 1 : 0;
-      return { w, h, logo, gegen: logo.map((x, i) => teilen ? da[i] & ~x : 1 - x) };
+      for (let i = 0; i < n; i++) { const a = d[i * 4 + 3]; if (!teilen) { logo[i] = a; gegen[i] = 255 - a; continue; } const x = stufe(wert[i], s), dunkel = s.unten >= .5; logo[i] = Math.min(a, dunkel ? 255 - x : x); gegen[i] = Math.min(a, dunkel ? x : 255 - x); }
+      return { w, h, logo, gegen };
     }
     // Mit Hintergrund: seine Farbe steht am Bildrand, Logo ist alles, was sich davon abhebt
     const rand = [[], [], []], punkt = i => { for (let k = 0; k < 3; k++) rand[k].push(d[i * 4 + k]); };
     for (let x = 0; x < w; x++) { punkt(x); punkt((h - 1) * w + x); } for (let y = 0; y < h; y++) { punkt(y * w); punkt(y * w + w - 1); }
     const grund = rand.map(l => l.sort((a, b) => a - b)[l.length >> 1]);
-    for (let i = 0; i < n; i++) wert[i] = Math.min(255, Math.hypot(d[i * 4] - grund[0], d[i * 4 + 1] - grund[1], d[i * 4 + 2] - grund[2]));
+    const fern = new Float32Array(n); for (let i = 0; i < n; i++) wert[i] = Math.min(255, fern[i] = Math.hypot(d[i * 4] - grund[0], d[i * 4 + 1] - grund[1], d[i * 4 + 2] - grund[2]));
     const s = schwelle(wert); if (s.abstand < 24) throw new Error('empty');
-    for (let i = 0; i < n; i++) logo[i] = wert[i] > s.t ? 1 : 0;
-    return { w, h, logo, gegen: logo.map(x => 1 - x) };
+    // An scharfen Kanten zaehlt die Mitte zwischen den Farben zu beiden Seiten. Mit einer festen Schwelle waeren helle Farben schmaler als dunkle
+    const tief = kreis(fern, w, 2, false), hoch = kreis(fern, w, 2, true);
+    for (let i = 0; i < n; i++) { logo[i] = tief[i] <= s.t && hoch[i] > s.t && hoch[i] - tief[i] > s.abstand / 2 ? 255 * (fern[i] - tief[i]) / (hoch[i] - tief[i]) : stufe(wert[i], s); gegen[i] = 255 - logo[i]; }
+    return { w, h, logo, gegen };
   }
-  // Auf das Logo zuschneiden, als Flaeche mit weichem Verkleinern
+  // Auf das Logo zuschneiden. b und t sind seine Masse ohne den Saum
   function zuschnitt({ w, h }, m) {
-    let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let i = 0; i < m.length; i++) if (m[i]) { const x = i % w, y = i / w | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let i = 0; i < m.length; i++) if (m[i] > 127) { const x = i % w, y = i / w | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) return null;
-    const b = x1 - x0 + 1, t = y1 - y0 + 1, c = document.createElement('canvas'); c.width = b; c.height = t; const k = c.getContext('2d', { willReadFrequently: true }), p = k.createImageData(b, t);
-    for (let y = 0; y < t; y++) for (let x = 0; x < b; x++) p.data[(y * b + x) * 4 + 3] = m[(y + y0) * w + x + x0] ? 255 : 0;
-    k.putImageData(p, 0, 0); return c;
+    const b = x1 - x0 + 1, t = y1 - y0 + 1, B = b + 2 * SAUM, c = document.createElement('canvas'); c.width = B; c.height = t + 2 * SAUM; const k = c.getContext('2d', { willReadFrequently: true }), p = k.createImageData(B, c.height);
+    for (let y = Math.max(0, y0 - SAUM); y <= Math.min(h - 1, y1 + SAUM); y++) for (let x = Math.max(0, x0 - SAUM); x <= Math.min(w - 1, x1 + SAUM); x++) p.data[((y - y0 + SAUM) * B + x - x0 + SAUM) * 4 + 3] = m[y * w + x];
+    k.putImageData(p, 0, 0); return { c, b, t };
   }
   async function lies(datei) {
     const t = trenne(await bild(datei)), normal = zuschnitt(t, t.logo); if (!normal) throw new Error('empty');
@@ -72,44 +77,35 @@
   }
 
   // ---------- Druckbare Maske ----------
-  // Liegt hoechstens r Bildpunkte entfernt eine 0? Erst senkrecht zaehlen, hin und zurueck, dann waagerecht je Versatz vergleichen
-  function nah(m, w, h, r) {
-    const n = m.length, g = new Uint8Array(n), e = new Uint8Array(n);
-    for (let i = 0; i < n; i++) g[i] = m[i] ? i < w ? 255 : Math.min(255, g[i - w] + 1) : 0;
-    for (let i = n - w - 1; i >= 0; i--) if (g[i] > g[i + w] + 1) g[i] = g[i + w] + 1;
-    for (let dx = -Math.floor(r); dx <= r; dx++) { const l = Math.sqrt(r * r - dx * dx), von = Math.max(0, -dx), bis = Math.min(w, w - dx); for (let y = 0; y < n; y += w) for (let i = y + von; i < y + bis; i++) if (g[i + dx] <= l) e[i] = 1; }
+  // Die Maske ist ein Feld mit Werten 0..1, der Umriss liegt bei 0,5. Alle Schritte rechnen mit den Zwischenwerten, sonst entstehen Treppen
+  function weich(f, sigma, w) {
+    const r = Math.min(2 * LUFT - 1, Math.ceil(sigma * 2.5)), K = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / 2 / sigma / sigma)), summe = K.reduce((a, x) => a + x, 0), n = f.length;
+    for (const s of [1, w]) { const g = new Float32Array(n); K.forEach((x, k) => { const o = (k - r) * s, c = x / summe; for (let i = Math.max(0, -o), e = Math.min(n, n - o); i < e; i++) g[i] += c * f[i + o]; }); f = g; }
+    return f;
+  }
+  // Kleinster oder groesster Wert im Kreis mit Radius r
+  function kreis(f, w, r, gross) {
+    const e = f.slice(), n = f.length;
+    for (let y = -Math.floor(r); y <= r; y++) for (let x = -Math.floor(r); x <= r; x++) { const o = y * w + x; if (!o || x * x + y * y > r * r) continue; const von = Math.max(0, -o), bis = Math.min(n, n - o); if (gross) for (let i = von; i < bis; i++) { if (f[i + o] > e[i]) e[i] = f[i + o]; } else for (let i = von; i < bis; i++) if (f[i + o] < e[i]) e[i] = f[i + o]; }
     return e;
   }
-  // Nur Stellen behalten, in die ein Kreis mit Radius r passt
-  const offen = (m, w, h, r) => nah(nah(m, w, h, r), w, h, r);
-  const gegenteil = m => m.map(x => 1 - x);
-
-  // Schraege Stege durch alles, was breiter als BRUECKE ist. Sie laufen immer von Rand zu Rand, so haengt kein Steg lose auf dem Bett
-  function stege(m, w, h, R) {
-    const breit = offen(m, w, h, BRUECKE / 2 / R), T = (BRUECKE + STEG) / R, B = STEG / R, mitte = (w + h) / 2 / Math.SQRT2 + T / 2, r = m.slice(), nr = new Uint8Array(m.length), stapel = new Int32Array(m.length);
-    const auf = i => { if (!m[i]) return false; const s = ((i % w + (i / w | 0)) / Math.SQRT2 - mitte + B / 2) % T; return (s < 0 ? s + T : s) < B; };
-    for (let i = 0; i < m.length; i++) {
-      if (nr[i] || !breit[i] || !auf(i)) continue;
-      let n = 1; stapel[0] = i; nr[i] = 1;
-      while (n) { const p = stapel[--n]; r[p] = 0; for (const q of [p - 1, p + 1, p - w, p + w]) if (!nr[q] && auf(q)) { nr[q] = 1; stapel[n++] = q; } }
-    }
-    return r;
-  }
-  function maske(quelle, mmB, mmH, art) {
-    const R = Math.max(RASTER[0], Math.max(mmB, mmH) / RASTER[1]), fein = FEIN / R, b = Math.max(1, Math.round(mmB / R)), t = Math.max(1, Math.round(mmH / R)), w = b + 2 * LUFT, h = t + 2 * LUFT, c = document.createElement('canvas'); c.width = w; c.height = h;
-    const k = c.getContext('2d', { willReadFrequently: true }); k.imageSmoothingQuality = 'high'; k.drawImage(quelle, LUFT, LUFT, b, t);
-    const d = k.getImageData(0, 0, w, h).data; let m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
-    m = offen(m, w, h, fein); m = gegenteil(offen(gegenteil(m), w, h, fein));
-    if (art === 'relief') m = offen(stege(m, w, h, R), w, h, fein);
-    return { m, w, h, R };
+  // Zu schmale Striche oder zu schmale Luecken entfernen
+  const ohneStriche = (f, w, r) => kreis(kreis(f, w, r, false), w, r, true), ohneLuecken = (f, w, r) => kreis(kreis(f, w, r, true), w, r, false);
+  function maske(quelle, mmB, mmH) {
+    const R = Math.max(RASTER[0], Math.max(mmB, mmH) / RASTER[1]), fein = FEIN / R, b = Math.max(1, Math.round(mmB / R)), t = Math.max(1, Math.round(mmH / R)), w = b + 2 * LUFT, h = t + 2 * LUFT, c = document.createElement('canvas'), sx = b / quelle.b, sy = t / quelle.t; c.width = w; c.height = h;
+    const k = c.getContext('2d', { willReadFrequently: true }); k.imageSmoothingQuality = 'high'; k.drawImage(quelle.c, LUFT - SAUM * sx, LUFT - SAUM * sy, quelle.c.width * sx, quelle.c.height * sy);
+    const d = k.getImageData(0, 0, w, h).data; let f = new Float32Array(w * h); for (let i = 0; i < f.length; i++) f[i] = d[i * 4 + 3] / 255;
+    // Vergroesserte Bilder zeigen ihre Bildpunkte als Wellen in der Kante, darum so weit glaetten, wie ein Bildpunkt gross ist
+    if (sx > .8) f = weich(f, Math.min(10, .75 * sx), w);
+    f = ohneLuecken(ohneStriche(f, w, fein), w, fein);
+    return { f, w, h, R };
   }
 
   // ---------- Umrisse ----------
-  // Marching Squares auf der leicht geglaetteten Maske. Das Logo liegt immer links der Laufrichtung: Umrisse laufen links herum, Loecher rechts herum
+  // Marching Squares auf der noch einmal leicht geglaetteten Maske. Das Logo liegt immer links der Laufrichtung: Umrisse laufen links herum, Loecher rechts herum
   const OBEN = 0, RECHTS = 1, UNTEN = 2, LINKS = 3;
   const WEGE = [[], [[UNTEN, LINKS]], [[RECHTS, UNTEN]], [[RECHTS, LINKS]], [[OBEN, RECHTS]], [[OBEN, RECHTS], [UNTEN, LINKS]], [[OBEN, UNTEN]], [[OBEN, LINKS]], [[LINKS, OBEN]], [[UNTEN, OBEN]], [[LINKS, OBEN], [RECHTS, UNTEN]], [[RECHTS, OBEN]], [[LINKS, RECHTS]], [[UNTEN, RECHTS]], [[LINKS, UNTEN]], []];
-  function umrisse({ m, w, h, R }, fehler) {
-    let f = Float32Array.from(m);
+  function umrisse({ f, w, h, R }, fehler) {
     for (let runde = 0; runde < 2; runde++) for (const s of [1, w]) { const g = new Float32Array(f.length); for (let i = w; i < f.length - w; i++) g[i] = (f[i - s] + 2 * f[i] + f[i + s]) / 4; f = g; }
     // Kantennummer: waagerechte Kante rechts von Punkt i ist 2i, senkrechte darunter 2i + 1
     const nach = new Int32Array(f.length * 2).fill(-1), kante = (i, k) => k === OBEN ? 2 * i : k === UNTEN ? 2 * (i + w) : k === LINKS ? 2 * i + 1 : 2 * (i + 1) + 1;
@@ -215,10 +211,10 @@
   // quelle aus lies(), groesse 0..1 vom groessten Platz. Ergebnis: Deckel mit Tasche, bei 'farbe' dazu die Einlage
   function praege(netz, quelle, { art, groesse, umkehren }) {
     const c = umkehren ? quelle.gegen : quelle.normal; if (!c) throw new Error('empty');
-    const F = flaeche(netz), breite = platz(F.rand, c.width / c.height) * groesse, hoehe = breite * c.height / c.width, M = maske(c, breite, hoehe, art), tief = Math.fround(F.z - TIEFE[art]);
+    const F = flaeche(netz), breite = platz(F.rand, c.b / c.t) * groesse, hoehe = breite * c.t / c.b, M = maske(c, breite, hoehe), tief = Math.fround(F.z - TIEFE[art]);
     // Sehr verwinkelte Logos bekommen groebere Umrisse, damit die Seite fluessig bleibt
     let grund, taschen, linien;
-    for (const fehler of [.02, .035, .05, .01, 0]) {
+    for (const fehler of [.015, .03, .05, .01, 0]) {
       linien = umrisse(M, fehler); if (!linien.length) throw new Error('empty');
       if (fehler && fehler < .05 && fehler > .01 && linien.reduce((s, l) => s + l.length, 0) > 6000) continue;
       try {

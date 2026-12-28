@@ -122,9 +122,10 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 @media (max-width: 1340px) { .kofi { width: 44px; height: 44px; bottom: 30px; padding: 0; justify-content: center; border-radius: 50%; } .kofi span { display: none; } .kofi svg { width: 22px; height: 22px; } }
 @media (min-width: 861px) and (max-width: 1080px) { .kofi { right: calc(var(--platz) + 12px); } .steuerung { left: calc((100% - var(--platz) - 56px) / 2); } }
 @media (min-width: 861px) and (max-width: 980px) { #ansicht { display: none; } }
-@media (max-width: 860px) { .kofi { position: fixed; right: 24px; bottom: 16px; } }
+@media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 501px) { .kofi { position: fixed; right: 24px; bottom: 16px; } }
 
-@media (max-width: 860px) {
+/* Stacked: preview on top, choices below. Phones in landscape keep the choices on the right, see further down */
+@media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 501px) {
   main { --platz: 0px; height: auto; overflow: visible; }
   .buehne { position: sticky; inset: auto; top: 0; height: 60vh; height: 60svh; min-height: 270px; z-index: 2; overflow: visible; }
   #leinwand { -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
@@ -132,9 +133,11 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
   .buehne::after { content: ""; position: absolute; top: 100%; left: 12px; right: 12px; height: 24px; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 1px var(--rand), 0 0 0 24px #000; clip-path: inset(-1px -12px 1px); pointer-events: none; }
   .wahl { position: relative; inset: auto; width: auto; margin: 0 12px 20px; padding: 18px 14px 32px; overflow: visible; border-radius: 24px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--tafel-voll); }
   .steuerung { bottom: 12px; }
+}
+/* Compact choices for every phone, so the large preview leaves room for them */
+@media (max-width: 860px), (orientation: landscape) and (max-height: 500px) {
   .steuerung button, .schalter { padding: 0 14px; font-size: 14px; }
   #ansicht { display: none; }
-  /* Compact choices, so the large preview leaves room for them */
   fieldset { margin-top: 20px; }
   legend { margin-bottom: 8px; font-size: 17px; }
   .karten { gap: 8px; }
@@ -155,6 +158,16 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
   .ergebnis { margin-top: 32px; padding-top: 28px; }
   h1 { top: 14px; left: 18px; font-size: min(24px, 6.4vw); }
 }
+/* Phones in landscape: the panel stays on the right and scrolls on its own, the cup moves to the top corner of the preview */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { --rahmen: 8px; --breite: clamp(280px, 46vw, 400px); }
+  .wahl { padding: 16px 14px 24px; border-radius: 22px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--tafel-voll); }
+  .steuerung { left: calc((100% - var(--platz)) / 2); bottom: 8px; }
+  .steuerung button, .schalter { padding: 0 10px; font-size: 13px; }
+  #klappe { min-width: 100px; }
+  h1 { top: 12px; left: 14px; font-size: min(24px, 3vw); }
+  .kofi { top: 8px; right: calc(var(--platz) + 8px); bottom: auto; width: 40px; height: 40px; }
+}
 /* Analog look: film grain and scan lines over everything. app.js draws the noise tile.
    Only transforms are animated, so the layer costs next to nothing while they run */
 .rauschen { position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; background: repeating-linear-gradient(#ffffff04 0 2px, #00000014 2px 4px); }
@@ -168,4 +181,4 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .wahl::-webkit-scrollbar-track { margin: 24px 0; }
 .wahl::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 6px; background: var(--linie) content-box; }
 /* Narrow phones: brand and model on two lines, the uppercase names do not fit on one */
-@media (max-width: 359px) { .karten .titel b { display: block; } }
+@media (max-width: 359px), (orientation: landscape) and (max-height: 500px) and (max-width: 740px) { .karten .titel b { display: block; } }

@@ -24,7 +24,7 @@
   let netze = null, schraubenbilder = [];
   let daten, box, akku, schraube, auf = true, betrachter = null;
   let dreher = null;
-  try { betrachter = Betrachter($('leinwand'), () => matchMedia('(max-width: 860px)').matches ? 0 : innerWidth - $('wahl').getBoundingClientRect().left); dreher = Symbole(); } catch (e) { console.error(e); }
+  try { betrachter = Betrachter($('leinwand'), () => getComputedStyle($('wahl')).position === 'absolute' ? innerWidth - $('wahl').getBoundingClientRect().left : 0); dreher = Symbole(); } catch (e) { console.error(e); }
 
   const finde = (liste, id) => daten[liste].find(x => x.id === id);
   const dicke = () => akku.masse_modell[2].toFixed(1).replace('.', '-') + 'mm';
@@ -122,7 +122,7 @@
   // ---------- Own logo ----------
   function praegen(deckel) { praegung = Logo.praege(deckel, logo.bild, logo); return praegung; }
   function logofehler(text) { $('logostatus').textContent = text; }
-  // Thumbnail of what really gets printed, bridges included
+  // Thumbnail of what really gets printed
   function logobild() {
     $('logowahl').hidden = !logo.bild; $('logoleer').hidden = !!logo.bild; $('logofarbe').hidden = logo.art !== 'farbe'; if (!logo.bild || !praegung) return;
     const c = $('logobild'), k = c.getContext('2d'), [b, h] = praegung.masse, f = Math.min((c.width - 16) / b, (c.height - 16) / h); k.clearRect(0, 0, c.width, c.height); k.beginPath();
