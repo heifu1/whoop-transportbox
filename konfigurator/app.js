@@ -10,10 +10,14 @@
   const FARBEN = {
     box: [['Gray', '#8b9498'], ['Teal', '#37525a'], ['Black', '#25282a'], ['White', '#eceeed'], ['Red', '#b3261e'], ['Blue', '#24569c']],
     teile: [['Blue', '#1f6fd6'], ['Orange', '#f07a2a'], ['Yellow', '#f2c12e'], ['Green', '#4c9a4a'], ['White', '#eceeed'], ['Gray', '#8b9498'], ['Black', '#25282a']],
+    logo: [['White', '#eceeed'], ['Black', '#25282a'], ['Blue', '#1f6fd6'], ['Orange', '#f07a2a'], ['Yellow', '#f2c12e'], ['Green', '#4c9a4a'], ['Red', '#b3261e']],
   };
   // Batteries by drone, following the BETAFPV recommendations. The first one is the default
   const PASST = { air65: ['lava2-320', 'lava2-280', 'lava-260', 'lava-300'], air75: ['lava2-580', 'lava2-480', 'lava2-680', 'lava-450', 'lava-550'] };
-  const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320', schraube: 'm3x30' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1] };
+  const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320', schraube: 'm3x30' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1], logo: FARBEN.logo[0][1] };
+  // Own logo on the lid: art is 'relief' (one layer deep) or 'farbe' (second filament), groesse is the share of the largest size that fits
+  const logo = { bild: null, name: '', art: 'relief', groesse: .6, umkehren: false }; let praegung = null;
+  const zweifarbig = () => logo.bild && logo.art === 'farbe';
   const zuletzt = Object.fromEntries(Object.entries(PASST).map(([d, l]) => [d, l[0]]));
   // Screws in the order shown. Each one has its own set of hinge and latch blocks
   const SCHRAUBEN = ['m3x20', 'm3x30', 'm4x20', 'm4x30'];
@@ -60,15 +64,19 @@
       const s = finde('schrauben', id), bild = el('canvas', { width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true'); schraubenbilder.push([bild, s]);
       return auswahl('schraube', id, bild, el('b', { textContent: s.name.replaceAll(' ', '\u00a0') }));
     }));
-    for (const k of ['box', 'teile']) $('farbe-' + k).append(...FARBEN[k].map(([n, f], i) => {
+    for (const k of ['box', 'teile', 'logo']) $('farbe-' + k).append(...FARBEN[k].map(([n, f], i) => {
       const e = el('input', { type: 'radio', name: 'farbe-' + k, checked: !i, onchange() { farbe[k] = f; betrachter && betrachter.farben(farbe); dreher && dreher.farben(farbe); } }); e.style.setProperty('--f', f); e.setAttribute('aria-label', n); return el('label', { title: n }, e);
     }));
+    $('farbe-logo').addEventListener('change', logobild);
   }
   function speichere(name, teile, art) { const url = URL.createObjectURL(new Blob(teile, { type: art })), link = el('a', { href: url, download: name }); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+  // A lid with a logo in a second color needs a 3MF, because an STL cannot hold two filaments
+  const alsDreimf = art => art === 'deckel' && netze.logo;
+  const druckdatei = art => alsDreimf(art) ? ['.3mf', zip(Bausteine.dreimf([['Lid', netze.deckel, 1], ['Logo', netze.logo, 2]], 'deckel', daten.druck.deckel))] : ['.stl', Bausteine.stl(netze[art], art)];
   // One row per part. The STL is put together in the browser when it is asked for
   function zeileTeil(titel, name, art) {
     const bild = el('canvas', { className: 'symbol', width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true');
-    const knopf = el('button', { type: 'button', textContent: 'STL', disabled: true, onclick() { if (netze) speichere(kennung() + '-' + name + '.stl', [Bausteine.stl(netze[art], art)], 'model/stl'); } }); knopf.setAttribute('aria-label', 'Download ' + titel + ' as STL');
+    const knopf = el('button', { type: 'button', textContent: 'STL', disabled: true, onclick() { if (netze) { const [endung, inhalt] = druckdatei(art); speichere(kennung() + '-' + name + endung, [inhalt], endung === '.stl' ? 'model/stl' : 'model/3mf'); } } }); knopf.setAttribute('aria-label', 'Download ' + titel + ' as STL');
     const zeile = el('li', {}, bild, el('span', { className: 'titel', textContent: titel }), knopf); zeile.dataset.art = art; return zeile;
   }
 
@@ -95,16 +103,54 @@
     for (const k of document.querySelectorAll('.teile button')) k.disabled = true;
     if (!betrachter) ersatz();
     try {
-      const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}.glb`);
+      const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}.glb`, logo.bild && praegen);
       const satz = await Promise.all(schraubenbilder.map(async ([canvas, x]) => ({ canvas, netz: (await Bausteine.lade(BASIS + x.datei)).get('schraube-vorn'), art: 'schraube', weit: 18 })));
       if (nr !== wunsch) return;
-      netze = g;
+      netze = g; logobild();
+      for (const z of document.querySelectorAll('#teile li')) { const k = z.querySelector('button'), typ = alsDreimf(z.dataset.art) ? '3MF' : 'STL'; k.textContent = typ; k.setAttribute('aria-label', `Download ${TEILE[z.dataset.art][0]} as ${typ}`); }
       betrachter && (betrachter.etikett(Etikett(akku)), betrachter.zeige(g, Bausteine.achsen(b, s)));
       dreher && dreher.zeige([...satz, ...[...document.querySelectorAll('.teile li:not([hidden])')].map(z => ({ canvas: z.firstChild, netz: netze[z.dataset.art], art: z.dataset.art }))], farbe);
       $('zip').disabled = false; for (const k of document.querySelectorAll('.teile button')) k.disabled = false;
       if (betrachter) $('status').textContent = '';
-    } catch (e) { console.error(e); if (nr === wunsch) $('status').textContent = 'The 3D model could not be loaded. Check your connection and select the box again.'; } finally { clearTimeout(langsam); }
+    } catch (e) {
+      console.error(e); if (nr !== wunsch) return;
+      // A logo that leaves nothing to print must not block the box
+      if (logo.bild && e.message === 'empty') { logo.bild = praegung = null; logobild(); logofehler('Nothing in this logo is wide enough to print. Try a bolder one.'); return neuesLogo(); }
+      $('status').textContent = 'The 3D model could not be loaded. Check your connection and select the box again.'; } finally { clearTimeout(langsam); }
   }
+
+  // ---------- Own logo ----------
+  function praegen(deckel) { praegung = Logo.praege(deckel, logo.bild, logo); return praegung; }
+  function logofehler(text) { $('logostatus').textContent = text; }
+  // Thumbnail of what really gets printed, bridges included
+  function logobild() {
+    $('logowahl').hidden = !logo.bild; $('logoleer').hidden = !!logo.bild; $('logofarbe').hidden = logo.art !== 'farbe'; if (!logo.bild || !praegung) return;
+    const c = $('logobild'), k = c.getContext('2d'), [b, h] = praegung.masse, f = Math.min((c.width - 16) / b, (c.height - 16) / h); k.clearRect(0, 0, c.width, c.height); k.beginPath();
+    for (const l of praegung.linien) { l.forEach(([x, y], i) => k[i ? 'lineTo' : 'moveTo'](c.width / 2 + x * f, c.height / 2 - y * f)); k.closePath(); }
+    k.fillStyle = logo.art === 'farbe' ? farbe.logo : '#f5f5f7'; k.fill('evenodd'); c.style.background = farbe.box;
+    if (logo.art !== 'farbe') { k.fillStyle = '#0000008c'; k.globalCompositeOperation = 'source-in'; k.fillRect(0, 0, c.width, c.height); k.globalCompositeOperation = 'source-over'; }
+    $('logoname').textContent = logo.name; $('logomass').textContent = `${zahl(b, 0)} × ${zahl(h, 0)} mm`;
+  }
+  let logozeit = 0;
+  const neuesLogo = () => { clearTimeout(logozeit); logozeit = setTimeout(() => { if (box) lade(); }, 160); };
+  async function logoladen(datei) {
+    if (!datei) return; logofehler('Reading image …');
+    try {
+      if (datei.size > 2e7) throw new Error('size');
+      const bild = await Logo.lies(datei); Object.assign(logo, { bild, name: datei.name, umkehren: false }); $('logoumkehren').checked = false; $('logoumkehren').disabled = !bild.gegen; logofehler('');
+      if (auf) $('klappe').click(); neuesLogo();
+    } catch (e) { console.error(e); logofehler({ empty: 'No logo found in this image. Try one with more contrast.', size: 'This file is larger than 20 MB.' }[e.message] || 'This image could not be read. Try an SVG, PNG or JPG.'); }
+    $('logodatei').value = '';
+  }
+  $('logodatei').onchange = e => logoladen(e.target.files[0]);
+  $('logoleer').ondragover = e => { e.preventDefault(); $('logoleer').classList.add('ziel'); };
+  $('logoleer').ondragleave = () => $('logoleer').classList.remove('ziel');
+  $('logoleer').ondrop = e => { e.preventDefault(); $('logoleer').classList.remove('ziel'); logoladen(e.dataTransfer.files[0]); };
+  $('logoweg').onclick = () => { logo.bild = praegung = null; logofehler(''); logobild(); neuesLogo(); $('logodatei').focus(); };
+  $('logogroesse').oninput = e => { logo.groesse = e.target.value / 100; neuesLogo(); };
+  $('logoumkehren').onchange = e => { logo.umkehren = e.target.checked; neuesLogo(); };
+  for (const e of document.getElementsByName('logoart')) e.onchange = () => { logo.art = e.value; logobild(); neuesLogo(); };
+
   // Ohne WebGL zeigt die Seite die fertigen Bilder der Grundversion mit M3 x 30
   function ersatz() {
     $('leinwand').hidden = true; $('ersatzbild').hidden = false; $('ersatzbild').src = BASIS + (auf ? box.bild_offen : box.bild_zu);
@@ -124,14 +170,16 @@
     }
     const lang = verz.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, lang, true); e.setUint32(16, pos, true);
-    return new Blob([...teile, ...verz, e], { type: 'application/zip' });
+    const alles = new Uint8Array(pos + lang + 22); let o = 0; for (const x of [...teile, ...verz, e]) { alles.set(x instanceof Uint8Array ? x : new Uint8Array(x.buffer), o); o += x.byteLength; }
+    return alles;
   }
   $('zip').onclick = () => {
     if (!netze) return;
-    const stl = Object.entries(vorhanden()).map(([n, [, k]]) => [k + '.stl', Bausteine.stl(netze[n], n)]);
+    const stl = Object.entries(vorhanden()).map(([n, [, k]]) => { const [endung, inhalt] = druckdatei(n); return [k + endung, inhalt]; });
     // Walls and infill are not shown on the page, so they travel with the files
     const druck = Object.entries(vorhanden()).map(([n, [t]]) => `${t}: ${daten.druck[n].walls} walls, ${daten.druck[n].infill} % infill`), name = kennung() + '.zip';
-    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762)`, ''].join('\r\n');
+    const deckel = !logo.bild ? [] : zweifarbig() ? ['Logo: open lid.3mf, load the box color as filament 1 and the logo color as filament 2. The logo is 0.6 mm deep.', ''] : ['Logo: one 0.2 mm layer deep in the bottom of lid.stl. Keep the first layer height at 0.2 mm.', ''];
+    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', ...deckel, `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762)`, ''].join('\r\n');
     speichere(name, [zip([...stl, ['print-settings.txt', new TextEncoder().encode(text)]])], 'application/zip');
     $('zipstatus').textContent = name + ' is ready.';
   };

@@ -27,10 +27,10 @@ canvas { display: block; }
 .steuerung button:hover, .schalter:hover { background: var(--fuellung); }
 #klappe { min-width: 116px; justify-content: center; color: #fff; background: linear-gradient(175deg, #2b93ffe6, #0064d2e6); box-shadow: inset 0 1px 1px #ffffff8c, inset 0 -1px 1px #ffffff33, 0 2px 10px #0071e366; }
 #klappe:hover { background: linear-gradient(175deg, #3d9dff, #0071e3); }
-#inhalt { appearance: none; position: relative; width: 42px; height: 26px; margin: 0; border-radius: 13px; background: var(--schalter); cursor: pointer; transition: background .2s; }
-#inhalt::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .2s; }
-#inhalt:checked { background: var(--blau); }
-#inhalt:checked::after { transform: translateX(16px); }
+.kippe { appearance: none; flex: none; position: relative; width: 42px; height: 26px; margin: 0; border-radius: 13px; background: var(--schalter); cursor: pointer; transition: background .2s; }
+.kippe::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .2s; }
+.kippe:checked { background: var(--blau); }
+.kippe:checked::after { transform: translateX(16px); }
 
 .wahl { position: absolute; top: var(--rahmen); right: var(--rahmen); bottom: var(--rahmen); width: var(--breite); padding: 32px 28px 40px; overflow-y: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--tafel); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 12px 48px #00000026, 0 0 0 1px var(--rand); }
 h1 { position: absolute; top: calc(var(--rahmen) + 8px); left: calc(var(--rahmen) + 8px); z-index: 1; pointer-events: none; margin: 0; font-size: 30px; white-space: nowrap; font-weight: 300; line-height: 1.12; letter-spacing: -.022em; }
@@ -71,6 +71,24 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .farben label { flex: 0 1 44px; min-width: 0; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
 .farben input { appearance: none; width: 30px; height: 30px; margin: 0; border-radius: 50%; background: var(--f); box-shadow: inset 0 0 0 1px #80808059; outline: 0; cursor: pointer; }
 .farben input:checked { box-shadow: inset 0 0 0 1px #80808059, 0 0 0 3px var(--tafel-voll), 0 0 0 5px var(--blau); }
+
+/* Own logo. The file input covers the whole field, so a click or a dropped file lands anywhere on it */
+.hochladen { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 20px; border-radius: 18px; background: var(--flaeche); box-shadow: inset 0 0 0 1px var(--linie); text-align: center; cursor: pointer; }
+.hochladen:hover, .hochladen.ziel { box-shadow: inset 0 0 0 2px var(--blau); }
+.hochladen input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.hochladen b { color: var(--link); }
+.hochladen small, .logokopf small, .arten small { color: var(--leise); font-size: 13px; line-height: 1.35; }
+.logokopf { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.logokopf canvas { flex: none; width: 96px; height: 64px; border-radius: 12px; }
+.logokopf div { flex: 1; min-width: 0; }
+.logokopf span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logokopf button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--fuellung); color: var(--link); font-size: 15px; cursor: pointer; }
+.karten.arten label { padding: 12px 8px 13px; }
+.regler, .zeile { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 44px; color: var(--leise); }
+.regler { margin-top: 10px; }
+.regler input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--blau); cursor: pointer; }
+#logostatus:empty { min-height: 0; }
+#logostatus { margin-top: 8px; text-align: left; }
 
 .ergebnis { margin-top: 52px; padding-top: 40px; border-top: 1px solid var(--linie); }
 #name { margin: 4px 0 0; color: var(--leise); }

@@ -20,7 +20,7 @@
     <p id="status" role="status"></p>
     <div class="steuerung">
       <button id="klappe" type="button">Close lid</button>
-      <label class="schalter"><input id="inhalt" type="checkbox" role="switch" checked> Show contents</label>
+      <label class="schalter"><input id="inhalt" class="kippe" type="checkbox" role="switch" checked> Show contents</label>
       <button id="ansicht" type="button">Reset view</button>
     </div>
     <a class="kofi" aria-label="Buy me a Coffee" title="Buy me a Coffee" href="https://ko-fi.com/U5F62BH6KA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17M3 6h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 15.4 6.9 12.3a1.9 1.9 0 0 1 3.1-2.1 1.9 1.9 0 0 1 3.1 2.1z" fill="currentColor"/></svg><span>Buy me a Coffee</span></a>
@@ -53,6 +53,22 @@
       <div class="farbzeile"><span id="ft">Accent pieces</span><div class="farben" id="farbe-teile" role="radiogroup" aria-labelledby="ft"></div></div>
     </fieldset>
 
+    <fieldset>
+      <legend>Your logo</legend>
+      <label class="hochladen" id="logoleer"><input id="logodatei" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/*"><b>Upload logo</b><small>SVG, PNG or JPG for the top of the lid. The file stays on your device.</small></label>
+      <div id="logowahl" hidden>
+        <div class="logokopf"><canvas id="logobild" width="192" height="128" aria-hidden="true"></canvas><div><span id="logoname"></span><small id="logomass"></small></div><button id="logoweg" type="button">Remove</button></div>
+        <div class="karten arten" role="radiogroup" aria-label="How the logo is printed">
+          <label><input type="radio" name="logoart" value="relief" checked><b>Recessed</b><small>One color, one layer deep</small></label>
+          <label><input type="radio" name="logoart" value="farbe"><b>Multicolor</b><small>Two filaments, e.g. AMS</small></label>
+        </div>
+        <label class="regler"><span>Size</span><input id="logogroesse" type="range" min="15" max="100" value="60"></label>
+        <label class="zeile"><span>Invert</span><input id="logoumkehren" class="kippe" type="checkbox" role="switch"></label>
+        <div class="farbzeile" id="logofarbe" hidden><span id="fl">Logo color</span><div class="farben" id="farbe-logo" role="radiogroup" aria-labelledby="fl"></div></div>
+      </div>
+      <p class="klein" id="logostatus" role="status"></p>
+    </fieldset>
+
     <section class="ergebnis" aria-labelledby="ergebnis-titel">
       <h2 id="ergebnis-titel">Your <b>box</b></h2>
       <p id="name"></p>
@@ -76,6 +92,7 @@
 <div class="rauschen" aria-hidden="true"><i class="korn"></i></div>
 <noscript>This page needs JavaScript.</noscript>
 <script src="konfigurator/bausteine.js"></script>
+<script src="konfigurator/logo.js"></script>
 <script src="konfigurator/betrachter.js"></script>
 <script src="konfigurator/app.js"></script>
 </body>

@@ -30,9 +30,10 @@
   // Drucklage: welche Seite auf dem Bett liegt
   const LAGE = { deckel: ([x, y, z]) => [x, -y, -z], fachdeckel: ([x, y, z]) => [x, -y, -z], /* fachdeckel_unten liegt schon richtig */ akkueinsatz: ([x, y, z]) => [x, -z, y], verschluss: ([x, y, z]) => [y, z, x] };
   // Binaere STL, mittig ueber dem Nullpunkt und mit der Unterseite auf z = 0
+  const bett = (netz, lage) => { const a = lage(netz.min), b = lage(netz.max); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2])]; };
   function stl(netz, art) {
     const lage = LAGE[art] || (v => v), n = netz.teile.reduce((a, t) => a + t.I.length / 3, 0), dv = new DataView(new ArrayBuffer(84 + n * 50));
-    const a = lage(netz.min), b = lage(netz.max), weg = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2])]; dv.setUint32(80, n, true); let o = 84;
+    const weg = bett(netz, lage); dv.setUint32(80, n, true); let o = 84;
     for (const t of netz.teile) for (let i = 0; i < t.I.length; i += 3) {
       const [p, q, r] = [0, 1, 2].map(k => { const e = t.I[i + k] * 3; return lage([netz.P[e], netz.P[e + 1], netz.P[e + 2]]).map((x, m) => Math.fround(x - weg[m])); });
       const u = q.map((x, k) => x - p[k]), v = r.map((x, k) => x - p[k]), f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...f) || 1;
@@ -41,19 +42,48 @@
     return new Uint8Array(dv.buffer);
   }
 
+  // 3MF mit einem Objekt aus mehreren Teilen, jedes mit eigener Spule. Das erste Teil bestimmt die Lage auf dem Bett.
+  // teile: [[Name, Netz, Spule ab 1], ...]. Ergebnis: die Dateien fuer das ZIP, das eine 3MF ist.
+  // Die Spulen liest Bambu Studio aus model_settings.config und PrusaSlicer aus Slic3r_PE_model.config
+  function dreimf(teile, art, { walls, infill }) {
+    const lage = LAGE[art] || (v => v), weg = bett(teile[0][1], lage), kopf = '<?xml version="1.0" encoding="UTF-8"?>\n', id = teile.length + 1, [haupt, , spule1] = teile[0]; let ab = 0;
+    const netze = teile.map(([name, netz, spule], nr) => {
+      const da = new Map(), V = [], D = [], ecke = e => {
+        const k = lage([netz.P[e * 3], netz.P[e * 3 + 1], netz.P[e * 3 + 2]]).map((x, m) => (x - weg[m]).toFixed(5).replace(/^-(0\.0+)$/, '$1')).join();
+        if (!da.has(k)) { const [x, y, z] = k.split(','); da.set(k, V.length); V.push(`<vertex x="${x}" y="${y}" z="${z}"/>`); } return da.get(k);
+      };
+      for (const t of netz.teile) for (let i = 0; i < t.I.length; i += 3) { const p = ecke(t.I[i]), q = ecke(t.I[i + 1]), r = ecke(t.I[i + 2]); if (p !== q && q !== r && r !== p) D.push(`<triangle v1="${p}" v2="${q}" v3="${r}"/>`); }
+      const von = ab; ab += D.length;
+      return {
+        netz: `<object id="${nr + 1}" name="${name}" type="model"><mesh><vertices>${V.join('')}</vertices><triangles>${D.join('')}</triangles></mesh></object>`,
+        bambu: `<part id="${nr + 1}" subtype="normal_part"><metadata key="name" value="${name}"/><metadata key="extruder" value="${spule}"/></part>`,
+        prusa: `<volume firstid="${von}" lastid="${ab - 1}"><metadata type="volume" key="name" value="${name}"/><metadata type="volume" key="extruder" value="${spule}"/></volume>`,
+      };
+    }), alle = k => netze.map(n => n[k]).join('');
+    const text = {
+      '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/xml"/></Types>',
+      '_rels/.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="model" Target="/3D/3dmodel.model" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>',
+      'Metadata/model_settings.config': `<config><object id="${id}"><metadata key="name" value="${haupt}"/><metadata key="extruder" value="${spule1}"/><metadata key="wall_loops" value="${walls}"/><metadata key="sparse_infill_density" value="${infill}%"/>${alle('bambu')}</object></config>`,
+      'Metadata/Slic3r_PE_model.config': `<config><object id="${id}"><metadata type="object" key="name" value="${haupt}"/><metadata type="object" key="perimeters" value="${walls}"/><metadata type="object" key="fill_density" value="${infill}%"/>${alle('prusa')}</object></config>`,
+      '3D/3dmodel.model': `<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>${alle('netz')}<object id="${id}" name="${haupt}" type="model"><components>${teile.map((_, i) => `<component objectid="${i + 1}"/>`).join('')}</components></object></resources><build><item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 128 128 0"/></build></model>`,
+    };
+    return Object.entries(text).map(([n, t]) => [n, new TextEncoder().encode(kopf + t)]);
+  }
+
   // Alle Netze einer Box in geschlossener Lage: { unterteil, deckel, ..., schraube }
-  async function box(basis, b, s, akku, halter) {
+  // praegung(Netz des Deckels) setzt ein eigenes Logo ein und liefert { deckel, einlage }, siehe logo.js
+  async function box(basis, b, s, akku, halter, praegung) {
     const holen = async (datei, name) => { const m = await lade(basis + datei); return name ? m.get(name) : m.values().next().value; };
     const [satz, whoop, lader, zellen, einsatz, ...k] = await Promise.all([lade(basis + s.datei), holen(`drohnen/${b.drohne}.glb`), holen(`ladegeraete/${b.ladegeraet}.glb`), holen(`akkus/${akku}.glb`), holen(halter), ...['unterteil', 'deckel', 'fachdeckel', 'fachdeckel_unten'].filter(n => b.teile[n]).map(n => holen(b.teile[n]))]);
-    const [x, y] = b.anker, hinten = [x, y, 0], vorn = [0, -y, 0], paar = n => [[satz.get(n), hinten], [satz.get(n), hinten, true]];
+    const p = praegung && praegung(k[1]), [x, y] = b.anker, hinten = [x, y, 0], vorn = [0, -y, 0], paar = n => [[satz.get(n), hinten], [satz.get(n), hinten, true]];
     return {
       unterteil: setze([[k[0]], ...paar('unterteil-hinten-' + b.tief), [satz.get('unterteil-vorn-' + b.tief), vorn]]),
-      deckel: setze([[k[1]], ...paar('deckel-hinten-' + b.hoch), [satz.get('deckel-vorn'), vorn]]),
+      deckel: setze([[p ? p.deckel : k[1]], ...paar('deckel-hinten-' + b.hoch), [satz.get('deckel-vorn'), vorn]]),
       verschluss: setze([[satz.get('verschluss'), vorn]]), akkueinsatz: setze([[einsatz, b.platz.akkueinsatz]]), fachdeckel: k[2], ...(k[3] ? { fachdeckel_unten: k[3] } : {}),
       whoop: setze([[whoop, b.platz.whoop]]), ladegeraet: setze([[lader, b.platz.ladegeraet]]), akkus: setze([[zellen, b.platz.akkus[akku]]]),
-      schrauben: setze([...paar('schraube-hinten'), [satz.get('schraube-vorn'), vorn]]),
+      schrauben: setze([...paar('schraube-hinten'), [satz.get('schraube-vorn'), vorn]]), ...(p && p.einlage ? { logo: p.einlage } : {}),
     };
   }
   const achsen = (b, s) => { const [, y] = b.anker, um = ([p, r], f) => [[p[0], p[1] + f, p[2]], r]; return { scharnier: um(s.scharnier, y), riegel: um(s.riegel, -y) }; };
-  window.Bausteine = { lade, box, achsen, stl };
+  window.Bausteine = { lade, box, achsen, stl, dreimf };
 })();

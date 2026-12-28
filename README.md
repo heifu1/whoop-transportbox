@@ -21,6 +21,13 @@ node werkzeuge/server.cjs
 
 Danach http://localhost:8123 öffnen. Die Seite besteht nur aus statischen Dateien und läuft auf jedem Webspace.
 
+### Eigenes Logo
+
+Unter „Your logo“ lässt sich ein SVG, PNG oder JPG hochladen, das außen in den Deckel gedruckt wird. Das Bild bleibt im Browser. Zwei Arten:
+
+- **Recessed**: eine Schicht (0,2 mm) vertieft, mit einer Farbe druckbar. Breite Flächen bekommen schräge Stege, damit keine langen Brücken entstehen. Kommt als STL.
+- **Multicolor**: bündig in zweiter Farbe, 0,6 mm tief, zum Beispiel mit AMS. Kommt als 3MF, Filament 1 ist die Box und Filament 2 das Logo.
+
 ## Inhalt
 
 - `index.html`, `konfigurator/`: die Webseite. Schriften: Roboto Light (Apache 2.0) und Liberation Sans Bold Italic (SIL OFL), Lizenztexte in `konfigurator/schrift/`

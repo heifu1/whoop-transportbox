@@ -49,7 +49,7 @@ void main(){
   vec3 c = grund * (himmel + d * vec3(.95, .92, .86)) + vec3(.05) * pow(max(dot(n, h), 0.), 28.) * d + vec3(.03) * pow(1. - max(dot(n, v), 0.), 4.);
   aus = vec4(mix(12.92 * c, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.) * deckung;
 }`;
-  const DECKEL = ['deckel', 'akkueinsatz', 'akkus', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus'];
+  const DECKEL = ['deckel', 'logo', 'akkueinsatz', 'akkus', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus'];
   const BOX = ['unterteil', 'deckel'], TEILE = ['verschluss', 'akkueinsatz', 'fachdeckel', 'fachdeckel_unten'];
   const FOV = .5, AUF = 1.88, RIEGEL_AUF = 1.75, BODEN = 330;
 
@@ -90,7 +90,7 @@ void main(){
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); gl.vertexAttrib3f(1, 0, 0, 1);
 
     const START = { gier: .62, nick: .62, zoom: 1 }, kam = { ...START };
-    let szene = null, offen = 1, ziel = 1, inhalt = true, farben = { box: '#8b9498', teile: '#1f6fd6' }, bild = 0, zuletzt = 0;
+    let szene = null, offen = 1, ziel = 1, inhalt = true, farben = { box: '#8b9498', teile: '#1f6fd6', logo: '#eceeed' }, bild = 0, zuletzt = 0;
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
     // Erst oeffnet der Verschluss, dann der Deckel
     const weich = t => t * t * (3 - 2 * t), stufe = (a, b) => weich(Math.min(1, Math.max(0, (offen - a) / (b - a))));
@@ -120,7 +120,7 @@ void main(){
       const abstand = mische(a0, a1, t) / kam.zoom / (schmal ? 1.2 : 1), mitte = m0.map((x, i) => mische(x, m1[i], t) - hoch[i] * abstand * Math.tan(FOV / 2) * (unten - oben) + rechts[i] * abstand * Math.tan(FOV / 2) * b / h * (1 - breit)), auge = mitte.map((x, i) => x + hinten[i] * abstand);
       const kamera = mal(perspektive(FOV, b / h, Math.max(5, abstand - 400), abstand + 900), blick(auge, mitte)), sonne = norm([-.45, -.5, 1]);
       const licht = mal(parallel(190, 10, 900), blick([0, 1, 2].map(i => sonne[i] * 450 + (i === 2 ? 30 : 0)), [0, 0, 30])), lage = lagen(szene);
-      const alle = (mat, farbig, klar = false) => { gl.uniformMatrix4fv(u.kamera, false, mat); for (const [n, g] of Object.entries(szene.koerper)) { if (!inhalt && INHALT.includes(n)) continue; gl.uniformMatrix4fv(u.modell, false, lage(n)); const aufdruck = farbig && bedruckt && n === 'akkus'; gl.uniform1f(u.druck, aufdruck ? 1 : 0); if (aufdruck) gl.uniform4f(u.feld, g.min[1], g.min[2], g.max[1] - g.min[1], g.max[2] - g.min[2]); const f = BOX.includes(n) ? linear(farben.box) : TEILE.includes(n) ? linear(farben.teile) : null; for (const s of g.stuecke) { if (s.deckung < 1 !== klar) continue; gl.uniform1f(u.deckung, s.deckung); if (farbig) gl.uniform3fv(u.farbe, f ? (BOX.includes(n) && !Math.max(...s.farbe) ? f.map(x => x * .22) : f) : s.farbe); gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, s.anzahl, s.typ, 0); } } };
+      const alle = (mat, farbig, klar = false) => { gl.uniformMatrix4fv(u.kamera, false, mat); for (const [n, g] of Object.entries(szene.koerper)) { if (!inhalt && INHALT.includes(n)) continue; gl.uniformMatrix4fv(u.modell, false, lage(n)); const aufdruck = farbig && bedruckt && n === 'akkus'; gl.uniform1f(u.druck, aufdruck ? 1 : 0); if (aufdruck) gl.uniform4f(u.feld, g.min[1], g.min[2], g.max[1] - g.min[1], g.max[2] - g.min[2]); const f = BOX.includes(n) ? linear(farben.box) : TEILE.includes(n) ? linear(farben.teile) : n === 'logo' ? linear(farben.logo) : null; for (const s of g.stuecke) { if (s.deckung < 1 !== klar) continue; gl.uniform1f(u.deckung, s.deckung); if (farbig) gl.uniform3fv(u.farbe, f ? (BOX.includes(n) && !Math.max(...s.farbe) ? f.map(x => x * .22) : f) : s.farbe); gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, s.anzahl, s.typ, 0); } } };
       gl.uniformMatrix4fv(u.licht, false, licht); gl.uniform3fv(u.sonne, sonne); gl.uniform3fv(u.auge, auge); gl.uniform1f(u.boden, 0);
       gl.bindTexture(gl.TEXTURE_2D, leer); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); alle(licht, false); gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, karte); gl.viewport(0, 0, b, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); alle(kamera, true);
