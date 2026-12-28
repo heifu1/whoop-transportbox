@@ -56,3 +56,14 @@ Beim Zusammensetzen stecken die Scharnier- und Verschlussblöcke 1 mm tief in de
 - Gedruckt und getestet ist noch nichts. Festigkeit und Kollisionen sind nur gerechnet.
 - Nicht nachgemessen: Ringe und Canopy des Air75, das VIFLY-Ladegerät (Herstellermaße, Buchsenlage aus Foto geschätzt) und alle Akkus außer dem LAVA II 320.
 - Akkus nie in der geschlossenen Box laden.
+
+## Lizenz
+
+© 2026 heifu1. Box, Quelldateien und Webseite stehen unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der volle Text liegt in `LICENSE`.
+
+- Drucken, weitergeben und umbauen ist erlaubt.
+- Dabei „heifu1“ und dieses Repository nennen und Änderungen angeben.
+- Nicht kommerziell nutzen, also auch keine Drucke oder Dateien verkaufen.
+- Eigene Versionen nur unter derselben Lizenz weitergeben.
+
+Ausgenommen sind die Schriften in `konfigurator/schrift/`, sie haben eigene Lizenzen. Marken- und Produktnamen gehören ihren Herstellern.
