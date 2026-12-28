@@ -108,14 +108,33 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 
 @media (max-width: 860px) {
   main { --platz: 0px; height: auto; overflow: visible; }
-  .buehne { position: sticky; inset: auto; top: 0; height: 44vh; height: 44svh; min-height: 270px; z-index: 2; overflow: visible; }
+  .buehne { position: sticky; inset: auto; top: 0; height: 60vh; height: 60svh; min-height: 270px; z-index: 2; overflow: visible; }
   #leinwand { -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
   /* Black around the round top corners stays below the preview, so the panel keeps its shape while it scrolls */
   .buehne::after { content: ""; position: absolute; top: 100%; left: 12px; right: 12px; height: 24px; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 1px var(--rand), 0 0 0 24px #000; clip-path: inset(-1px -12px 1px); pointer-events: none; }
-  .wahl { position: relative; inset: auto; width: auto; margin: 0 12px 20px; padding: 24px 16px 36px; overflow: visible; border-radius: 24px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--tafel-voll); }
+  .wahl { position: relative; inset: auto; width: auto; margin: 0 12px 20px; padding: 18px 14px 32px; overflow: visible; border-radius: 24px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--tafel-voll); }
   .steuerung { bottom: 12px; }
   .steuerung button, .schalter { padding: 0 14px; font-size: 14px; }
-    #ansicht { display: none; }
+  #ansicht { display: none; }
+  /* Compact choices, so the large preview leaves room for them */
+  fieldset { margin-top: 20px; }
+  legend { margin-bottom: 8px; font-size: 17px; }
+  .karten { gap: 8px; }
+  .karten label { padding: 8px 4px 9px; border-radius: 14px; }
+  .karten img { height: 60px; }
+  .karten .titel { margin-top: 4px; font-size: 13px; }
+  .karten small { font-size: 12px; line-height: 1.3; }
+  .gruppe h3 { margin-bottom: 6px; font-size: 14px; }
+  .gruppe + .gruppe { margin-top: 12px; }
+  .chips { gap: 6px; }
+  .chips label { padding: 6px 2px; border-radius: 12px; }
+  .gruppe .chips canvas { width: 50px; height: 28px; }
+  .chips b { margin-top: 1px; font-size: 14px; }
+  .vier canvas { width: 40px; height: 40px; }
+  .vier b { margin: 0; font-size: 13px; }
+  .farbzeile + .farbzeile { margin-top: 6px; }
+  .farbzeile > span { font-size: 14px; }
+  .ergebnis { margin-top: 32px; padding-top: 28px; }
   h1 { top: 14px; left: 18px; font-size: min(24px, 6.4vw); }
 }
 /* Analog look: film grain and scan lines over everything. app.js draws the noise tile.
@@ -131,4 +150,4 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .wahl::-webkit-scrollbar-track { margin: 24px 0; }
 .wahl::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 6px; background: var(--linie) content-box; }
 /* Narrow phones: brand and model on two lines, the uppercase names do not fit on one */
-@media (max-width: 420px) { .karten .titel b { display: block; } }
+@media (max-width: 359px) { .karten .titel b { display: block; } }
