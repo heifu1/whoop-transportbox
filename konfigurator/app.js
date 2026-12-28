@@ -173,13 +173,15 @@
     const alles = new Uint8Array(pos + lang + 22); let o = 0; for (const x of [...teile, ...verz, e]) { alles.set(x instanceof Uint8Array ? x : new Uint8Array(x.buffer), o); o += x.byteLength; }
     return alles;
   }
+  // Applies to the box design, not to an uploaded logo
+  const LIZENZ = ['Box design: (c) 2026 heifu1, license CC BY-NC-SA 4.0', 'You may print, share and remix it if you credit heifu1, link the source, state your changes and keep this license. Do not sell the files or prints.', 'Source: https://github.com/heifu1/whoop-transportbox', 'License: https://creativecommons.org/licenses/by-nc-sa/4.0/'];
   $('zip').onclick = () => {
     if (!netze) return;
     const stl = Object.entries(vorhanden()).map(([n, [, k]]) => { const [endung, inhalt] = druckdatei(n); return [k + endung, inhalt]; });
     // Walls and infill are not shown on the page, so they travel with the files
     const druck = Object.entries(vorhanden()).map(([n, [t]]) => `${t}: ${daten.druck[n].walls} walls, ${daten.druck[n].infill} % infill`), name = kennung() + '.zip';
     const deckel = !logo.bild ? [] : zweifarbig() ? ['Logo: open lid.3mf, load the box color as filament 1 and the logo color as filament 2. The logo is 0.6 mm deep.', ''] : ['Logo: one 0.2 mm layer deep in the bottom of lid.stl. Keep the first layer height at 0.2 mm.', ''];
-    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', ...deckel, `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762)`, ''].join('\r\n');
+    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', ...deckel, `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762)`, '', ...LIZENZ, ''].join('\r\n');
     speichere(name, [zip([...stl, ['print-settings.txt', new TextEncoder().encode(text)]])], 'application/zip');
     $('zipstatus').textContent = name + ' is ready.';
   };

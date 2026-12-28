@@ -9,6 +9,7 @@ Mit dem Nutzer Deutsch sprechen, per du. Die Webseite selbst ist auf Englisch un
 - `webseite/`: erzeugte Bausteine als GLB, dazu Bilder und `daten.json`. Es gibt absichtlich keine STL-Dateien: Der Nutzer will möglichst wenige Dateien, darum entsteht die STL erst beim Download im Browser. Nicht von Hand ändern, außer `PARAMETER.md`.
 - Baukasten: Jeder Boxkörper liegt einmal ohne Scharnier- und Verschlussblöcke vor. Die Blöcke kommen je Schraube aus `webseite/schrauben/` und stecken 1 mm tief in der flachen Wand. Die STL besteht deshalb aus mehreren geschlossenen, überlappenden Körpern, der Slicer vereint sie (in Bambu Studio geprüft).
 - `modell/`: Quelldateien (Partdown 3). Das Original ist das 3D-Builds-Artefakt „Whoop-Transportbox“, der Ordner ist eine Kopie.
+- Lizenz: CC BY-NC-SA 4.0 (`LICENSE`), Rechteinhaber „heifu1“. Hinweis steht in der README, unten im Auswahlfeld (`index.html`) und in der `print-settings.txt` im ZIP (`LIZENZ` in `app.js`).
 - `werkzeuge/`: `server.cjs` startet die Seite lokal. `web_export.cjs` und `kollisionen.cjs` brauchen den Kernel von 3D Builds und die Ordner der ursprünglichen Sitzung.
 
 ## Feste Vorgaben für die Box
