@@ -30,7 +30,7 @@
   }
  ],
  "tools": [
-  "2,5-mm-Inbusschlüssel",
+  "Inbusschlüssel, 2,5 mm für M3 oder 3 mm für M4",
   "Cuttermesser",
   "Schleifpapier, Körnung 240",
   "Lineal"
@@ -43,8 +43,8 @@
   "0.1 mm <= main.druckspiel <= 0.4 mm",
   "0 mm <= main.klemmung <= 1 mm",
   "0.6 mm <= main.feder <= 1.2 mm",
-  "20 mm <= main.schraube <= 35 mm",
-  "2.4 mm <= main.kern <= 2.9 mm"
+  "0 <= main.schraube_typ <= 3",
+  "-0.2 mm <= main.kern_plus <= 0.3 mm"
  ],
  "before": [
   {
@@ -52,8 +52,8 @@
    "note": "Wähle am Druckbett nur das Teststück und den kurzen Akkueinsatz mit 2 Fächern.\nNimm dasselbe Filament und dieselben Einstellungen wie später für die Box."
   },
   {
-   "title": "M3-Gewinde am Teststück wählen",
-   "note": "Dreh eine Schraube langsam und gerade in jedes der 4 Löcher, höchstens 7 mm tief.\nNach jeder Umdrehung ein Stück zurück, dann schneidet sie sich ihr Gewinde.\nNimm das größte Loch, in dem sie noch fest greift.\nTrag die Zahl darüber bei „Kernloch für M3 im Kunststoff“ ein, jetzt {main.kern as length:1}."
+   "title": "Gewinde am Teststück wählen",
+   "note": "Dreh eine Schraube langsam und gerade in jedes der 4 Löcher, höchstens 7 mm tief.\nNach jeder Umdrehung ein Stück zurück, dann schneidet sie sich ihr Gewinde.\nNimm das größte Loch, in dem sie noch fest greift.\nTrag die Zahl darüber bei „Kernloch größer oder kleiner“ ein, jetzt {main.kern_plus as length:1}. Passt wieder dasselbe Loch, bleibt alles, wie es ist."
   },
   {
    "title": "Akkuhalt am Teststück prüfen",
@@ -105,7 +105,7 @@
   },
   {
    "title": "Fachdeckel einsetzen",
-   "note": "Häng die sechs festen Nasen schräg in die Taschen der Trennwand ein.\nDrück dann die Seite an der Außenwand herunter, bis die zwei Blattfedern einrasten.\nZum Öffnen Finger in die Griffmulde legen, zur Außenwand schieben und anheben.\nLeg dann ein paar kleine Schrauben ins Fach und schüttle den Deckel ohne Akkus kräftig.\nGeht der Fachdeckel auf oder fällt etwas heraus, benutz das Fach nicht mit Akkus im Deckel.",
+   "note": "Häng die sechs festen Nasen schräg in die Taschen der Trennwand ein.\nDrück dann die Seite an der Außenwand herunter, bis die zwei Blattfedern einrasten.\nZum Öffnen einen Finger unter die Haube des Muschelgriffs legen, zur Außenwand schieben und anheben.\nLeg dann ein paar kleine Schrauben ins Fach und schüttle den Deckel ohne Akkus kräftig.\nGeht der Fachdeckel auf oder fällt etwas heraus, benutz das Fach nicht mit Akkus im Deckel.",
    "moves": [
     {
      "add": "fachdeckel",
@@ -121,8 +121,23 @@
    ]
   },
   {
+   "title": "Zweiten Fachdeckel einsetzen",
+   "note": "Das untere Fach gibt es nur in der Box für Air65 mit VIFLY. Bei den anderen Boxen ist dieser Fachdeckel ein Ersatz für oben, du musst ihn nicht drucken.\nHäng die sechs Nasen auf der Seite der Drohne ein.\nDrück dann die Seite am Scharnier herunter, bis die zwei Blattfedern einrasten.",
+   "moves": [
+    {
+     "on": "unterteil",
+     "up": "+z"
+    },
+    {
+     "add": "fachdeckel_unten",
+     "on": "unterteil",
+     "from": "+z"
+    }
+   ]
+  },
+  {
    "title": "Geräte zur Probe einlegen",
-   "note": "Leg das Ladegerät in sein Fach und den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
+   "note": "Drück das Ladegerät in sein Fach, bis die vier Finger über seiner Oberkante einrasten. Heraus geht es über die Fingermulde.\nLeg den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung zum Verschluss.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
    "moves": [
     {
      "on": "unterteil",
@@ -131,7 +146,9 @@
     {
      "add": "ladegeraet",
      "on": "unterteil",
-     "from": "+z"
+     "from": "+z",
+     "by": "press",
+     "with": "hand"
     },
     {
      "add": "whoop",
@@ -168,7 +185,7 @@
   },
   {
    "title": "Zwei Scharnierschrauben eindrehen",
-   "note": "Steck je eine Schraube von außen durch die Augen, links und rechts.\nDreh sie langsam von Hand ein und hör auf, sobald der Kopf anliegt.\nNicht festziehen: Das M3-Gewinde im Kunststoff reißt leicht aus, und das Scharnier klemmt.",
+   "note": "Steck je eine Schraube von außen durch die Augen, links und rechts.\nDreh sie langsam von Hand ein und hör auf, sobald der Kopf anliegt.\nNicht festziehen: Das Gewinde im Kunststoff reißt leicht aus, und das Scharnier klemmt.",
    "moves": [
     {
      "add": "schraube_links",
@@ -232,8 +249,10 @@
   }
  ],
  "flexible": [
+  "unterteil",
   "akkueinsatz",
   "fachdeckel",
+  "fachdeckel_unten",
   "verschluss"
  ]
 }

@@ -1,7 +1,7 @@
 partdown 3
-// rough: Vorschau nach Produktfoto. Gemessen sind beim Air65 nur Mulden, Canopybreite und Canopyhöhe, beim Air75 der Radstand
+// rough: Vorschau nach Produktfotos von Air65 und Air75. Gemessen sind beim Air65 nur Mulden, Canopybreite und Canopyhöhe, beim Air75 der Radstand
 part "Drohne" {
-  color "#7fb9e6"
+  color "#7cc0ee"
   bought
   designation ""
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
@@ -11,11 +11,11 @@ part "Drohne" {
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
-  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
-  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
-  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
-  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
+  param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   mass m.whoop_g
   let wx = m.links + m.whoop_x
   let a = m.abstand / 2
@@ -24,75 +24,122 @@ part "Drohne" {
   let rp = rd - 2.2 mm
   let punkte = [[wx + a, a], [wx - a, a], [wx - a, -a], [wx + a, -a]]
 
-  // Rahmen mit vier Ringen, Speichen und Akkuschacht
-  sketch ringe_plan on xy(zu + 8 mm) { ringe = repeat(circle(r: rd) - circle(r: rd - 1.2 mm), at: punkte) }
+  // Rahmen: vier Ringe mit Lippe, sieben geschwungene Speichen je Motor, Bögen zwischen den Ringen
+  sketch ringe_plan on xy(zu + 8 mm) { ringe = repeat(circle(r: rd) - circle(r: rd - 0.9 mm), at: punkte) }
   ringe = extrude(ringe_plan, 7 mm)
-  sketch speichen_plan on xy(zu + 7 mm) {
-    speichen = repeat(stroke([[-rd + 0.6 mm, 0], [rd - 0.6 mm, 0]], width: 1.6 mm) + stroke([[0, -rd + 0.6 mm], [0, rd - 0.6 mm]], width: 1.6 mm) + circle(r: 5 mm), at: punkte)
-    mitte = rect(24 mm, 24 mm, center: [wx, 0], corner: 5 mm)
-    arme = stroke([[wx - a, -a], [wx + a, a]], width: 3 mm) + stroke([[wx - a, a], [wx + a, -a]], width: 3 mm)
+  sketch lippe_plan on xy(zu + 14.2 mm) { lippe = repeat(circle(r: rd) - circle(r: rd - 1.6 mm), at: punkte) }
+  lippe = extrude(lippe_plan, 0.8 mm)
+  let speiche = formula(w, is: polygon([[3 mm * cos(w - 24 deg), 3 mm * sin(w - 24 deg)], [0.5 * rd * cos(w + 1 deg), 0.5 * rd * sin(w + 1 deg)], [(rd - 0.4 mm) * cos(w + 12 deg), (rd - 0.4 mm) * sin(w + 12 deg)], [(rd - 0.4 mm) * cos(w + 17 deg), (rd - 0.4 mm) * sin(w + 17 deg)], [0.5 * rd * cos(w + 9 deg), 0.5 * rd * sin(w + 9 deg)], [3 mm * cos(w + 24 deg), 3 mm * sin(w + 24 deg)]]))
+  sketch speichen_plan on xy(zu + 7 mm) { speichen = repeat(speiche(20 deg) + speiche(71.4 deg) + speiche(122.8 deg) + speiche(174.3 deg) + speiche(225.7 deg) + speiche(277.1 deg) + speiche(328.6 deg) + circle(r: 4.6 mm), at: punkte) }
+  speichen = extrude(speichen_plan, 1.6 mm)
+  let ba = rd * cos(27 deg)
+  let bb = rd * sin(27 deg)
+  let bi = rd - 0.5 mm
+  let bogen = formula(vx, vy, is: stroke([[wx + vx * (a - ba), vy * (a + bb)], [wx + vx * 0.5 * (a - ba), vy * (a + bb - 1.3 mm)], [wx, vy * (a + bb - 1.7 mm)], [wx - vx * 0.5 * (a - ba), vy * (a + bb - 1.3 mm)], [wx - vx * (a - ba), vy * (a + bb)]], width: 1.2 mm))
+  let bogen_q = formula(vx, is: stroke([[wx + vx * (a + bb), a - ba], [wx + vx * (a + bb - 1.3 mm), 0.5 * (a - ba)], [wx + vx * (a + bb - 1.7 mm), 0], [wx + vx * (a + bb - 1.3 mm), -0.5 * (a - ba)], [wx + vx * (a + bb), -(a - ba)]], width: 1.2 mm))
+  let steg = a - 2.5 mm
+  sketch boegen_plan on xy(zu + 9 mm) {
+    boegen = bogen(1, 1) + bogen(1, -1) + bogen_q(1) + bogen_q(-1)
+    stege = stroke([[wx - a + bi, steg], [wx + a - bi, steg]], width: 1.2 mm) + stroke([[wx - a + bi, -steg], [wx + a - bi, -steg]], width: 1.2 mm) + stroke([[wx + steg, a - bi], [wx + steg, bi - a]], width: 1.2 mm) + stroke([[wx - steg, a - bi], [wx - steg, bi - a]], width: 1.2 mm)
+    halter = stroke([[wx, steg], [wx, 16 mm]], width: 1.2 mm) + stroke([[wx, -steg], [wx, -16 mm]], width: 1.2 mm) + stroke([[wx + steg, 0], [wx + 16 mm, 0]], width: 1.2 mm) + stroke([[wx - steg, 0], [wx - 16 mm, 0]], width: 1.2 mm)
+    laschen = repeat(circle(r: 2.6 mm), at: [[wx, 17.6 mm], [wx, -17.6 mm], [wx + 17.6 mm, 0], [wx - 17.6 mm, 0]])
   }
-  speichen = extrude(speichen_plan, 1.8 mm)
-  sketch schacht_plan on xy(zu + 0.1 mm) { schacht = rect(17 mm, 26 mm, center: [wx, 0], corner: 1.5 mm) }
-  schacht = extrude(schacht_plan, 8 mm)
+  boegen = extrude(boegen_plan, 1.8 mm)
+  // Akkuschacht unter der Platine, längs offen
+  sketch schacht_plan on xz(-11 mm) { schacht = rect(17 mm, 9.8 mm, center: [wx, zu + 5 mm], corner: 1.5 mm) - rect(14.6 mm, 6.6 mm, center: [wx, zu + 4.4 mm], corner: 0.8 mm) }
+  schacht = extrude(schacht_plan, 22 mm)
 
-  // Motoren, Naben und Dreiblattpropeller
-  sketch motor_plan on xy(zu + 8 mm) { motoren = repeat(circle(r: 4.4 mm), at: punkte) }
-  motoren = extrude(motor_plan, 4 mm)
-  color motoren "#c3cbd2"
-  sketch glocke_plan on xy(zu + 11.9 mm) { glocken = repeat(circle(r: 4 mm), at: punkte) }
-  glocken = extrude(glocke_plan, 1 mm)
-  color glocken "#2f86c4"
-  let blatt = formula(w, is: polygon([[1.2 mm * cos(w - 90 deg), 1.2 mm * sin(w - 90 deg)], [0.45 * rp * cos(w - 22 deg), 0.45 * rp * sin(w - 22 deg)], [rp * cos(w - 6 deg), rp * sin(w - 6 deg)], [rp * cos(w + 7 deg), rp * sin(w + 7 deg)], [0.45 * rp * cos(w + 12 deg), 0.45 * rp * sin(w + 12 deg)], [1.2 mm * cos(w + 90 deg), 1.2 mm * sin(w + 90 deg)]]))
-  sketch prop_plan on xy(zu + 12.8 mm) { props = repeat(blatt(30 deg) + blatt(150 deg) + blatt(270 deg) + circle(r: 2.6 mm), at: punkte) }
-  props = extrude(prop_plan, 1.2 mm)
-  color props "#eef3f6"
-  sketch naben_plan on xy(zu + 13.9 mm) { naben = repeat(circle(r: 2.2 mm), at: punkte) }
-  naben = extrude(naben_plan, 2 mm)
-  color naben "#ffffff"
-
-  // Flugelektronik mit vier Schrauben, Motorkabel
-  sketch platine_plan on xy(zu + 8.7 mm) { platine = rect(27 mm, 27 mm, center: [wx, 0], corner: 3 mm) }
-  platine = extrude(platine_plan, 2 mm)
-  color platine "#1d2422"
-  let ecken = [[wx + 11.3 mm, 11.3 mm], [wx - 11.3 mm, 11.3 mm], [wx - 11.3 mm, -11.3 mm], [wx + 11.3 mm, -11.3 mm]]
-  sketch schrauben_plan on xy(zu + 10.6 mm) { schrauben = repeat(circle(r: 1.9 mm), at: ecken) }
-  schrauben = extrude(schrauben_plan, 1.8 mm)
-  color schrauben "#15181a"
-  sketch kabel_plan on xy(zu + 8.7 mm) { kabel = stroke([[wx - a, -a], [wx + a, a]], width: 2.2 mm) + stroke([[wx - a, a], [wx + a, -a]], width: 2.2 mm) }
+  // Motoren: silberne Glocke mit blauem Ring
+  sketch motor_plan on xy(zu + 8.5 mm) { motoren = repeat(circle(r: 4.3 mm), at: punkte) }
+  motoren = extrude(motor_plan, 3 mm)
+  color motoren "#c9ced3"
+  sketch glocke_plan on xy(zu + 11.4 mm) { glocken = repeat(circle(r: 4.3 mm) - circle(r: 3.3 mm), at: punkte) }
+  glocken = extrude(glocke_plan, 0.9 mm)
+  color glocken "#5fa9dc"
+  sketch wicklung_plan on xy(zu + 11.4 mm) { wicklung = repeat(circle(r: 3.4 mm), at: punkte) }
+  wicklung = extrude(wicklung_plan, 0.3 mm)
+  color wicklung "#8a6a35"
+  // Drei schwarze Kabel je Motor
+  let kabel3 = formula(vx, vy, is: stroke([[wx + vx * (a - 2 mm), vy * (a - 2 mm)], [wx + vx * 8.5 mm, vy * 8.5 mm]], width: 0.9 mm) + stroke([[wx + vx * (a - 3 mm), vy * (a - 1 mm)], [wx + vx * 7.2 mm, vy * 9.8 mm]], width: 0.9 mm) + stroke([[wx + vx * (a - 1 mm), vy * (a - 3 mm)], [wx + vx * 9.8 mm, vy * 7.2 mm]], width: 0.9 mm))
+  sketch kabel_plan on xy(zu + 8.5 mm) { kabel = kabel3(1, 1) + kabel3(-1, 1) + kabel3(-1, -1) + kabel3(1, -1) }
   kabel = extrude(kabel_plan, 1 mm)
-  color kabel "#15181a"
+  color kabel "#17191b"
 
-  // Canopy als offener Bügel, Kamera schaut in Flugrichtung zur Scharnierseite
-  let zc = zu + 10.6 mm
+  // Propeller aus klarem Kunststoff: Air65 dreiblättrig, Air75 zweiblättrig
+  let blatt = formula(w, is: polygon([[1.4 mm * cos(w - 90 deg), 1.4 mm * sin(w - 90 deg)], [0.3 * rp * cos(w - 32 deg), 0.3 * rp * sin(w - 32 deg)], [0.62 * rp * cos(w - 20 deg), 0.62 * rp * sin(w - 20 deg)], [0.9 * rp * cos(w - 9 deg), 0.9 * rp * sin(w - 9 deg)], [rp * cos(w + 2 deg), rp * sin(w + 2 deg)], [0.95 * rp * cos(w + 11 deg), 0.95 * rp * sin(w + 11 deg)], [0.62 * rp * cos(w + 12 deg), 0.62 * rp * sin(w + 12 deg)], [0.3 * rp * cos(w + 16 deg), 0.3 * rp * sin(w + 16 deg)], [1.4 mm * cos(w + 90 deg), 1.4 mm * sin(w + 90 deg)]], corner: [0, 1 mm, 2 mm, 1.5 mm, 1 mm, 1 mm, 2 mm, 1 mm, 0]))
+  let w2 = [150 deg, 210 deg][whoop_typ]
+  let w3 = [270 deg, 210 deg][whoop_typ]
+  sketch prop_plan on xy(zu + 12.8 mm) { props = repeat(blatt(30 deg) + blatt(w2) + blatt(w3) + circle(r: 2.4 mm), at: punkte) }
+  props = extrude(prop_plan, 0.9 mm)
+  color props "#e9f1f5"
+  sketch naben_plan on xy(zu + 11.6 mm) { naben = repeat(circle(r: 1.7 mm), at: punkte) }
+  naben = extrude(naben_plan, 4.3 mm)
+  color naben "#e9f1f6"
+
+  // Platine auf der Spitze stehend, Bauteile, vier Schrauben
+  sketch platine_plan on xy(zu + 9.8 mm) { platine = polygon([[wx + 20 mm, 0], [wx + 8.9 mm, 8.9 mm], [wx, 20 mm], [wx - 8.9 mm, 8.9 mm], [wx - 20 mm, 0], [wx - 8.9 mm, -8.9 mm], [wx, -20 mm], [wx + 8.9 mm, -8.9 mm]], corner: [2.6 mm, 2 mm, 2.6 mm, 2 mm, 2.6 mm, 2 mm, 2.6 mm, 2 mm]) }
+  platine = extrude(platine_plan, 1.2 mm)
+  color platine "#16191b"
+  sketch chips_plan on xy(zu + 10.9 mm) { chips = repeat(rect(4 mm, 4 mm), at: [[wx + 6.5 mm, -1 mm], [wx + 6 mm, -6 mm], [wx - 7 mm, 5 mm]]) }
+  chips = extrude(chips_plan, 1 mm)
+  color chips "#2b3034"
+  sketch gold_plan on xy(zu + 10.9 mm) { gold = rect(2.4 mm, 3.4 mm, center: [wx + 11.8 mm, 1.6 mm], corner: 0.4 mm) + rect(1.4 mm, 1 mm, center: [wx - 2.8 mm, -14.4 mm]) + rect(1.4 mm, 1 mm, center: [wx + 2.8 mm, -14.4 mm]) + rect(1 mm, 1.6 mm, center: [wx - 12 mm, -2.6 mm]) + rect(1 mm, 1 mm, center: [wx - 5 mm, -9.5 mm]) }
+  gold = extrude(gold_plan, 0.8 mm)
+  color gold "#d9b53c"
+  sketch hell_plan on xy(zu + 10.9 mm) { hell = rect(1.8 mm, 2.4 mm, center: [wx - 9.6 mm, -0.4 mm]) + rect(1.2 mm, 0.7 mm, center: [wx - 12.6 mm, 1.6 mm]) + rect(0.7 mm, 1.3 mm, center: [wx - 7 mm, -5 mm]) + rect(0.7 mm, 1.3 mm, center: [wx - 5.4 mm, -5 mm]) + rect(1.2 mm, 0.7 mm, center: [wx + 9.6 mm, 4.4 mm]) }
+  hell = extrude(hell_plan, 0.7 mm)
+  color hell "#b9a58c"
+  let ecken = [[wx, 17.6 mm], [wx, -17.6 mm], [wx + 17.6 mm, 0], [wx - 17.6 mm, 0]]
+  sketch huelsen_plan on xy(zu + 10.9 mm) { huelsen = repeat(circle(r: 2.2 mm), at: ecken) }
+  huelsen = extrude(huelsen_plan, 1.1 mm)
+  color huelsen "#f3f5f6"
+  sketch schrauben_plan on xy(zu + 11.9 mm) { schrauben = repeat(circle(r: 1.5 mm), at: ecken) }
+  schrauben = extrude(schrauben_plan, 0.9 mm)
+  color schrauben "#aeb4b9"
+
+  // Klare Haube: Ring um die Kamera, zwei Arme zu den seitlichen Schrauben, ein Steg nach vorn und einer nach hinten
+  let zc = zu + 11.4 mm
   let zo = m.canopy_h
-  let cb = m.canopy_b / 2
-  sketch haube_plan on yz(wx - cb) {
-    aussen = polygon([[-13 mm, zc], [13 mm, zc], [12 mm, zc + 5 mm], [8.5 mm, zo - 3 mm], [5 mm, zo], [-3 mm, zo], [-9 mm, zo - 9 mm]], corner: [0, 0, 2 mm, 2 mm, 2 mm, 4 mm, 5 mm])
-  }
-  haube = extrude(haube_plan, 2 * cb)
-  color haube "#f1f3f4"
-  haube_rund = fillet(edges(haube.start, haube.sides) + edges(haube.end, haube.sides), 1 mm)
-  color haube_rund "#f1f3f4"
-  // Fenster quer und längs lassen nur Bügel stehen
-  sketch fenster_quer on yz(wx + cb + 1 mm) { fenster = polygon([[-9.5 mm, zc + 0.1 mm], [9.5 mm, zc + 0.1 mm], [8.5 mm, zc + 5 mm], [5.5 mm, zo - 5 mm], [3.5 mm, zo - 2 mm], [-2 mm, zo - 2 mm], [-6.5 mm, zo - 10 mm]], corner: 1.5 mm) }
-  haube_quer = cut(fenster_quer, depth: 2 * cb + 2 mm)
-  sketch kamera_plan on xz(-13.5 mm) { rumpf = rect(13 mm, 11 mm, center: [wx, zo - 8.5 mm], corner: 2 mm) }
-  kamera = extrude(kamera_plan, 11 mm)
-  color kamera "#202427"
-  sketch linse_plan on xz(-15.5 mm) { linse = circle(r: 4.6 mm, center: [wx, zo - 8.5 mm]) }
-  linse = extrude(linse_plan, 2.5 mm)
-  color linse "#0b0d10"
-  sketch glas_plan on xz(-15.8 mm) { glas = circle(r: 2.6 mm, center: [wx, zo - 8.5 mm]) }
-  glas = extrude(glas_plan, 0.5 mm)
-  color glas "#4a6f9c"
+  let kz = zo - 7.6 mm
+  sketch arm_r_plan on place(origin: [wx + 0.9 mm, 10 mm, 0], z: [-0.45, -0.893, 0], x: [0.893, -0.45, 0]) { arm = stroke([[2 mm, zo - 2.2 mm], [6.4 mm, zo - 5 mm], [9.2 mm, -1.5 mm], [18.6 mm, zc + 0.8 mm]], width: 1.7 mm) }
+  arm_r = extrude(arm_r_plan, 4.5 mm)
+  color arm_r "#eef3f7"
+  sketch arm_l_plan on place(origin: [wx - 0.9 mm + 4.5 mm * 0.45, 10 mm - 4.5 mm * 0.893, 0], z: [-0.45, 0.893, 0], x: [-0.893, -0.45, 0]) { arm = stroke([[2 mm, zo - 2.2 mm], [6.4 mm, zo - 5 mm], [9.2 mm, -1.5 mm], [18.6 mm, zc + 0.8 mm]], width: 1.7 mm) }
+  arm_l = extrude(arm_l_plan, 4.5 mm)
+  color arm_l "#eef3f7"
+  sketch heck_plan on yz(wx - 2.6 mm) { heck = stroke([[9 mm, zo - 1 mm], [2 mm, zo - 2.6 mm], [-7 mm, zo - 10 mm], [-13 mm, zc + 4 mm], [-18.6 mm, zc + 0.8 mm]], width: 1.7 mm) + stroke([[11 mm, kz - 6 mm], [15.5 mm, zc + 3 mm], [18.6 mm, zc + 0.8 mm]], width: 1.7 mm) }
+  heck = extrude(heck_plan, 5.2 mm)
+  color heck "#eef3f7"
+  sketch ring_plan on xz(-13 mm) { ring = circle(r: 7.5 mm, center: [wx, kz]) - circle(r: 5.4 mm, center: [wx, kz]) }
+  ring = extrude(ring_plan, 6 mm)
+  color ring "#eef3f7"
+  // Kamera
+  sketch kamera_plan on xz(-14.6 mm) { kamera = circle(r: 5.6 mm, center: [wx, kz]) }
+  kamera = extrude(kamera_plan, 11.5 mm)
+  color kamera "#1b1e20"
+  sketch linse_plan on xz(-15.8 mm) { linse = circle(r: 5 mm, center: [wx, kz]) - circle(r: 3 mm, center: [wx, kz]) }
+  linse = extrude(linse_plan, 1.4 mm)
+  color linse "#0c0e10"
+  sketch glas_plan on xz(-15.1 mm) { glas = circle(r: 3.1 mm, center: [wx, kz]) }
+  glas = extrude(glas_plan, 0.6 mm)
+  color glas "#3d556e"
   // Videoantenne schräg nach hinten, bleibt unter der Canopyhöhe
-  sketch antenne_plan on place(origin: [wx, -4 mm, zo - 13 mm], z: [0, -0.83, 0.55]) { antenne = circle(r: 1.6 mm) }
-  antenne = extrude(antenne_plan, 21 mm)
+  sketch antenne_plan on place(origin: [wx, -3 mm, zo - 6 mm], z: [0, -0.94, 0.34]) { antenne = circle(r: 1.6 mm) }
+  antenne = extrude(antenne_plan, 10 mm)
   color antenne "#17191b"
-  // Akkustecker BT2.0 hinten
-  sketch stecker_plan on xy(zu + 1.5 mm) { stecker = rect(8 mm, 8 mm, center: [wx, -16 mm], corner: 1 mm) }
-  stecker = extrude(stecker_plan, 5 mm)
-  color stecker "#e8e8e4"
-  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  sketch spitze_plan on place(origin: [wx, -3 mm, zo - 6 mm], z: [0, -0.94, 0.34]) { spitze = circle(r: 0.45 mm) }
+  spitze = extrude(spitze_plan, 18 mm)
+  color spitze "#dfe5e9"
+  // Akkustecker BT2.0 hinten, blaues und weißes Kabel
+  sketch stecker_plan on xy(zu + 5 mm) { stecker = rect(6.6 mm, 5 mm, center: [wx, -27.6 mm], corner: 0.6 mm) }
+  stecker = extrude(stecker_plan, 4.4 mm)
+  color stecker "#eceded"
+  sketch plus_plan on xy(zu + 8.5 mm) { plus = stroke([[wx + 1 mm, -14 mm], [wx + 2 mm, -20 mm], [wx + 1.3 mm, -25.5 mm]], width: 1.4 mm) }
+  plus = extrude(plus_plan, 1.5 mm)
+  color plus "#e3e6e8"
+  sketch minus_plan on xy(zu + 8.5 mm) { minus = stroke([[wx - 1 mm, -14 mm], [wx - 2 mm, -20 mm], [wx - 1.3 mm, -25.5 mm]], width: 1.4 mm) }
+  minus = extrude(minus_plan, 1.5 mm)
+  color minus "#2f55d4"
+  // Gezeichnet mit Blick nach +y, in der Box um 180 Grad gedreht: Flugrichtung zur Verschlussseite
+  frame null = place(origin: [2 * wx, m.whoop_y, 0], z: [0, 0, 1], x: [-1, 0, 0])
 }

@@ -12,19 +12,19 @@ part "Unterteil" {
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
-  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
-  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
-  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
-  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
+  param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
 
   let unten = -(m.tiefe_u + m.boden)
   let wx = m.links + m.whoop_x
+  let wy = m.whoop_y
   let lx = m.lader_x
   let ly = m.lader_y
-  let kx = lx + m.kabel_x
-  let ya = m.hinten + m.achse
-  let yv = m.vorn - m.achse
+  let ya = m.anbau_h + m.achse
+  let yv = m.anbau_v - m.achse
   let xs = m.scharnier_x
   let xr = m.bock_x
   let diag = m.auge_r * sqrt(0.5)
@@ -42,7 +42,12 @@ part "Unterteil" {
   // Tiefe Felder zwischen Rand und Ecken. Die 45-Grad-Schräge trägt den Rand beim Drucken
   let fz = (unten - 2 * m.rand_h) / 2
   let fm = (m.feld_i + m.feld_a) / 2
-  sketch feld_vorn_plan on koerper.front { felder = repeat(rect(m.feld_a - m.feld_i, -unten, corner: 4.5 mm), at: [[-fm, fz], [fm, fz]]) }
+  // why: das Feld mit der Kabelöffnung läuft auf Wunsch bis zur Trennfuge durch, ohne waagerechten Rand darüber
+  let hk = m.rand_h + 10 mm
+  sketch feld_vorn_plan on koerper.front {
+    kabelfeld = rect(m.feld_a - m.feld_i, hk - unten, center: [-fm, fz + hk / 2], corner: 4.5 mm)
+    feld = rect(m.feld_a - m.feld_i, -unten, center: [fm, fz], corner: 4.5 mm)
+  }
   felder_vorn = cut(feld_vorn_plan, depth: m.feld_t, draft: 45 deg)
   sketch feld_hinten_plan on koerper.back { feld = rect(2 * m.feld_h, -unten, center: [0, fz], corner: 4.5 mm) }
   feld_hinten = cut(feld_hinten_plan, depth: m.feld_t, draft: 45 deg)
@@ -53,44 +58,10 @@ part "Unterteil" {
   // Ränder der Felder weich
   feldkanten = fillet(edges(felder_vorn, koerper.front) + edges(feld_hinten, koerper.back) + edges(feld_rechts, koerper.right) + edges(feld_links, koerper.left), 1.5 mm)
 
-  // Senkrechte Verstärkungsrippen, etwas tiefer als der Rand
-  let ra = 0.7 mm
-  let ri = 2.3 mm
-  let rechts = m.aussen_l / 2
-  let kl = max(kx - m.kabel_b / 2 - 5 mm, 1 mm - m.feld_a)
-  let kr = kx + m.kabel_b / 2 + 5 mm
-  sketch rippen_plan on xy(unten) {
-    vorn = repeat(polygon([[-2 mm, m.vorn - ra], [2 mm, m.vorn - ra], [3.2 mm, m.vorn + ri], [-3.2 mm, m.vorn + ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: mirrored(m.rippen_vorn, across: y))
-    hinten = repeat(polygon([[-2 mm, m.hinten + ra], [2 mm, m.hinten + ra], [3.2 mm, m.hinten - ri], [-3.2 mm, m.hinten - ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: m.rippen_hinten)
-    seite_r = repeat(polygon([[rechts + ra, -2 mm], [rechts + ra, 2 mm], [rechts - ri, 3.2 mm], [rechts - ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: row(from: [0, -28.5 mm], to: [0, 28.5 mm], count: 4))
-    seite_l = repeat(polygon([[-rechts - ra, -2 mm], [-rechts - ra, 2 mm], [-rechts + ri, 3.2 mm], [-rechts + ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: [[0, -28.5 mm], [0, 28.5 mm]])
-    // Fester Rahmen um die Kabelöffnung
-    kabelrahmen = polygon([[kl, m.vorn - ra], [kr, m.vorn - ra], [kr + 1.2 mm, m.vorn + ri], [kl - 1.2 mm, m.vorn + ri]], corner: [1.2 mm, 1.2 mm, 0, 0])
-  }
-  rippen = extrude(rippen_plan, -unten - m.rand_h + 1 mm)
-  // Die Rippen bekommen am Druckbett dieselbe Fase wie die Ecken
-  let ke = m.kante - m.wulst
-  sketch fase_lang on yz(m.feld_a) {
-    vorn = polygon([[m.vorn + ke + 1 mm, unten - 1 mm], [m.vorn - 4 mm, unten - 1 mm], [m.vorn - 4 mm, unten + 4 mm + ke]])
-    hinten = polygon([[m.hinten - ke - 1 mm, unten - 1 mm], [m.hinten + 4 mm, unten - 1 mm], [m.hinten + 4 mm, unten + 4 mm + ke]])
-  }
-  rippenfase_lang = cut(fase_lang, depth: 2 * m.feld_a)
-  sketch fase_kurz on xz(m.feld_s) {
-    links = polygon([[-rechts + ke + 1 mm, unten - 1 mm], [-rechts - 4 mm, unten - 1 mm], [-rechts - 4 mm, unten + 4 mm + ke]])
-    rechts_ = polygon([[rechts - ke - 1 mm, unten - 1 mm], [rechts + 4 mm, unten - 1 mm], [rechts + 4 mm, unten + 4 mm + ke]])
-  }
-  rippenfase_kurz = cut(fase_kurz, depth: 2 * m.feld_s)
-
-  // Rand an Scharnieren und Verschluss zurückgesetzt, damit sich dort alles frei dreht
-  sketch frei_plan on xy {
-    vorn = rect(m.block_l + 1.2 mm, 6 mm, center: [0, m.vorn - 3 mm])
-    hinten = repeat(rect(m.block_l + 1.2 mm, 6 mm), at: mirrored([[m.scharnier_x + m.block_l / 2, m.hinten + 3 mm]], across: y))
-  }
-  freischnitt = cut(frei_plan)
-  // Seitliche Kanten der Aussparungen weich
-  let fx = m.block_l / 2 + 0.6 mm
-  let sm = -xs - m.block_l / 2
-  freikanten = fillet(edges(near: [fx, m.vorn - m.wulst, unten / 2]) + edges(near: [-fx, m.vorn - m.wulst, unten / 2]) + edges(near: [sm - fx, m.hinten + m.wulst, unten / 2]) + edges(near: [sm + fx, m.hinten + m.wulst, unten / 2]) + edges(near: [-sm - fx, m.hinten + m.wulst, unten / 2]) + edges(near: [-sm + fx, m.hinten + m.wulst, unten / 2]), 1.2 mm)
+  // Fase der Felder am Druckbett, zur Seitenwand hin abgerundet
+  let ft = m.feld_t - m.wulst
+  feldfase = chamfer(edges(felder_vorn.floor, bettkante) + edges(feld_hinten.floor, bettkante) + edges(feld_rechts.floor, bettkante) + edges(feld_links.floor, bettkante), m.feldfase)
+  feldrundung = fillet(edges(feldfase, felder_vorn.floor) + edges(feldfase, feld_hinten.floor) + edges(feldfase, feld_rechts.floor) + edges(feldfase, feld_links.floor), m.faserund)
 
   // Whoop-Fach: vier Mulden, Übergänge mit dem Übergangsradius verrundet
   let a = m.abstand / 2
@@ -102,43 +73,127 @@ part "Unterteil" {
   let q = a + r * sqrt(0.5)
   let e = a + hh - m.uebergang
   sketch mulden on xy {
-    vier = path([wx + p2, p1], arc([wx + p1, p2], through: [wx + q, q]), arc([wx - p1, p2], through: [wx, e]), arc([wx - p2, p1], through: [wx - q, q]), arc([wx - p2, -p1], through: [wx - e, 0]), arc([wx - p1, -p2], through: [wx - q, -q]), arc([wx + p1, -p2], through: [wx, -e]), arc([wx + p2, -p1], through: [wx + q, -q]), arc([wx + p2, p1], through: [wx + e, 0]))
+    vier = path([wx + p2, wy + p1], arc([wx + p1, wy + p2], through: [wx + q, wy + q]), arc([wx - p1, wy + p2], through: [wx, wy + e]), arc([wx - p2, wy + p1], through: [wx - q, wy + q]), arc([wx - p2, wy - p1], through: [wx - e, wy]), arc([wx - p1, wy - p2], through: [wx - q, wy - q]), arc([wx + p1, wy - p2], through: [wx, wy - e]), arc([wx + p2, wy - p1], through: [wx + q, wy - q]), arc([wx + p2, wy + p1], through: [wx + e, wy]))
   }
   whoop_fach = cut(mulden, depth: m.whoop_t)
-  // Flugrichtung zur Scharnierseite
-  sketch pfeil_plan on xy(-m.whoop_t) {
-    pfeil = polygon([[wx - 4 mm, -20 mm], [wx + 4 mm, -20 mm], [wx + 4 mm, 4 mm], [wx + 11 mm, 4 mm], [wx, 20 mm], [wx - 11 mm, 4 mm], [wx - 4 mm, 4 mm]])
+  // Flugrichtung zur Verschlussseite: kleiner Pfeil auf der Fläche vor der Drohne, bleibt auch mit Drohne sichtbar
+  let py = (wy - e + m.vorn) / 2
+  sketch pfeil_plan on xy {
+    pfeil = polygon([[wx - 1.7 mm, py + 5 mm], [wx - 1.7 mm, py + 0.4 mm], [wx - 5 mm, py + 0.4 mm], [wx, py - 5 mm], [wx + 5 mm, py + 0.4 mm], [wx + 1.7 mm, py + 0.4 mm], [wx + 1.7 mm, py + 5 mm]], corner: [0.8 mm, 0.6 mm, 0.8 mm, 1 mm, 0.8 mm, 0.6 mm, 0.8 mm])
   }
-  pfeil = cut(pfeil_plan, depth: 1 mm)
+  pfeil = cut(pfeil_plan, depth: 0.8 mm)
 
   // Ladegerät-Fach
-  sketch lader_plan on xy { fach = rect(m.lader_b, m.lader_l, center: [lx, ly], corner: 6.5 mm) }
-  lader_fach = cut(lader_plan, depth: m.tiefe_u)
-  // Kabelöffnung nach Gerät. BETAFPV: 12 x 7, Unterkante 9,5 über dem Fachboden, die Decke druckt als Brücke.
-  // VIFLY: XT60, DC und USB-C gemeinsam, die 45-Grad-Ecken verkürzen die Brücke auf 16 mm
-  let kz = m.kabel_u - m.tiefe_u
-  let ko = kz + m.kabel_h
-  let kb = m.kabel_b / 2
-  let kd = m.kabel_d
-  sketch kabel_plan on xz(m.aussen_b / 2 + 4 mm) {
-    schlitz = rect(2 * kb, m.kabel_h, center: [kx, kz + m.kabel_h / 2]) - polygon([[kx - kb - 1 mm, ko + 1 mm], [kx - kb - 1 mm, ko - kd - 1 mm], [kx - kb + kd + 1 mm, ko + 1 mm]]) - polygon([[kx + kb + 1 mm, ko + 1 mm], [kx + kb + 1 mm, ko - kd - 1 mm], [kx + kb - kd - 1 mm, ko + 1 mm]])
+  // why: das zweite Fach steckt mit in dieser Skizze. Ohne Platz dafür liegt es unsichtbar im Ladegerät-Fach
+  let f2 = m.fach2
+  // Luftkammer: 3 mm Abstand zwischen Lüfter und Rückwand, damit die Luft zu den Kanälen kommt. Seitlich davon liegt das Ladegerät weiter an
+  let lt = lader_typ
+  let ke = [ly + 5 mm, m.innen_b / 2 + 1 mm][lt]
+  sketch lader_plan on xy {
+    luftkammer = rect([20 mm, 34 mm][lt], ke - ly, center: [m.scharnier_m, (ke + ly) / 2], corner: 2 mm)
+    fach = rect(m.lader_b, m.lader_l, center: [lx, ly], corner: 6.5 mm)
+    fach_2 = rect([20 mm, m.fach][f2], [20 mm, m.f2_b][f2], center: [[lx, m.f2_x][f2], [ly, m.f2_y + m.f2_b / 2][f2]], corner: 2.5 mm)
   }
-  kabel = cut(kabel_plan, depth: m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2)
+  lader_fach = cut(lader_plan, depth: m.tiefe_u)
+  // Front vor dem Ladegerät offen, von 7 mm über dem Fachboden bis zur Trennfuge, die Buchsen beginnen erst darüber. Die unteren Ecken sind so rund wie die Felder
+  // why: links und rechts bleiben mindestens 3 mm Wand vor dem Ladegerät stehen, damit es nicht herausrutscht
+  let ol = max(-m.feld_a - 0.7 mm, lx - m.lader_b / 2 + 3 mm)
+  let or_ = min(-m.feld_i - 0.8 mm, lx + m.lader_b / 2 - 3 mm)
+  let wand_v = 7 mm
+  let oh = m.tiefe_u - wand_v + 6 mm
+  sketch front_plan on xz(m.aussen_b / 2 + 4 mm) { oeffnung = rect(or_ - ol, oh, center: [(ol + or_) / 2, 6 mm - oh / 2], corner: 4.5 mm) }
+  frontoeffnung = cut(front_plan, depth: m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2)
   // Schräge Lüftungsschlitze: durch die Trennwand über dem Whoop-Boden, durch die Außenwand über dem Ladegerät-Boden
   let sx = wx - e + 1 mm
   let sn = m.schlitze - 1
+  let si = sn - 2 * m.fach2
   let schlitzform = formula(z, is: polygon([[ly - 3.3 mm, z + 2 mm], [ly - 1.3 mm, z + 2 mm], [ly + 3.3 mm, z + 10 mm], [ly + 1.3 mm, z + 10 mm]]))
   let reihe = row(from: [-2.335 mm * sn, 0], to: [2.335 mm * sn, 0], count: m.schlitze)
-  sketch luft_innen_plan on yz(sx) { schlitze = repeat(schlitzform(-m.whoop_t), at: reihe) }
+  sketch luft_innen_plan on yz(sx) { schlitze = repeat(schlitzform(-m.whoop_t), at: row(from: [wy - 2.335 mm * si, 0], to: [wy + 2.335 mm * si, 0], count: si + 1)) }
   lueftung_innen = cut(luft_innen_plan, depth: sx - lx)
-  sketch luft_aussen_plan on yz(lx) { schlitze = repeat(schlitzform(-m.tiefe_u), at: reihe) }
+  // Außen reichen sie beim VIFLY bis kurz unter den oberen Rand des Felds, gleiche Neigung
+  // why: der VIFLY hat hinten einen Lüfter und braucht mehr Luft. Beim flachen BETAFPV enden sie schon fast dort
+  let s0 = 2 mm - m.tiefe_u
+  let s1 = [10 mm - m.tiefe_u, -9 mm][lader_typ]
+  let sv = (s1 - s0) * 0.2875
+  sketch luft_aussen_plan on yz(lx) { schlitze = repeat(polygon([[ly - 1 mm - sv, s0], [ly + 1 mm - sv, s0], [ly + 1 mm + sv, s1], [ly - 1 mm + sv, s1]]), at: reihe) }
+  // Luftkanäle hinten vor dem Lüfter des VIFLY, zwischen den Säulen des Scharniers
+  // why: das BETAFPV hat keinen Lüfter, dort bleibt der Schnitt in der Luft im Fach
+  sketch luft_hinten_plan on xz(-ly) { schlitze = repeat(rect(2.2 mm, s1 - s0, center: [m.scharnier_m, (s0 + s1) / 2]), at: row(from: [-7.2 mm, 0], to: [7.2 mm, 0], count: 5)) }
+  lueftung_hinten = cut(luft_hinten_plan, depth: [5 mm, m.aussen_b / 2 + 6 mm - ly][lt])
   lueftung_aussen = cut(luft_aussen_plan, depth: lx - m.links + 12 mm)
+  // Fingermulde in der Trennwand, dort wo sie zwischen den Rotoren am dicksten ist
+  let xl = lx - m.lader_b / 2
+  let xi = lx + m.lader_b / 2
+  sketch griffmulde_plan on xy { mulde = circle(r: 10 mm, center: [xi - 1 mm, wy]) }
+  griffmulde = cut(griffmulde_plan, depth: m.whoop_t)
+  muldenrand = fillet(edges(near: [xi + 9 mm, wy, 0]), 1 mm)
+  // Vier federnde Finger halten das Ladegerät an der Oberkante. Sie wachsen von unten hoch und drucken ohne Stützen
+  // why: links sitzen sie zwischen den Lüftungsschlitzen des VIFLY. Mit zweitem Fach rückt der vordere rechts nach hinten, sonst läge er vor dessen Schlitzen
+  let fp = [[ly - 14 mm, ly + 14 mm], [wy + [-15 mm, 33 mm][f2], wy + 15 mm]]
+  let fg = m.finger_t + m.finger_weg
+  sketch fingerspalt_plan on xy {
+    links = repeat(rect(fg + 0.4 mm, m.finger_b + 1.6 mm), at: [[xl - fg / 2 + 0.2 mm, fp[0][0]], [xl - fg / 2 + 0.2 mm, fp[0][1]]])
+    rechts = repeat(rect(fg + 0.4 mm, m.finger_b + 1.6 mm), at: [[xi + fg / 2 - 0.2 mm, fp[1][0]], [xi + fg / 2 - 0.2 mm, fp[1][1]]])
+  }
+  fingerspalt = cut(fingerspalt_plan, depth: m.finger_l)
+  // Nase oben mit 45 Grad auf beiden Seiten: das Ladegerät drückt sie beim Einlegen und beim Herausziehen zur Seite
+  let fn = m.finger_nase
+  let fu = -m.finger_l - 0.6 mm
+  let finger = formula(x, s, is: polygon([[x - s * m.finger_t, fu], [x, fu], [x, -1 mm - fn], [x + s * fn, -1 mm], [x + s * (fn - 0.7 mm), -0.3 mm], [x - s * m.finger_t, -0.3 mm]]))
+  sketch finger_a on xz(-fp[0][0] - m.finger_b / 2) { profil = finger(xl, 1) }
+  finger_links_vorn = extrude(finger_a, m.finger_b)
+  sketch finger_b on xz(-fp[0][1] - m.finger_b / 2) { profil = finger(xl, 1) }
+  finger_links_hinten = extrude(finger_b, m.finger_b)
+  sketch finger_c on xz(-fp[1][0] - m.finger_b / 2) { profil = finger(xi, -1) }
+  finger_rechts_a = extrude(finger_c, m.finger_b)
+  sketch finger_d on xz(-fp[1][1] - m.finger_b / 2) { profil = finger(xi, -1) }
+  finger_rechts_b = extrude(finger_d, m.finger_b)
+  // Auflagen und Taschen des zweiten Fachs, gleich wie oben im Deckel. Nasen zur Drohne, Federn zur Scharnierwand
+  // why: ohne zweites Fach schrumpfen sie auf ein Zwanzigstel und verschwinden im Boden (Auflagen) oder in der Luft im Ladegerät-Fach (Taschen)
+  let s = [0.05, 1][f2]
+  let gh = m.fach_tief
+  let hl = [2 mm, m.fach / 2][f2]
+  let an = [0 mm, m.f2_y][f2]
+  let as = [2 mm, m.innen_b / 2][f2]
+  let am = [0 mm, m.f2_x][f2]
+  let az = [unten + 2 mm, 0 mm][f2]
+  sketch fach2_laengs_plan on yz(am - hl - s * 0.5 mm) {
+    nasenseite = polygon([[an - s * 1 mm, az - s * (gh + 3.1 mm)], [an + s * 1.3 mm, az - s * (gh + 3.1 mm)], [an, az - s * (gh + 4.4 mm)], [an - s * 1 mm, az - s * (gh + 4.4 mm)]])
+    federseite = polygon([[as + s * 1 mm, az - s * (gh + 3.1 mm)], [as - s * 6.5 mm, az - s * (gh + 3.1 mm)], [as, az - s * (gh + 9.6 mm)], [as + s * 1 mm, az - s * (gh + 9.6 mm)]])
+  }
+  fach2_laengs = extrude(fach2_laengs_plan, 2 * hl + s * 1 mm)
+  sketch fach2_quer_plan on xz(-as) {
+    links = polygon([[am - hl - s * 1 mm, az - s * (gh + 3.1 mm)], [am - hl + s * 1.5 mm, az - s * (gh + 3.1 mm)], [am - hl, az - s * (gh + 4.6 mm)], [am - hl - s * 1 mm, az - s * (gh + 4.6 mm)]])
+    rechts = polygon([[am + hl + s * 1 mm, az - s * (gh + 3.1 mm)], [am + hl - s * 1.5 mm, az - s * (gh + 3.1 mm)], [am + hl, az - s * (gh + 4.6 mm)], [am + hl + s * 1 mm, az - s * (gh + 4.6 mm)]])
+  }
+  fach2_quer = extrude(fach2_quer_plan, as - an)
+  let tn = [ly, m.f2_y][f2]
+  let ts = [ly + 5 mm, m.innen_b / 2][f2]
+  let tm = [lx, m.f2_x][f2]
+  let tz = [-m.tiefe_u / 2, 0 mm][f2]
+  sketch fach2_taschen_plan on xy(tz - s * (gh + 1.7 mm)) { taschen = repeat(rect(s * 6.6 mm, s * 2.2 mm, center: [tm, tn - s * 0.1 mm]), at: row(from: [-s * 32.5 mm, 0], to: [s * 32.5 mm, 0], count: 6)) }
+  fach2_taschen = cut(fach2_taschen_plan, depth: s * 1.4 mm)
+  sketch fach2_haken_plan on xy(tz - s * (gh + 1.6 mm)) { taschen = repeat(rect(s * 5.4 mm, s * 1.8 mm), at: [[tm - hl + s * 7.05 mm, ts - s * 0.1 mm], [tm + hl - s * 7.05 mm, ts - s * 0.1 mm]]) }
+  fach2_haken = cut(fach2_haken_plan, depth: s * 1.5 mm)
+  sketch fach2_einfuehr_plan on yz(tm + hl - s * 3.6 mm) { schraege = polygon([[ts - s * 0.5 mm, tz + s * 0.5 mm], [ts + s * 1.3 mm, tz + s * 0.5 mm], [ts - s * 0.5 mm, tz - s * 1.3 mm]]) }
+  fach2_einfuehr = cut(fach2_einfuehr_plan, depth: 2 * hl - s * 7.2 mm)
+
+  // Feder ringsum auf der Trennfuge, sie greift in die Nut im Deckel. Vor der offenen Front setzt sie aus
+  sketch feder_plan on xy(-0.4 mm) {
+    ring = rect(m.innen_l + 2 * (m.feder_a + m.feder_b), m.innen_b + 2 * (m.feder_a + m.feder_b), corner: 3.5 mm + m.feder_a + m.feder_b) - rect(m.innen_l + 2 * (m.feder_a), m.innen_b + 2 * (m.feder_a), corner: 3.5 mm + m.feder_a)
+    leiste = ring - rect(m.feld_a - m.feld_i + 2 * 2.5 mm, 12 mm, center: [-(m.feld_i + m.feld_a) / 2, m.vorn])
+  }
+  feder_ring = extrude(feder_plan, m.feder_h + 0.4 mm)
+  // Spitze angefast, damit sie die Nut von selbst findet
+  federfase = chamfer(edges(feder_ring.top, feder_ring.sides), 0.5 mm)
+
   // Liegende Bohrungen bekommen ein Dach mit 45 Grad, dann drucken sie ohne Stützen
   let tropfen = formula(d, y, z, s, is: polygon([[y - 0.3535 * d, z + s * 0.3535 * d], [y - 0.107 * d, z + s * 0.6 * d], [y + 0.107 * d, z + s * 0.6 * d], [y + 0.3535 * d, z + s * 0.3535 * d]]))
 
   // Scharnier: zwei Augen mit eigener Säule, dazwischen bleibt die Wand frei. Die Säulen sind so tief wie die Augen und stoßen bei gut 180 Grad an
   let yo = ya + m.auge_r - 0.1 mm
-  let steh = formula(d, is: circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.hinten - 1 mm, unten + 1 mm], [yo, unten + 2 mm + yo - m.hinten], [yo, -0.2 mm], [m.hinten - 1 mm, -0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: d, center: [ya, 0]) - tropfen(d, ya, 0 mm, 1))
+  let steh = formula(d, is: circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.anbau_h - 1 mm, unten + 3.1 mm], [yo, unten + 4.1 mm + yo - m.anbau_h], [yo, -0.2 mm], [m.anbau_h - 1 mm, -0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: d, center: [ya, 0]) - tropfen(d, ya, 0 mm, 1))
   sketch auge_a on yz(xs) { profil = steh(m.kopf_d) }
   auge_kopf = extrude(auge_a, m.kopf_t)
   sketch auge_b on yz(xs + m.kopf_t) { profil = steh(m.durchgang) }
@@ -158,7 +213,7 @@ part "Unterteil" {
   // Lagerböcke des Verschlusses
   let zv = m.drehpunkt_z
   let k = min(m.achse + diag, zv - diag - unten)
-  let bock = formula(d, is: circle(r: m.auge_r, center: [yv, zv]) + polygon([[m.vorn + 1 mm, zv + m.auge_r], [yv, zv + m.auge_r], [yv - diag, zv - diag], [yv - diag + k, zv - diag - k], [m.vorn + 1 mm, zv - diag - k]]) - circle(d: d, center: [yv, zv]) - tropfen(d, yv, zv, 1))
+  let bock = formula(d, is: circle(r: m.auge_r, center: [yv, zv]) + polygon([[m.anbau_v + 1 mm, zv + m.auge_r], [yv, zv + m.auge_r], [yv - diag, zv - diag], [yv - diag + k, zv - diag - k], [m.anbau_v + 4.7 mm, zv - diag - k], [m.anbau_v + 1 mm, zv - diag - k + 3.7 mm]]) - circle(d: d, center: [yv, zv]) - tropfen(d, yv, zv, 1))
   sketch bock_a on yz(xr) { profil = bock(m.kopf_d) }
   bock_kopf = extrude(bock_a, m.kopf_t)
   sketch bock_b on yz(xr + m.kopf_t) { profil = bock(m.durchgang) }
@@ -169,6 +224,8 @@ part "Unterteil" {
   bock_ende = extrude(bock_d, 1 mm)
 
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // Platz des zweiten Fachdeckels: im Fach oder, wenn es keins gibt, als Ersatz neben der Box
+  frame fach2 = place(origin: [[m.aussen_l / 2 + 125 mm, m.f2_x][f2], [-20 mm, m.f2_y][f2], [unten + gh + 3 mm, 0 mm][f2]], z: [0, 0, -1], x: [0, 1, 0])
   frame scharnier = place(origin: [0, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
   frame riegel_achse = place(origin: [m.riegel_x, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
   frame schraube_links = place(origin: [xs + m.kopf_t, ya, 0], z: [1, 0, 0], x: [0, 1, 0])

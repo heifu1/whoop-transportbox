@@ -10,10 +10,10 @@ part "Maße" {
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
-  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
-  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
-  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
+  param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
+  param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
 
   // Geräte aus der Tabelle
   let abstand = g.whoop_abstand[whoop_typ]
@@ -31,11 +31,6 @@ part "Maße" {
   let lader_h = g.lader_hoehe[lader_typ]
   let lader_g = g.lader_masse[lader_typ]
   let whoop_t = g.whoop_tiefe[whoop_typ]
-  let kabel_b = g.kabel_breite[lader_typ]
-  let kabel_h = g.kabel_hoehe[lader_typ]
-  let kabel_u = g.kabel_unten[lader_typ]
-  let kabel_x = g.kabel_versatz[lader_typ]
-  let kabel_d = g.kabel_dach[lader_typ]
   let schlitze = g.schlitze[lader_typ]
   // Akkufach entspannt: um die Klemmung enger als der gewählte Akku
   let oeffnung = akku_d - klemmung
@@ -51,7 +46,8 @@ part "Maße" {
   // Akkueinsatz: Rippe, Akku, Federarm und Federweg ergeben das Raster
   let rippe = 2 mm
   let akku_max = akku_d + 0.4 mm
-  let raster = max(12.4 mm, rippe + akku_max + feder + 1.5 mm)
+  // why: ein festes Raster für alle Akkus bis 7,8 mm Dicke, dann passt jeder Halter in jeden Deckel
+  let raster = max(12.5 mm, rippe + akku_max + feder + 1.5 mm)
   let platte = 2 mm
   let schwalbe = 0.9 mm
   let rippe_start = 1.5 mm + druckspiel
@@ -60,19 +56,44 @@ part "Maße" {
   let einsatz_ende = kamm_ende + 0.1 mm + schwalbe + druckspiel + schiene
   let rippen_l = 30 mm
   let rippen_h = 13 mm
-  let rippen_y = akku_l / 2
+  let rippen_y = g.halter_mitte[whoop_typ]
+  let fach_h = max(akku_h, g.fach_hoehe[whoop_typ])
 
   // Innenmaße, alle Längen ab der linken Innenwand
   let fach = abstand + mulde
-  let whoop_x = max(rand + lader_b + trennwand + fach / 2, einsatz_ende + canopy_spiel + canopy_b / 2)
+  // why: 0,8 mm mehr Wand links neben dem Ladegerät, dort stecken die Federfinger mit ihrem Federweg
+  let lader_platz = 0.8 mm
+  let whoop_x = max(rand + lader_platz + lader_b + trennwand + fach / 2, einsatz_ende + canopy_spiel + canopy_b / 2)
   let innen_l = max(whoop_x + fach / 2 + rand, whoop_x + canopy_b / 2 + canopy_spiel + ersatz_breite)
-  let innen_b = max(84 mm, fach + 0.74 mm, lader_l + 4 mm, akku_l + 14 mm)
+  let innen_b = max(84 mm, fach + 0.74 mm, lader_l + 4 mm, max(akku_l, g.fach_laenge[whoop_typ]) + 14 mm)
   let tiefe_u = max(whoop_t, g.lader_hoehe[lader_typ])
-  let tiefe_o = max(20 mm, canopy_h + 3 mm, akku_h + platte + 3 mm)
+  let tiefe_o = max(20 mm, canopy_h + 3 mm, fach_h + platte + 3 mm)
   let ersatz_x = whoop_x + canopy_b / 2 + canopy_spiel
 
   // Das Ladegerät liegt immer gleich nah an der Kabelöffnung
   let lader_y = lader_l / 2 + 2 mm - innen_b / 2
+
+  // Zweites Ersatzteilfach unten zwischen Drohne und Scharnierwand. Platz dafür ist nur bei Air65 mit VIFLY, dann rückt die Drohne ganz nach vorn
+  // why: die Nummer ist 1 mit Fach und 0 ohne, Listen wählen damit die Maße
+  let fach2 = (1 - whoop_typ) * lader_typ
+  let whoop_y = -fach2 * (innen_b / 2 - fach / 2 - rand)
+  let f2_y = whoop_y + fach / 2 + 3 mm
+  let f2_b = innen_b / 2 - f2_y
+  let f2_x = whoop_x - innen_l / 2
+  // why: der Nutzer will die Fachdeckel bis kurz unter die Oberfläche, 0,6 mm unter der Trennfuge. Nur der Muschelgriff steht 3,9 mm vor und taucht in die andere Boxhälfte
+  let fach_tief = 0 mm
+  let griff_h = 4.5 mm
+  let griff_l = 11.5 mm
+  let griff_b = 27 mm
+  // Mitte der Griffe längs: oben immer in der Deckelmitte, unten 4 mm neben der Drohnenmitte, sonst träfe er die Fachwand im Deckel
+  // why: der Nutzer will oben keine Aussparung im Unterteil. So nah an der Trennwand taucht der Griff ganz ins Drohnenfach
+  let griff_oben = 0 mm
+  let griff_rand = [4 mm, 11 mm]
+  let griff_unten = [griff_oben, -4 mm][fach2]
+  // Breite von der Nasenwand zur Federwand und halbe Länge, oben im Deckel und unten. Ohne unteres Fach ist der zweite Fachdeckel ein gleicher Ersatz für oben
+  let oben_b = innen_l - ersatz_x - 2 mm
+  let unten_b = [oben_b, f2_b][fach2]
+  let unten_l = [innen_b / 2, fach / 2][fach2]
 
   // Außenmaße
   let aussen_l = innen_l + 2 * rahmen
@@ -80,19 +101,28 @@ part "Maße" {
   let links = -innen_l / 2
   let vorn = -aussen_b / 2
   let hinten = aussen_b / 2
-  // Rand und Ecken stehen ringsum vor, dazwischen liegen tiefe Felder mit senkrechten Rippen
+  // Rand und Ecken stehen ringsum vor, dazwischen liegen tiefe, glatte Felder
   let wulst = 1.5 mm
+  // why: Scharniere und Verschluss sitzen auf dem durchgehenden Rand, der Nutzer wollte dort keinen Rücksprung
+  let anbau_v = vorn - wulst
+  let anbau_h = hinten + wulst
   let feld_t = 3.3 mm
   let rand_h = 5 mm
   let ecke = 11 mm
-  let kante = 2.5 mm
+  // Fase am Druckbett: an den Ecken 4, in den Feldern 2,5. Zur Seitenwand hin läuft sie weich aus
+  let kante = 4 mm
+  let feldfase = 2.5 mm
+  let faserund = 3 mm
 
-  // M3-Verschraubung: Kopf versenkt, Steg, Auge, Gewinde.
-  let kopf_d = 6.1 mm
-  let kopf_t = 3.3 mm
+  // Verschraubung: Kopf versenkt, Steg, Auge, Gewinde.
+  let schraube = g.schraube_laenge[schraube_typ]
+  let schraube_d = g.schraube_d[schraube_typ]
+  let kern = g.schraube_kern[schraube_typ] + kern_plus
+  let kopf_d = g.schraube_kopf_d[schraube_typ] + 0.6 mm
+  let kopf_t = schraube_d + 0.3 mm
   let fuge = 0.3 mm
-  let durchgang = 3.4 mm
-  let auge_r = 4.9 mm
+  let durchgang = schraube_d + 0.4 mm
+  let auge_r = kopf_d / 2 + 1.85 mm
   let achse = auge_r + 0.4 mm
   // Die Schraubenspitze endet 1 mm vor dem Blockende, dort sitzt die gleiche Senkung wie am Kopf
   let block_l = kopf_t + schraube + 1 mm
@@ -102,7 +132,19 @@ part "Maße" {
   let lager_b = (block_l - 2 * fuge - auge) / 2
   let steg = lager_b - kopf_t
   let gewinde = lager_b - 1 mm
-  let scharnier_x = -aussen_l / 2 + 15 mm
+  // why: der glatte Platz für die Blöcke ist für jede Schraube gleich groß, passend zur größten (M4 x 30).
+  // So gibt es jeden Körper nur einmal, und nur die aufgesetzten Blöcke wechseln
+  let fenster_l = 35.3 mm
+  let scharnier_m = -aussen_l / 2 + 15 mm + fenster_l / 2
+  let scharnier_x = scharnier_m - block_l / 2
+
+  // Nut und Feder an der Trennfuge: Feder am Unterteil, Nut im Deckel. Abstände ab der Innenwand
+  // why: 0,2 mm Luft je Seite, denn hinten wandert die Nut beim Zuklappen rund 0,16 mm zur Seite
+  let feder_a = 2.3 mm
+  let feder_b = 2 mm
+  let feder_h = 1.6 mm
+  let nut_luft = 0.2 mm
+  let nut_t = 2 mm
 
   // Verschluss, genau in der Mitte der Box und so breit wie die Augen der Scharniere
   let riegel_b = auge
@@ -112,17 +154,19 @@ part "Maße" {
   let bruecke_z = 5 mm
 
   // why: alles druckt ohne Stützen. Schrägen an der Raste verkürzen die frei gedruckte Brücke um 8 mm,
-  let raste_h = 4 mm
+  let raste_h = max(0.4 mm, min(4 mm, (auge - 8.8 mm) / 2))
 
-  // Felder und Rippen außen, links und rechts gespiegelt
-  let lader_x = links + rand + lader_b / 2
-  let feld_i = block_l / 2 + 4.1 mm
+  // Felder außen, links und rechts gespiegelt
+  let lader_x = links + rand + lader_platz + lader_b / 2
+  // Federfinger am Ladegerät: Dicke, Länge und Weg nach hinten
+  let finger_t = 1.5 mm
+  let finger_l = 20 mm
+  let finger_weg = 0.9 mm
+  let finger_b = 10 mm
+  // So weit steht die Nase ins Fach, 0,5 mm davon sind Spiel. Bei 0,6 mm Klemmung drückt sie 0,2 mm auf die Oberkante
+  let finger_nase = 1.1 mm + klemmung / 3
+  let feld_i = fenster_l / 2 + 4.1 mm
   let feld_a = aussen_l / 2 - ecke
-  let feld_h = -scharnier_x - block_l - 3.6 mm
+  let feld_h = -scharnier_m - fenster_l / 2 - 3.6 mm
   let feld_s = aussen_b / 2 - ecke
-  // Vorn sitzen zwei Rippen links und rechts der Kabelöffnung, weitere folgen im gleichen Abstand
-  let vorn_n = max(0, floor((-lader_x - 39 mm) / 18 mm)) + 1
-  let rippen_vorn = plot(i, from: 0, to: vorn_n, count: vorn_n + 1, at: [9 mm - lader_x - 18 mm * i, 0])
-  let hinten_n = max(1, floor((2 * feld_h - 14 mm) / 18 mm))
-  let rippen_hinten = row(from: [-9 mm * hinten_n, 0], to: [9 mm * hinten_n, 0], count: hinten_n + 1)
 }

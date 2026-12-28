@@ -1,5 +1,5 @@
 {
- "hinweis": "Alle Maße in mm. STL liegen in Druckrichtung, 6 Akkufächer. GLB in Metern, Y oben.",
+ "hinweis": "Alle Maße in mm. GLB in Millimetern, Z oben, Lage der geschlossenen Box. Aufbau siehe PARAMETER.md",
  "drohnen": [
   {
    "id": "air65",
@@ -8,10 +8,9 @@
    "masse_modell": [
     82.26,
     82.26,
-    34.9
+    35.45
    ],
-   "bild": "drohnen/air65.png",
-   "modell": "drohnen/air65.glb"
+   "bild": "drohnen/air65.png"
   },
   {
    "id": "air75",
@@ -20,24 +19,22 @@
    "masse_modell": [
     98.98,
     99.01,
-    34.9
+    35.44
    ],
-   "bild": "drohnen/air75.png",
-   "modell": "drohnen/air75.glb"
+   "bild": "drohnen/air75.png"
   }
  ],
  "ladegeraete": [
   {
    "id": "betafpv",
-   "name": "BETAFPV-Ladegerät",
+   "name": "BETAFPV Charger",
    "lader_typ": 0,
    "masse_modell": [
     46.38,
     79.28,
     19.3
    ],
-   "bild": "ladegeraete/betafpv.png",
-   "modell": "ladegeraete/betafpv.glb"
+   "bild": "ladegeraete/betafpv.png"
   },
   {
    "id": "vifly",
@@ -45,11 +42,10 @@
    "lader_typ": 1,
    "masse_modell": [
     55.4,
-    108.3,
+    108.5,
     30.8
    ],
-   "bild": "ladegeraete/vifly.png",
-   "modell": "ladegeraete/vifly.glb"
+   "bild": "ladegeraete/vifly.png"
   }
  ],
  "akkus": [
@@ -64,9 +60,7 @@
     17,
     76,
     7.3
-   ],
-   "bild": "akkus/lava2-580.png",
-   "modell": "akkus/lava2-580.glb"
+   ]
   },
   {
    "id": "lava2-280",
@@ -79,9 +73,7 @@
     12,
     60,
     6.8
-   ],
-   "bild": "akkus/lava2-280.png",
-   "modell": "akkus/lava2-280.glb"
+   ]
   },
   {
    "id": "lava2-320",
@@ -94,9 +86,7 @@
     12,
     70,
     6.8
-   ],
-   "bild": "akkus/lava2-320.png",
-   "modell": "akkus/lava2-320.glb"
+   ]
   },
   {
    "id": "lava2-480",
@@ -109,9 +99,7 @@
     17.5,
     67,
     6.8
-   ],
-   "bild": "akkus/lava2-480.png",
-   "modell": "akkus/lava2-480.glb"
+   ]
   },
   {
    "id": "lava2-680",
@@ -124,9 +112,7 @@
     17,
     86,
     7.3
-   ],
-   "bild": "akkus/lava2-680.png",
-   "modell": "akkus/lava2-680.glb"
+   ]
   },
   {
    "id": "lava-260",
@@ -139,9 +125,7 @@
     12,
     60.5,
     6.8
-   ],
-   "bild": "akkus/lava-260.png",
-   "modell": "akkus/lava-260.glb"
+   ]
   },
   {
    "id": "lava-300",
@@ -154,9 +138,7 @@
     12,
     70,
     6.8
-   ],
-   "bild": "akkus/lava-300.png",
-   "modell": "akkus/lava-300.glb"
+   ]
   },
   {
    "id": "lava-450",
@@ -169,9 +151,7 @@
     17.5,
     67,
     6.8
-   ],
-   "bild": "akkus/lava-450.png",
-   "modell": "akkus/lava-450.glb"
+   ]
   },
   {
    "id": "lava-550",
@@ -184,4439 +164,488 @@
     17,
     73.5,
     7.8
+   ]
+  }
+ ],
+ "schrauben": [
+  {
+   "id": "m3x30",
+   "name": "M3 × 30",
+   "datei": "schrauben/m3x30.glb",
+   "scharnier": [
+    [
+     0,
+     6.8,
+     0
+    ],
+    [
+     -1,
+     0,
+     0
+    ]
    ],
-   "bild": "akkus/lava-550.png",
-   "modell": "akkus/lava-550.glb"
+   "riegel": [
+    [
+     -8.4,
+     -6.8,
+     -12
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "m3x20",
+   "name": "M3 × 20",
+   "datei": "schrauben/m3x20.glb",
+   "scharnier": [
+    [
+     0,
+     6.8,
+     0
+    ],
+    [
+     -1,
+     0,
+     0
+    ]
+   ],
+   "riegel": [
+    [
+     -4.35,
+     -6.8,
+     -12
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "m4x20",
+   "name": "M4 × 20",
+   "datei": "schrauben/m4x20.glb",
+   "scharnier": [
+    [
+     0,
+     7.55,
+     0
+    ],
+    [
+     -1,
+     0,
+     0
+    ]
+   ],
+   "riegel": [
+    [
+     -4.85,
+     -7.55,
+     -12
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "m4x30",
+   "name": "M4 × 30",
+   "datei": "schrauben/m4x30.glb",
+   "scharnier": [
+    [
+     0,
+     7.55,
+     0
+    ],
+    [
+     -1,
+     0,
+     0
+    ]
+   ],
+   "riegel": [
+    [
+     -8.4,
+     -7.55,
+     -12
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ]
   }
  ],
  "boxen": [
   {
-   "id": "air65-betafpv-lava2-580",
+   "id": "air65-betafpv",
    "drohne": "air65",
    "ladegeraet": "betafpv",
-   "akku": "lava2-580",
    "whoop_typ": 0,
    "lader_typ": 0,
-   "akku_typ": 0,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil-lava2-580.stl",
-     "groesse": [
-      147.6,
-      120,
-      27.9
-     ],
-     "auflage_mm2": 13750,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava2-580.stl",
-     "groesse": [
-      147.6,
-      117.1,
-      29.9
-     ],
-     "auflage_mm2": 13711,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz-lava2-580.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel-lava2-580.stl",
-     "groesse": [
-      31.35,
-      89.5,
-      2.4
-     ],
-     "auflage_mm2": 2368,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    124.43,
-    48
+   "anker": [
+    -40.05,
+    46.8
    ],
+   "tief": 23,
+   "hoch": 23,
+   "aussen": {
+    "m3x30": [
+     148.4,
+     121.43,
+     46
+    ],
+    "m3x20": [
+     148.4,
+     121.51,
+     46
+    ],
+    "m4x20": [
+     148.4,
+     123.75,
+     46
+    ],
+    "m4x30": [
+     148.4,
+     123.68,
+     46
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air65-betafpv/unterteil.glb",
+    "deckel": "boxen/air65-betafpv/deckel.glb",
+    "fachdeckel": "boxen/air65-betafpv/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-320": [
+      -64.2,
+      -28,
+      5.9
+     ],
+     "lava2-280": [
+      -64.2,
+      -18,
+      5.9
+     ],
+     "lava-260": [
+      -64.2,
+      -18.5,
+      5.9
+     ],
+     "lava-300": [
+      -64.2,
+      -28,
+      5.9
+     ]
+    },
+    "whoop": [
+     -15.28,
+     -41.13,
+     -19.9
+    ],
+    "ladegeraet": [
+     -66.26,
+     -39.7,
+     -19.9
+    ],
+    "akkueinsatz": [
+     -67.2,
+     -5.5,
+     5.8
+    ]
+   },
    "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-d6982ffb.glb",
-    "deckel": "szene/deckel-d25a91bb.glb",
-    "verschluss": "szene/verschluss-b34a9f4f.glb",
-    "akkueinsatz": "szene/akkueinsatz-1452376f.glb",
-    "fachdeckel": "szene/fachdeckel-4346c050.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-a543ab8a.glb",
-    "akkus": "szene/akkus-c4544fa6.glb",
-    "schraube_links": "szene/schraube_links-b61d7b8c.glb",
-    "schraube_rechts": "szene/schraube_rechts-a92094fd.glb",
-    "schraube_vorn": "szene/schraube_vorn-eb385379.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      55.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -55.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
+   "bild_zu": "boxen/air65-betafpv/zu.png"
   },
   {
-   "id": "air65-betafpv-lava2-280",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-280",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 1,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil.stl",
-     "groesse": [
-      147.6,
-      114,
-      27.9
-     ],
-     "auflage_mm2": 12904,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava2-280.stl",
-     "groesse": [
-      147.6,
-      111.1,
-      27.9
-     ],
-     "auflage_mm2": 12865,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      83.5,
-      2.4
-     ],
-     "auflage_mm2": 2206,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    118.43,
-    46
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0591f4be.glb",
-    "deckel": "szene/deckel-cc1c7f60.glb",
-    "verschluss": "szene/verschluss-431b82dc.glb",
-    "akkueinsatz": "szene/akkueinsatz-79df698e.glb",
-    "fachdeckel": "szene/fachdeckel-1d3c8fa0.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-afad9462.glb",
-    "akkus": "szene/akkus-3cfbec5c.glb",
-    "schraube_links": "szene/schraube_links-ea9b9484.glb",
-    "schraube_rechts": "szene/schraube_rechts-0609911b.glb",
-    "schraube_vorn": "szene/schraube_vorn-8184d6d2.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      52.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -52.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava2-320",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-320",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 2,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil.stl",
-     "groesse": [
-      147.6,
-      114,
-      27.9
-     ],
-     "auflage_mm2": 12904,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel.stl",
-     "groesse": [
-      147.6,
-      111.1,
-      27.9
-     ],
-     "auflage_mm2": 12865,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      83.5,
-      2.4
-     ],
-     "auflage_mm2": 2206,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    118.43,
-    46
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0591f4be.glb",
-    "deckel": "szene/deckel-c8abfd66.glb",
-    "verschluss": "szene/verschluss-431b82dc.glb",
-    "akkueinsatz": "szene/akkueinsatz-ea6210ad.glb",
-    "fachdeckel": "szene/fachdeckel-1d3c8fa0.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-afad9462.glb",
-    "akkus": "szene/akkus-251a8f26.glb",
-    "schraube_links": "szene/schraube_links-ea9b9484.glb",
-    "schraube_rechts": "szene/schraube_rechts-0609911b.glb",
-    "schraube_vorn": "szene/schraube_vorn-8184d6d2.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      52.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -52.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava2-480",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-480",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 3,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil.stl",
-     "groesse": [
-      147.6,
-      114,
-      27.9
-     ],
-     "auflage_mm2": 12904,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava2-480.stl",
-     "groesse": [
-      147.6,
-      111.1,
-      30.4
-     ],
-     "auflage_mm2": 12865,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      83.5,
-      2.4
-     ],
-     "auflage_mm2": 2206,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    118.43,
-    48.5
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0591f4be.glb",
-    "deckel": "szene/deckel-d3ae59b9.glb",
-    "verschluss": "szene/verschluss-431b82dc.glb",
-    "akkueinsatz": "szene/akkueinsatz-7efad7c7.glb",
-    "fachdeckel": "szene/fachdeckel-1d3c8fa0.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-afad9462.glb",
-    "akkus": "szene/akkus-c36747e8.glb",
-    "schraube_links": "szene/schraube_links-ea9b9484.glb",
-    "schraube_rechts": "szene/schraube_rechts-0609911b.glb",
-    "schraube_vorn": "szene/schraube_vorn-8184d6d2.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      52.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -52.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava2-680",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-680",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 4,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil-lava2-680.stl",
-     "groesse": [
-      147.6,
-      130,
-      27.9
-     ],
-     "auflage_mm2": 15160,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava2-680.stl",
-     "groesse": [
-      147.6,
-      127.1,
-      29.9
-     ],
-     "auflage_mm2": 15121,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz-lava2-580.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel-lava2-680.stl",
-     "groesse": [
-      31.35,
-      99.5,
-      2.4
-     ],
-     "auflage_mm2": 2639,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    134.43,
-    48
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-da50a455.glb",
-    "deckel": "szene/deckel-c994a495.glb",
-    "verschluss": "szene/verschluss-fd85177c.glb",
-    "akkueinsatz": "szene/akkueinsatz-1452376f.glb",
-    "fachdeckel": "szene/fachdeckel-3f43cf96.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-79d4e71d.glb",
-    "akkus": "szene/akkus-b9d56ac8.glb",
-    "schraube_links": "szene/schraube_links-05fd5fed.glb",
-    "schraube_rechts": "szene/schraube_rechts-cf492809.glb",
-    "schraube_vorn": "szene/schraube_vorn-831127a3.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava-260",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava-260",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 5,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil.stl",
-     "groesse": [
-      147.6,
-      114,
-      27.9
-     ],
-     "auflage_mm2": 12904,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava-260.stl",
-     "groesse": [
-      147.6,
-      111.1,
-      27.9
-     ],
-     "auflage_mm2": 12865,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      83.5,
-      2.4
-     ],
-     "auflage_mm2": 2206,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    118.43,
-    46
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0591f4be.glb",
-    "deckel": "szene/deckel-4b69664b.glb",
-    "verschluss": "szene/verschluss-431b82dc.glb",
-    "akkueinsatz": "szene/akkueinsatz-b0f081e9.glb",
-    "fachdeckel": "szene/fachdeckel-1d3c8fa0.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-afad9462.glb",
-    "akkus": "szene/akkus-cf931dec.glb",
-    "schraube_links": "szene/schraube_links-ea9b9484.glb",
-    "schraube_rechts": "szene/schraube_rechts-0609911b.glb",
-    "schraube_vorn": "szene/schraube_vorn-8184d6d2.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      52.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -52.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava-300",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava-300",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 6,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil.stl",
-     "groesse": [
-      147.6,
-      114,
-      27.9
-     ],
-     "auflage_mm2": 12904,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel.stl",
-     "groesse": [
-      147.6,
-      111.1,
-      27.9
-     ],
-     "auflage_mm2": 12865,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      83.5,
-      2.4
-     ],
-     "auflage_mm2": 2206,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    118.43,
-    46
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0591f4be.glb",
-    "deckel": "szene/deckel-c8abfd66.glb",
-    "verschluss": "szene/verschluss-431b82dc.glb",
-    "akkueinsatz": "szene/akkueinsatz-ea6210ad.glb",
-    "fachdeckel": "szene/fachdeckel-1d3c8fa0.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-afad9462.glb",
-    "akkus": "szene/akkus-251a8f26.glb",
-    "schraube_links": "szene/schraube_links-ea9b9484.glb",
-    "schraube_rechts": "szene/schraube_rechts-0609911b.glb",
-    "schraube_vorn": "szene/schraube_vorn-8184d6d2.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      52.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -52.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava-450",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava-450",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 7,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil.stl",
-     "groesse": [
-      147.6,
-      114,
-      27.9
-     ],
-     "auflage_mm2": 12904,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava2-480.stl",
-     "groesse": [
-      147.6,
-      111.1,
-      30.4
-     ],
-     "auflage_mm2": 12865,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      83.5,
-      2.4
-     ],
-     "auflage_mm2": 2206,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    118.43,
-    48.5
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0591f4be.glb",
-    "deckel": "szene/deckel-d3ae59b9.glb",
-    "verschluss": "szene/verschluss-431b82dc.glb",
-    "akkueinsatz": "szene/akkueinsatz-7efad7c7.glb",
-    "fachdeckel": "szene/fachdeckel-1d3c8fa0.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-afad9462.glb",
-    "akkus": "szene/akkus-c36747e8.glb",
-    "schraube_links": "szene/schraube_links-ea9b9484.glb",
-    "schraube_rechts": "szene/schraube_rechts-0609911b.glb",
-    "schraube_vorn": "szene/schraube_vorn-8184d6d2.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      52.1,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -52.1,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-betafpv-lava-550",
-   "drohne": "air65",
-   "ladegeraet": "betafpv",
-   "akku": "lava-550",
-   "whoop_typ": 0,
-   "lader_typ": 0,
-   "akku_typ": 8,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-betafpv/unterteil-lava-550.stl",
-     "groesse": [
-      147.6,
-      117.5,
-      27.9
-     ],
-     "auflage_mm2": 13397,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-betafpv/deckel-lava-550.stl",
-     "groesse": [
-      147.6,
-      114.6,
-      29.9
-     ],
-     "auflage_mm2": 13359,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-betafpv/akkueinsatz-lava-550.stl",
-     "groesse": [
-      79,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-betafpv/fachdeckel-lava-550.stl",
-     "groesse": [
-      31.35,
-      87,
-      2.4
-     ],
-     "auflage_mm2": 2300,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    147.6,
-    121.93,
-    48
-   ],
-   "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png",
-   "modell": "boxen/air65-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-dc0abadc.glb",
-    "deckel": "szene/deckel-c3c8546a.glb",
-    "verschluss": "szene/verschluss-67e6b18e.glb",
-    "akkueinsatz": "szene/akkueinsatz-112b40ad.glb",
-    "fachdeckel": "szene/fachdeckel-e98460c1.glb",
-    "whoop": "szene/whoop-4583a1e2.glb",
-    "ladegeraet": "szene/ladegeraet-3a72af5d.glb",
-    "akkus": "szene/akkus-91b98de3.glb",
-    "schraube_links": "szene/schraube_links-3a7fe4eb.glb",
-    "schraube_rechts": "szene/schraube_rechts-40deb7fb.glb",
-    "schraube_vorn": "szene/schraube_vorn-0b1c1940.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      53.85,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -53.85,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava2-580",
+   "id": "air65-vifly",
    "drohne": "air65",
    "ladegeraet": "vifly",
-   "akku": "lava2-580",
    "whoop_typ": 0,
    "lader_typ": 1,
-   "akku_typ": 0,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava2-580.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      29.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz-lava2-580.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    59
+   "anker": [
+    -44.55,
+    61.3
    ],
+   "tief": 34,
+   "hoch": 23,
+   "aussen": {
+    "m3x30": [
+     157.4,
+     150.43,
+     57
+    ],
+    "m3x20": [
+     157.4,
+     150.51,
+     57
+    ],
+    "m4x20": [
+     157.4,
+     152.75,
+     57
+    ],
+    "m4x30": [
+     157.4,
+     152.68,
+     57
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air65-vifly/unterteil.glb",
+    "deckel": "boxen/air65-vifly/deckel.glb",
+    "fachdeckel": "boxen/air65-vifly/fachdeckel.glb",
+    "fachdeckel_unten": "boxen/air65-vifly/fachdeckel_unten.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-320": [
+      -68.7,
+      -13.5,
+      5.9
+     ],
+     "lava2-280": [
+      -68.7,
+      -3.5,
+      5.9
+     ],
+     "lava-260": [
+      -68.7,
+      -4,
+      5.9
+     ],
+     "lava-300": [
+      -68.7,
+      -13.5,
+      5.9
+     ]
+    },
+    "whoop": [
+     -10.78,
+     -55.58,
+     -19.9
+    ],
+    "ladegeraet": [
+     -70.88,
+     -54.3,
+     -30.9
+    ],
+    "akkueinsatz": [
+     -71.7,
+     9,
+     5.8
+    ]
+   },
    "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-fc922ed0.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-a8942a90.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-eb63b034.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
+   "bild_zu": "boxen/air65-vifly/zu.png"
   },
   {
-   "id": "air65-vifly-lava2-280",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava2-280",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 1,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava2-280.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      27.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-87692d2d.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-23376b27.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-4c0c5073.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava2-320",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava2-320",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 2,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      27.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-e80d16a3.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-3508ff4b.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-fdb481a7.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava2-480",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava2-480",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 3,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava2-480.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      30.38
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    59.5
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-07a0bd23.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-fd2aa1c3.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-670226a8.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava2-680",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava2-680",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 4,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava2-680.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      29.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz-lava2-680.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    59
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-58ab1c46.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-ca42146d.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-c4fb86c3.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava-260",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava-260",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 5,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava-260.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      27.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-27f8a3b0.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-ad9cda88.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-de568402.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava-300",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava-300",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 6,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      27.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-e80d16a3.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-3508ff4b.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-fdb481a7.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava-450",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava-450",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 7,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava2-480.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      30.38
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    59.5
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-07a0bd23.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-fd2aa1c3.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-670226a8.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air65-vifly-lava-550",
-   "drohne": "air65",
-   "ladegeraet": "vifly",
-   "akku": "lava-550",
-   "whoop_typ": 0,
-   "lader_typ": 1,
-   "akku_typ": 8,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air65-vifly/unterteil.stl",
-     "groesse": [
-      156.6,
-      142.93,
-      38.88
-     ],
-     "auflage_mm2": 18035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air65-vifly/deckel-lava-550.stl",
-     "groesse": [
-      156.6,
-      140.1,
-      29.88
-     ],
-     "auflage_mm2": 18025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air65-vifly/akkueinsatz-lava-550.stl",
-     "groesse": [
-      79,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air65-vifly/fachdeckel.stl",
-     "groesse": [
-      31.35,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 2990,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    156.6,
-    147.43,
-    59
-   ],
-   "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png",
-   "modell": "boxen/air65-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-53ca7f79.glb",
-    "deckel": "szene/deckel-f52bfffa.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-713fd2a4.glb",
-    "fachdeckel": "szene/fachdeckel-cb7e6e11.glb",
-    "whoop": "szene/whoop-38629b93.glb",
-    "ladegeraet": "szene/ladegeraet-6fd0802e.glb",
-    "akkus": "szene/akkus-70937977.glb",
-    "schraube_links": "szene/schraube_links-701a117b.glb",
-    "schraube_rechts": "szene/schraube_rechts-a2a3a1fa.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava2-580",
+   "id": "air75-betafpv",
    "drohne": "air75",
    "ladegeraet": "betafpv",
-   "akku": "lava2-580",
    "whoop_typ": 1,
    "lader_typ": 0,
-   "akku_typ": 0,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava2-580.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      29.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava2-580.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    48
+   "anker": [
+    -48.435,
+    55.185
    ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-9d20c380.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-aea2f3fc.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-f77bbfcf.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
+   "tief": 23,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     165.17,
+     138.2,
+     48.5
     ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
+    "m3x20": [
+     165.17,
+     138.28,
+     48.5
+    ],
+    "m4x20": [
+     165.17,
+     140.52,
+     48.5
+    ],
+    "m4x30": [
+     165.17,
+     140.45,
+     48.5
     ]
-   }
+   },
+   "teile": {
+    "unterteil": "boxen/air75-betafpv/unterteil.glb",
+    "deckel": "boxen/air75-betafpv/deckel.glb",
+    "fachdeckel": "boxen/air75-betafpv/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -72.585,
+      -25.615,
+      3.4
+     ],
+     "lava2-480": [
+      -72.585,
+      -16.615,
+      2.9
+     ],
+     "lava2-680": [
+      -72.585,
+      -35.615,
+      3.4
+     ],
+     "lava-450": [
+      -72.585,
+      -16.615,
+      2.9
+     ],
+     "lava-550": [
+      -72.585,
+      -23.115,
+      3.4
+     ]
+    },
+    "whoop": [
+     -23.665,
+     -49.5032,
+     -19.9
+    ],
+    "ladegeraet": [
+     -74.645,
+     -48.085,
+     -19.9
+    ],
+    "akkueinsatz": [
+     -75.585,
+     -2.865,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/air75-betafpv/offen.png",
+   "bild_zu": "boxen/air75-betafpv/zu.png"
   },
   {
-   "id": "air75-betafpv-lava2-280",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-280",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 1,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava2-280.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      27.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava2-280.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    46
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-5f9cca62.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-9fe1a171.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-dc00248c.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava2-320",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-320",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 2,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      27.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    46
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-63f1c1e7.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-ebaf6a24.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-2f72a6e7.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava2-480",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-480",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 3,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava2-480.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      30.38
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    48.5
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-668b2b6f.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-c3a8b1c4.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-59c8bfbb.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava2-680",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava2-680",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 4,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava2-680.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      29.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava2-580.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    48
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-54a87a39.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-378778cb.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-03a25420.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava-260",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava-260",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 5,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava-260.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      27.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava2-280.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    46
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-04670f31.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-6888c19c.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-6c40fcd8.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava-300",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava-300",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 6,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      27.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    46
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-63f1c1e7.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-ebaf6a24.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-2f72a6e7.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava-450",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava-450",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 7,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava2-480.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      30.38
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    48.5
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-668b2b6f.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-c3a8b1c4.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-59c8bfbb.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-betafpv-lava-550",
-   "drohne": "air75",
-   "ladegeraet": "betafpv",
-   "akku": "lava-550",
-   "whoop_typ": 1,
-   "lader_typ": 0,
-   "akku_typ": 8,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-betafpv/unterteil.stl",
-     "groesse": [
-      164.37,
-      130.7,
-      27.88
-     ],
-     "auflage_mm2": 17063,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-betafpv/deckel-lava-550.stl",
-     "groesse": [
-      164.37,
-      127.87,
-      29.88
-     ],
-     "auflage_mm2": 17025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-betafpv/akkueinsatz-lava-550.stl",
-     "groesse": [
-      79,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-betafpv/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      100.27,
-      2.4
-     ],
-     "auflage_mm2": 3500,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    164.37,
-    135.2,
-    48
-   ],
-   "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png",
-   "modell": "boxen/air75-betafpv/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-5e7b44ef.glb",
-    "deckel": "szene/deckel-ca4b79b1.glb",
-    "verschluss": "szene/verschluss-35ab20b6.glb",
-    "akkueinsatz": "szene/akkueinsatz-974a0c6a.glb",
-    "fachdeckel": "szene/fachdeckel-08660b5d.glb",
-    "whoop": "szene/whoop-42fd8e5d.glb",
-    "ladegeraet": "szene/ladegeraet-d9779787.glb",
-    "akkus": "szene/akkus-de28f52e.glb",
-    "schraube_links": "szene/schraube_links-db5abc77.glb",
-    "schraube_rechts": "szene/schraube_rechts-68f0d059.glb",
-    "schraube_vorn": "szene/schraube_vorn-71215c36.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      60.485,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -60.485,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava2-580",
+   "id": "air75-vifly",
    "drohne": "air75",
    "ladegeraet": "vifly",
-   "akku": "lava2-580",
    "whoop_typ": 1,
    "lader_typ": 1,
-   "akku_typ": 0,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava2-580.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      29.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz-lava2-580.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    59
+   "anker": [
+    -52.935,
+    61.3
    ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-6277ffdd.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-a8212a74.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-35d504c4.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
+   "tief": 34,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     174.17,
+     150.43,
+     59.5
     ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
+    "m3x20": [
+     174.17,
+     150.51,
+     59.5
+    ],
+    "m4x20": [
+     174.17,
+     152.75,
+     59.5
+    ],
+    "m4x30": [
+     174.17,
+     152.68,
+     59.5
     ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava2-280",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava2-280",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 1,
+   },
    "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava2-280.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      27.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
+    "unterteil": "boxen/air75-vifly/unterteil.glb",
+    "deckel": "boxen/air75-vifly/deckel.glb",
+    "fachdeckel": "boxen/air75-vifly/fachdeckel.glb"
    },
-   "aussen": [
-    173.37,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-bf8990fb.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-a4e647ff.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-acbd4deb.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -77.085,
+      -19.5,
+      3.4
      ],
-     [
-      -1,
-      0,
-      0
+     "lava2-480": [
+      -77.085,
+      -10.5,
+      2.9
+     ],
+     "lava2-680": [
+      -77.085,
+      -29.5,
+      3.4
+     ],
+     "lava-450": [
+      -77.085,
+      -10.5,
+      2.9
+     ],
+     "lava-550": [
+      -77.085,
+      -17,
+      3.4
      ]
+    },
+    "whoop": [
+     -19.165,
+     -49.5032,
+     -19.9
     ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava2-320",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava2-320",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 2,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      27.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-d3a41b1c.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-c721a5ba.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-ce089592.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
+    "ladegeraet": [
+     -79.265,
+     -54.3,
+     -30.9
     ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
+    "akkueinsatz": [
+     -80.085,
+     3.25,
+     8.3
     ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava2-480",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava2-480",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 3,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava2-480.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      30.33
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
    },
-   "aussen": [
-    173.37,
-    147.43,
-    59.5
-   ],
    "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-84b5a4d8.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-1b8ae64c.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-fc969b21.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava2-680",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava2-680",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 4,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava2-680.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      29.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz-lava2-680.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    59
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-fdac812b.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-0d9a21bd.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-a8679f01.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava-260",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava-260",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 5,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava-260.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      27.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-637fe287.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-14994bbe.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-3db41dc1.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava-300",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava-300",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 6,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      27.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    57
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-d3a41b1c.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-c721a5ba.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-ce089592.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava-450",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava-450",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 7,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava2-480.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      30.33
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz-lava2-480.stl",
-     "groesse": [
-      78.4,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 363,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    59.5
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-84b5a4d8.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-1b8ae64c.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-fc969b21.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
-  },
-  {
-   "id": "air75-vifly-lava-550",
-   "drohne": "air75",
-   "ladegeraet": "vifly",
-   "akku": "lava-550",
-   "whoop_typ": 1,
-   "lader_typ": 1,
-   "akku_typ": 8,
-   "teile": {
-    "unterteil": {
-     "datei": "boxen/air75-vifly/unterteil.stl",
-     "groesse": [
-      173.37,
-      143,
-      38.83
-     ],
-     "auflage_mm2": 20035,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "deckel": {
-     "datei": "boxen/air75-vifly/deckel-lava-550.stl",
-     "groesse": [
-      173.37,
-      140.1,
-      29.83
-     ],
-     "auflage_mm2": 20025,
-     "druck": {
-      "walls": 4,
-      "infill": 20
-     }
-    },
-    "verschluss": {
-     "datei": "boxen/air65-betafpv/verschluss.stl",
-     "groesse": [
-      14.23,
-      35.97,
-      16.8
-     ],
-     "auflage_mm2": 155,
-     "druck": {
-      "walls": 5,
-      "infill": 60
-     }
-    },
-    "akkueinsatz": {
-     "datei": "boxen/air75-vifly/akkueinsatz-lava-550.stl",
-     "groesse": [
-      79,
-      12.9,
-      30
-     ],
-     "auflage_mm2": 361,
-     "druck": {
-      "walls": 2,
-      "infill": 40
-     }
-    },
-    "fachdeckel": {
-     "datei": "boxen/air75-vifly/fachdeckel.stl",
-     "groesse": [
-      39.73,
-      112.5,
-      2.4
-     ],
-     "auflage_mm2": 3934,
-     "druck": {
-      "walls": 4,
-      "infill": 60
-     }
-    }
-   },
-   "aussen": [
-    173.37,
-    147.43,
-    59
-   ],
-   "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png",
-   "modell": "boxen/air75-vifly/box.glb",
-   "szene": {
-    "unterteil": "szene/unterteil-0a7b7b16.glb",
-    "deckel": "szene/deckel-04fe35b0.glb",
-    "verschluss": "szene/verschluss-545b4216.glb",
-    "akkueinsatz": "szene/akkueinsatz-f1d56e17.glb",
-    "fachdeckel": "szene/fachdeckel-d360e691.glb",
-    "whoop": "szene/whoop-0e416f28.glb",
-    "ladegeraet": "szene/ladegeraet-4a32b3c3.glb",
-    "akkus": "szene/akkus-e6703a69.glb",
-    "schraube_links": "szene/schraube_links-4e094cab.glb",
-    "schraube_rechts": "szene/schraube_rechts-878ad52f.glb",
-    "schraube_vorn": "szene/schraube_vorn-b7b3b518.glb"
-   },
-   "achsen": {
-    "scharnier": [
-     [
-      0,
-      66.6,
-      0
-     ],
-     [
-      -1,
-      0,
-      0
-     ]
-    ],
-    "riegel": [
-     [
-      -8.4,
-      -66.6,
-      -12
-     ],
-     [
-      1,
-      0,
-      0
-     ]
-    ]
-   }
+   "bild_zu": "boxen/air75-vifly/zu.png"
   }
- ]
+ ],
+ "druck": {
+  "unterteil": {
+   "walls": 4,
+   "infill": 20
+  },
+  "deckel": {
+   "walls": 4,
+   "infill": 20
+  },
+  "verschluss": {
+   "walls": 5,
+   "infill": 60
+  },
+  "akkueinsatz": {
+   "walls": 2,
+   "infill": 40
+  },
+  "fachdeckel": {
+   "walls": 4,
+   "infill": 60
+  },
+  "fachdeckel_unten": {
+   "walls": 4,
+   "infill": 60
+  }
+ }
 }

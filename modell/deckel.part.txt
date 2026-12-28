@@ -12,16 +12,16 @@ part "Deckel" {
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
-  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
-  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
-  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
-  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
+  param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
+  param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
 
   let zt = m.tiefe_o
   let oben = m.tiefe_o + m.boden
-  let ya = m.hinten + m.achse
-  let yv = m.vorn - m.achse
+  let ya = m.anbau_h + m.achse
+  let yv = m.anbau_v - m.achse
   let xs = m.scharnier_x
   let diag = m.auge_r * sqrt(0.5)
 
@@ -49,40 +49,10 @@ part "Deckel" {
   // Ränder der Felder weich
   feldkanten = fillet(edges(felder_vorn, koerper.front) + edges(feld_hinten, koerper.back) + edges(feld_rechts, koerper.right) + edges(feld_links, koerper.left), 1.5 mm)
 
-  // Senkrechte Verstärkungsrippen, etwas tiefer als der Rand
-  let ra = 0.7 mm
-  let ri = 2.3 mm
-  let rechts = m.aussen_l / 2
-  sketch rippen_plan on xy(m.rand_h - 1 mm) {
-    vorn = repeat(polygon([[-2 mm, m.vorn - ra], [2 mm, m.vorn - ra], [3.2 mm, m.vorn + ri], [-3.2 mm, m.vorn + ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: mirrored(m.rippen_vorn, across: y))
-    hinten = repeat(polygon([[-2 mm, m.hinten + ra], [2 mm, m.hinten + ra], [3.2 mm, m.hinten - ri], [-3.2 mm, m.hinten - ri]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: m.rippen_hinten)
-    seite_r = repeat(polygon([[rechts + ra, -2 mm], [rechts + ra, 2 mm], [rechts - ri, 3.2 mm], [rechts - ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: row(from: [0, -28.5 mm], to: [0, 28.5 mm], count: 4))
-    seite_l = repeat(polygon([[-rechts - ra, -2 mm], [-rechts - ra, 2 mm], [-rechts + ri, 3.2 mm], [-rechts + ri, -3.2 mm]], corner: [1.2 mm, 1.2 mm, 0, 0]), at: row(from: [0, -28.5 mm], to: [0, 28.5 mm], count: 4))
-  }
-  rippen = extrude(rippen_plan, oben - m.rand_h + 1 mm)
-  // Die Rippen bekommen am Druckbett dieselbe Fase wie die Ecken
-  let ke = m.kante - m.wulst
-  sketch fase_lang on yz(m.feld_a) {
-    vorn = polygon([[m.vorn + ke + 1 mm, oben + 1 mm], [m.vorn - 4 mm, oben + 1 mm], [m.vorn - 4 mm, oben - 4 mm - ke]])
-    hinten = polygon([[m.hinten - ke - 1 mm, oben + 1 mm], [m.hinten + 4 mm, oben + 1 mm], [m.hinten + 4 mm, oben - 4 mm - ke]])
-  }
-  rippenfase_lang = cut(fase_lang, depth: 2 * m.feld_a)
-  sketch fase_kurz on xz(m.feld_s) {
-    links = polygon([[-rechts + ke + 1 mm, oben + 1 mm], [-rechts - 4 mm, oben + 1 mm], [-rechts - 4 mm, oben - 4 mm - ke]])
-    rechts_ = polygon([[rechts - ke - 1 mm, oben + 1 mm], [rechts + 4 mm, oben + 1 mm], [rechts + 4 mm, oben - 4 mm - ke]])
-  }
-  rippenfase_kurz = cut(fase_kurz, depth: 2 * m.feld_s)
-
-  // Rand an Scharnieren und Verschluss zurückgesetzt, damit sich dort alles frei dreht
-  sketch frei_plan on xy {
-    vorn = rect(m.block_l + 1.2 mm, 6 mm, center: [0, m.vorn - 3 mm])
-    hinten = repeat(rect(m.block_l + 1.2 mm, 6 mm), at: mirrored([[m.scharnier_x + m.block_l / 2, m.hinten + 3 mm]], across: y))
-  }
-  freischnitt = cut(frei_plan)
-  // Seitliche Kanten der Aussparungen weich
-  let fx = m.block_l / 2 + 0.6 mm
-  let sm = -xs - m.block_l / 2
-  freikanten = fillet(edges(near: [fx, m.vorn - m.wulst, oben / 2]) + edges(near: [-fx, m.vorn - m.wulst, oben / 2]) + edges(near: [sm - fx, m.hinten + m.wulst, oben / 2]) + edges(near: [sm + fx, m.hinten + m.wulst, oben / 2]) + edges(near: [-sm - fx, m.hinten + m.wulst, oben / 2]) + edges(near: [-sm + fx, m.hinten + m.wulst, oben / 2]), 1.2 mm)
+  // Fase der Felder am Druckbett, zur Seitenwand hin abgerundet
+  let ft = m.feld_t - m.wulst
+  feldfase = chamfer(edges(felder_vorn.floor, bettkante) + edges(feld_hinten.floor, bettkante) + edges(feld_rechts.floor, bettkante) + edges(feld_links.floor, bettkante), m.feldfase)
+  feldrundung = fillet(edges(feldfase, felder_vorn.floor) + edges(feldfase, feld_hinten.floor) + edges(feldfase, feld_rechts.floor) + edges(feldfase, feld_links.floor), m.faserund)
 
   // Kleiner Eckradius, damit der erste Akku bis an die Wand rutscht
   sketch hohl_plan on xy(zt) { hohl = rect(m.innen_l, m.innen_b, corner: 3.5 mm) }
@@ -118,25 +88,34 @@ part "Deckel" {
   let iy = m.innen_b / 2
   sketch wand_plan on xy(0.6 mm) { wand = rect(2 mm, m.innen_b + 1 mm, center: [ex + 1 mm, 0]) }
   fachwand = extrude(wand_plan, zt - 0.1 mm)
+  // Unterkante des Fachdeckels
+  let g1 = m.fach_tief + 3.1 mm
   sketch auflage_x on xz(-iy - 0.5 mm) {
-    an_wand = polygon([[ex + 1 mm, 3.1 mm], [ex + 3.3 mm, 3.1 mm], [ex + 2 mm, 4.4 mm], [ex + 1 mm, 4.4 mm]])
-    aussen = polygon([[ix + 1 mm, 3.1 mm], [ix - 6.5 mm, 3.1 mm], [ix, 9.6 mm], [ix + 1 mm, 9.6 mm]])
+    an_wand = polygon([[ex + 1 mm, g1], [ex + 3.3 mm, g1], [ex + 2 mm, g1 + 1.3 mm], [ex + 1 mm, g1 + 1.3 mm]])
+    aussen = polygon([[ix + 1 mm, g1], [ix - 6.5 mm, g1], [ix, g1 + 6.5 mm], [ix + 1 mm, g1 + 6.5 mm]])
   }
   auflagen_laengs = extrude(auflage_x, m.innen_b + 1 mm)
   sketch auflage_y on yz(ex + 1 mm) {
-    hinten = polygon([[iy + 1 mm, 3.1 mm], [iy - 1.5 mm, 3.1 mm], [iy, 4.6 mm], [iy + 1 mm, 4.6 mm]])
-    vorn = polygon([[-iy - 1 mm, 3.1 mm], [-iy + 1.5 mm, 3.1 mm], [-iy, 4.6 mm], [-iy - 1 mm, 4.6 mm]])
+    hinten = polygon([[iy + 1 mm, g1], [iy - 1.5 mm, g1], [iy, g1 + 1.5 mm], [iy + 1 mm, g1 + 1.5 mm]])
+    vorn = polygon([[-iy - 1 mm, g1], [-iy + 1.5 mm, g1], [-iy, g1 + 1.5 mm], [-iy - 1 mm, g1 + 1.5 mm]])
   }
   auflagen_quer = extrude(auflage_y, ix - ex)
   // Rasttaschen für die sechs Nasen, dahinter bleibt die Wand geschlossen. Kurz, damit ihr Dach frei druckt
-  sketch taschen_plan on xy(3.1 mm) { taschen = repeat(rect(2.2 mm, 6.6 mm, center: [ex + 1.9 mm, 0]), at: row(from: [0, -32.5 mm], to: [0, 32.5 mm], count: 6)) }
+  sketch taschen_plan on xy(g1) { taschen = repeat(rect(2.2 mm, 6.6 mm, center: [ex + 1.9 mm, 0]), at: row(from: [0, -32.5 mm], to: [0, 32.5 mm], count: 6)) }
   rasttaschen = cut(taschen_plan, depth: 1.4 mm)
   // Zwei flache Taschen in der Außenwand für die federnden Kuppen des Fachdeckels
-  sketch hakentaschen_plan on xy(3.1 mm) { taschen = repeat(rect(1.8 mm, 5.4 mm), at: [[ix - 0.1 mm, iy - 7.05 mm], [ix - 0.1 mm, -iy + 7.05 mm]]) }
+  sketch hakentaschen_plan on xy(g1) { taschen = repeat(rect(1.8 mm, 5.4 mm), at: [[ix - 0.1 mm, iy - 7.05 mm], [ix - 0.1 mm, -iy + 7.05 mm]]) }
   hakentaschen = cut(hakentaschen_plan, depth: 1.5 mm)
   // Einführschräge an der Wandkante, damit die Kuppen beim Drücken von selbst einfedern
   sketch einfuehr_plan on xz(iy - 3.6 mm) { schraege = polygon([[ix - 0.5 mm, -0.5 mm], [ix + 1.3 mm, -0.5 mm], [ix - 0.5 mm, 1.3 mm]]) }
   einfuehrschraege = cut(einfuehr_plan, depth: 2 * iy - 7.2 mm)
+
+  // Nut für die Feder am Unterteil, ringsum 0,2 mm breiter und 0,4 mm tiefer
+  sketch nut_plan on xy(m.nut_t) {
+    ring = rect(m.innen_l + 2 * (m.feder_a + m.feder_b + m.nut_luft), m.innen_b + 2 * (m.feder_a + m.feder_b + m.nut_luft), corner: 3.5 mm + m.feder_a + m.feder_b + m.nut_luft) - rect(m.innen_l + 2 * (m.feder_a - m.nut_luft), m.innen_b + 2 * (m.feder_a - m.nut_luft), corner: 3.5 mm + m.feder_a - m.nut_luft)
+    rille = ring - rect(m.feld_a - m.feld_i + 2 * 2.2 mm, 12 mm, center: [-(m.feld_i + m.feld_a) / 2, m.vorn])
+  }
+  nut = cut(nut_plan, depth: m.nut_t)
 
   // Liegende Bohrung mit 45-Grad-Dach, der Deckel druckt kopfüber
   let tropfen = formula(d, y, z, s, is: polygon([[y - 0.3535 * d, z + s * 0.3535 * d], [y - 0.107 * d, z + s * 0.6 * d], [y + 0.107 * d, z + s * 0.6 * d], [y + 0.3535 * d, z + s * 0.3535 * d]]))
@@ -144,7 +123,7 @@ part "Deckel" {
   // Scharnier: ein Auge je Seite mit eigener Säule, daneben bleibt die Wand frei. Die Säule ist der Anschlag bei gut 180 Grad
   let yo = ya + m.auge_r - 0.1 mm
   sketch auge_plan on yz(xs + m.lager_b + m.fuge) {
-    profil = circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.hinten - 1 mm, oben - 1 mm], [yo, oben - 2 mm - (yo - m.hinten)], [yo, 0.2 mm], [m.hinten - 1 mm, 0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: m.durchgang, center: [ya, 0]) - tropfen(m.durchgang, ya, 0 mm, -1)
+    profil = circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.anbau_h - 1 mm, oben - 3.1 mm], [yo, oben - 4.1 mm - (yo - m.anbau_h)], [yo, 0.2 mm], [m.anbau_h - 1 mm, 0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: m.durchgang, center: [ya, 0]) - tropfen(m.durchgang, ya, 0 mm, -1)
   }
   auge = extrude(auge_plan, m.auge)
   zweites_scharnier = mirror(auge, across: yz)
@@ -155,7 +134,7 @@ part "Deckel" {
 
   // Raste: Brücke zwischen zwei Wangen, so breit wie die Lagerböcke darunter
   let w1 = m.riegel_b / 2 + m.fuge
-  let wangen_profil = formula(is: polygon([[m.vorn + 1 mm, 0.6 mm], [yv - 2 mm, 0.6 mm], [yv - 2 mm, 9 mm], [m.vorn, 9 mm + m.achse + 2 mm], [m.vorn + 1 mm, 9 mm + m.achse + 2 mm]], corner: [0, 0, 3 mm, 0, 0]))
+  let wangen_profil = formula(is: polygon([[m.anbau_v + 1 mm, 0.6 mm], [yv - 2 mm, 0.6 mm], [yv - 2 mm, 9 mm], [m.anbau_v, 9 mm + m.achse + 2 mm], [m.anbau_v + 1 mm, 9 mm + m.achse + 2 mm]], corner: [0, 0, 3 mm, 0, 0]))
   sketch wange_a on yz(-w1 - m.lager_b) { profil = wangen_profil() }
   wange_links = extrude(wange_a, m.lager_b)
   sketch wange_b on yz(w1) { profil = wangen_profil() }

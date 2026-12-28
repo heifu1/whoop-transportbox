@@ -12,17 +12,19 @@ part "Teststück" {
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
-  param klemmung = 0.5 mm in 0..1 mm "Klemmung der Akkus"
+  param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
-  param schraube = 30 mm in 20..35 mm "Länge der M3-Schrauben"
-  param kern = 2.6 mm in 2.4..2.9 mm "Kernloch für M3 im Kunststoff"
-  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube: schraube, kern: kern)
-  // Zuerst drucken: Schienenstück für einen Einsatz mit 2 Fächern, dazu 4 Kernlöcher für M3
+  param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
+  param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
+  // Zuerst drucken: Schienenstück für einen Einsatz mit 2 Fächern, dazu 4 Kernlöcher für die gewählte Schraube
   let ke = m.rippe_start + 2 * m.raster + m.rippe
   let breit = ke + 0.1 mm + m.schwalbe + m.druckspiel + m.schiene
   let a1 = m.rippe_start - 0.1 mm - m.druckspiel
   let b1 = ke + 0.1 mm + m.druckspiel
   let t = m.boden
+  let lt = 7.5 mm
+  let k0 = m.kern - kern_plus
 
   sketch platte_plan on xy { platte = rect(breit + 3 mm, 48 mm, center: [breit / 2, 20 mm], corner: 2 mm) }
   platte = extrude(platte_plan, t)
@@ -38,17 +40,17 @@ part "Teststück" {
   sketch nase_plan on yz(breit / 2 - 7 mm) { nase = polygon([[2 mm - druckspiel, t - 0.5 mm], [2 mm - druckspiel, t + 1 mm], [1.2 mm - druckspiel, t + 1 mm], [-2 mm, t], [-2 mm, t - 0.5 mm]]) }
   rastnase = extrude(nase_plan, 14 mm)
   // Balken mit liegenden Kernlöchern, gleiche Drucklage und Wandstärke wie die Augen
-  sketch balken_plan on xy { balken = rect(48 mm, m.gewinde + 2.4 mm, center: [breit / 2, 34.8 mm + m.gewinde / 2 + 1.2 mm], corner: 1 mm) }
+  sketch balken_plan on xy { balken = rect(48 mm, lt + 2.4 mm, center: [breit / 2, 34.8 mm + lt / 2 + 1.2 mm], corner: 1 mm) }
   balken = extrude(balken_plan, 2 * m.auge_r)
-  loch_a = hole(balken.back, at: [18 mm - breit / 2, m.auge_r], d: 2.5 mm, depth: m.gewinde + 1 mm)
-  loch_b = hole(balken.back, at: [6 mm - breit / 2, m.auge_r], d: 2.6 mm, depth: m.gewinde + 1 mm)
-  loch_c = hole(balken.back, at: [-6 mm - breit / 2, m.auge_r], d: 2.7 mm, depth: m.gewinde + 1 mm)
-  loch_d = hole(balken.back, at: [-18 mm - breit / 2, m.auge_r], d: 2.8 mm, depth: m.gewinde + 1 mm)
+  loch_a = hole(balken.back, at: [18 mm - breit / 2, m.auge_r], d: k0 - 0.1 mm, depth: lt + 1 mm)
+  loch_b = hole(balken.back, at: [6 mm - breit / 2, m.auge_r], d: k0, depth: lt + 1 mm)
+  loch_c = hole(balken.back, at: [-6 mm - breit / 2, m.auge_r], d: k0 + 0.1 mm, depth: lt + 1 mm)
+  loch_d = hole(balken.back, at: [-18 mm - breit / 2, m.auge_r], d: k0 + 0.2 mm, depth: lt + 1 mm)
   sketch zahlen_plan on balken.top {
-    za = text("2.5", height: 4 mm, font: bold, at: [breit / 2 - 18 mm, 37.5 mm], align: center)
-    zb = text("2.6", height: 4 mm, font: bold, at: [breit / 2 - 6 mm, 37.5 mm], align: center)
-    zc = text("2.7", height: 4 mm, font: bold, at: [breit / 2 + 6 mm, 37.5 mm], align: center)
-    zd = text("2.8", height: 4 mm, font: bold, at: [breit / 2 + 18 mm, 37.5 mm], align: center)
+    za = text("-.1", height: 4 mm, font: bold, at: [breit / 2 - 18 mm, 37.5 mm], align: center)
+    zb = text("0", height: 4 mm, font: bold, at: [breit / 2 - 6 mm, 37.5 mm], align: center)
+    zc = text("+.1", height: 4 mm, font: bold, at: [breit / 2 + 6 mm, 37.5 mm], align: center)
+    zd = text("+.2", height: 4 mm, font: bold, at: [breit / 2 + 18 mm, 37.5 mm], align: center)
   }
   zahlen = cut(zahlen_plan, depth: 0.6 mm)
 

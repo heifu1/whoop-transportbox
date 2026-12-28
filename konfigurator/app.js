@@ -1,73 +1,114 @@
 (function () {
   'use strict';
   const BASIS = 'webseite/', $ = id => document.getElementById(id);
-  const zahl = (x, n = 1) => x.toLocaleString('de-DE', { maximumFractionDigits: n });
+  const zahl = (x, n = 1) => x.toLocaleString('en-US', { maximumFractionDigits: n });
   const el = (tag, eig = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), eig); e.append(...kinder); return e; };
-  const TEILE = { unterteil: 'Unterteil', deckel: 'Deckel', verschluss: 'Verschluss', akkueinsatz: 'Akkueinsatz', fachdeckel: 'Deckel fürs Ersatzteilfach' };
-  const TEST = { teststueck: 'Schienenstück', test_einsatz: 'Kurzer Akkueinsatz' };
+  // [title, file name in the download]
+  const TEILE = { unterteil: ['Base', 'base'], deckel: ['Lid', 'lid'], verschluss: ['Latch', 'latch'], akkueinsatz: ['Battery holder', 'battery-holder'], fachdeckel: ['Spare parts lid', 'spare-parts-lid'], fachdeckel_unten: ['Lower spare parts lid', 'lower-spare-parts-lid'] };
+  // The lower compartment only exists where the drone leaves enough room
+  const vorhanden = () => Object.fromEntries(Object.entries(TEILE).filter(([n]) => n !== 'fachdeckel_unten' || box.teile[n]));
   const FARBEN = {
-    box: [['Petrol', '#37525a'], ['Schwarz', '#25282a'], ['Grau', '#8b9498'], ['Weiß', '#eceeed'], ['Rot', '#b3261e'], ['Blau', '#24569c']],
-    teile: [['Orange', '#f07a2a'], ['Gelb', '#f2c12e'], ['Grün', '#4c9a4a'], ['Weiß', '#eceeed'], ['Grau', '#8b9498'], ['Schwarz', '#25282a']],
+    box: [['Gray', '#8b9498'], ['Teal', '#37525a'], ['Black', '#25282a'], ['White', '#eceeed'], ['Red', '#b3261e'], ['Blue', '#24569c']],
+    teile: [['Blue', '#1f6fd6'], ['Orange', '#f07a2a'], ['Yellow', '#f2c12e'], ['Green', '#4c9a4a'], ['White', '#eceeed'], ['Gray', '#8b9498'], ['Black', '#25282a']],
   };
-  const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1] };
-  let daten, box, auf = true, betrachter = null;
-  try { betrachter = Betrachter($('leinwand')); } catch (e) { console.error(e); }
+  // Batteries by drone, following the BETAFPV recommendations. The first one is the default
+  const PASST = { air65: ['lava2-320', 'lava2-280', 'lava-260', 'lava-300'], air75: ['lava2-580', 'lava2-480', 'lava2-680', 'lava-450', 'lava-550'] };
+  const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320', schraube: 'm3x30' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1] };
+  const zuletzt = Object.fromEntries(Object.entries(PASST).map(([d, l]) => [d, l[0]]));
+  // Screws in the order shown. Each one has its own set of hinge and latch blocks
+  const SCHRAUBEN = ['m3x20', 'm3x30', 'm4x20', 'm4x30'];
+  let netze = null, schraubenbilder = [];
+  let daten, box, akku, schraube, auf = true, betrachter = null;
+  let dreher = null;
+  try { betrachter = Betrachter($('leinwand'), () => matchMedia('(max-width: 860px)').matches ? 0 : innerWidth - $('wahl').getBoundingClientRect().left); dreher = Symbole(); } catch (e) { console.error(e); }
 
   const finde = (liste, id) => daten[liste].find(x => x.id === id);
-  const testdatei = (n, akku) => `teststueck/${n}-akku-${akku.masse_modell[2].toFixed(1).replace('.', '-')}mm.stl`;
-  const dateiname = n => `whoopbox-${box.id}-${n}.stl`;
+  const dicke = () => akku.masse_modell[2].toFixed(1).replace('.', '-') + 'mm';
+  const kennung = () => `whoop-box-${box.id}-${akku.id}-${schraube.id}`;
 
   function ausAdresse() {
     const p = new URLSearchParams(location.hash.slice(1));
-    for (const [k, l] of [['drohne', 'drohnen'], ['ladegeraet', 'ladegeraete'], ['akku', 'akkus']]) if (finde(l, p.get(k))) wahl[k] = p.get(k);
+    for (const [k, l] of [['drohne', 'drohnen'], ['ladegeraet', 'ladegeraete'], ['akku', 'akkus'], ['schraube', 'schrauben']]) if (finde(l, p.get(k))) wahl[k] = p.get(k);
+    passend();
   }
+  // Only batteries that fit the drone; going back to a drone brings its last battery back
+  function passend() {
+    if (PASST[wahl.drohne].includes(wahl.akku)) zuletzt[wahl.drohne] = wahl.akku; else wahl.akku = zuletzt[wahl.drohne];
+  }
+  // First word slim, the rest bold italic
+  const geteilt = n => { const i = n.indexOf(' ') + 1; return [n.slice(0, i), el('b', { textContent: n.slice(i) })]; };
   function auswahl(gruppe, id, ...inhalt) {
-    return el('label', {}, el('input', { type: 'radio', name: gruppe, value: id, onchange() { wahl[gruppe] = id; history.replaceState(null, '', '#' + new URLSearchParams(wahl)); zeige(); } }), ...inhalt);
+    return el('label', {}, el('input', { type: 'radio', name: gruppe, value: id, onchange() { wahl[gruppe] = id; passend(); history.replaceState(null, '', '#' + new URLSearchParams(wahl)); zeige(); } }), ...inhalt);
+  }
+  // Small picture of a battery: its label, tilted, with a dark edge below
+  function akkubild(a) {
+    const c = el('canvas', { width: 192, height: 108 }), k = c.getContext('2d'), e = Etikett(a), f = 176 / 86 / 16, b = e.width * f, h = e.height * f; c.setAttribute('aria-hidden', 'true');
+    k.translate(96, 54); k.rotate(-.42); k.fillStyle = '#08090a'; k.fillRect(-b / 2 + 8, -h / 2 + 5, b - 8, h); k.imageSmoothingQuality = 'high'; k.drawImage(e, -b / 2, -h / 2, b, h); return c;
   }
   function aufbauen() {
-    const klein = { air65: 'Rahmen 65 mm', air75: 'Rahmen 75 mm', betafpv: '80 × 47 × 20 mm', vifly: '108 × 55 × 30 mm' };
-    for (const [l, g] of [['drohnen', 'drohne'], ['ladegeraete', 'ladegeraet']]) $(l).append(...daten[l].map(x => auswahl(g, x.id, el('img', { src: BASIS + x.bild, alt: '' }), el('b', { textContent: x.name }), el('small', { textContent: klein[x.id] }))));
-    for (const r of ['LAVA II', 'LAVA']) {
-      const zeile = el('div', { className: 'chips' }, el('span', { textContent: r }));
-      for (const a of daten.akkus.filter(a => a.reihe === r).sort((a, b) => a.kapazitaet - b.kapazitaet)) { const c = auswahl('akku', a.id, el('span', { textContent: a.kapazitaet })); c.firstChild.setAttribute('aria-label', a.name); zeile.append(c); }
-      $('akkus').append(zeile);
+    const klein = { air65: '65 mm frame', air75: '75 mm frame', betafpv: '80 × 47 × 20 mm', vifly: '108 × 55 × 30 mm' };
+    for (const [l, g] of [['drohnen', 'drohne'], ['ladegeraete', 'ladegeraet']]) $(l).append(...daten[l].map(x => auswahl(g, x.id, el('img', { src: BASIS + x.bild, alt: '' }), el('span', { className: 'titel' }, ...geteilt(x.name)), el('small', { textContent: klein[x.id] }))));
+    for (const d of daten.drohnen) {
+      const kurz = d.name.replace('BETAFPV ', ''), chips = daten.akkus.filter(a => PASST[d.id].includes(a.id)).sort((a, b) => b.reihe.localeCompare(a.reihe) || a.kapazitaet - b.kapazitaet).map(a => {
+        const bild = akkubild(a), c = auswahl('akku', a.id, bild, el('b', { textContent: a.kapazitaet }), el('small', { textContent: a.reihe }));
+        c.firstChild.setAttribute('aria-label', a.name); return c;
+      });
+      const g = el('div', { className: 'gruppe' }, el('h3', { id: 'akkus-' + d.id }, el('b', { textContent: kurz }), ' compatible'), el('div', { className: 'chips' }, ...chips));
+      g.dataset.drohne = d.id; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'akkus-' + d.id); $('akkus').append(g);
     }
+    $('schrauben').append(...SCHRAUBEN.map(id => {
+      const s = finde('schrauben', id), bild = el('canvas', { width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true'); schraubenbilder.push([bild, s]);
+      return auswahl('schraube', id, bild, el('b', { textContent: s.name.replaceAll(' ', '\u00a0') }));
+    }));
     for (const k of ['box', 'teile']) $('farbe-' + k).append(...FARBEN[k].map(([n, f], i) => {
-      const e = el('input', { type: 'radio', name: 'farbe-' + k, checked: !i, onchange() { farbe[k] = f; betrachter && betrachter.farben(farbe); } }); e.style.setProperty('--f', f); e.setAttribute('aria-label', n); return el('label', { title: n }, e);
+      const e = el('input', { type: 'radio', name: 'farbe-' + k, checked: !i, onchange() { farbe[k] = f; betrachter && betrachter.farben(farbe); dreher && dreher.farben(farbe); } }); e.style.setProperty('--f', f); e.setAttribute('aria-label', n); return el('label', { title: n }, e);
     }));
   }
-  const zeileTeil = (titel, text, datei, name) => el('li', {}, el('div', {}, el('b', { textContent: titel }), el('small', { textContent: text })), el('a', { href: BASIS + datei, download: name, textContent: 'STL laden', ariaLabel: titel + ' als STL laden' }));
+  function speichere(name, teile, art) { const url = URL.createObjectURL(new Blob(teile, { type: art })), link = el('a', { href: url, download: name }); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+  // One row per part. The STL is put together in the browser when it is asked for
+  function zeileTeil(titel, name, art) {
+    const bild = el('canvas', { className: 'symbol', width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true');
+    const knopf = el('button', { type: 'button', textContent: 'STL', disabled: true, onclick() { if (netze) speichere(kennung() + '-' + name + '.stl', [Bausteine.stl(netze[art], art)], 'model/stl'); } }); knopf.setAttribute('aria-label', 'Download ' + titel + ' as STL');
+    const zeile = el('li', {}, bild, el('span', { className: 'titel', textContent: titel }), knopf); zeile.dataset.art = art; return zeile;
+  }
 
   function zeige() {
-    box = daten.boxen.find(b => b.drohne === wahl.drohne && b.ladegeraet === wahl.ladegeraet && b.akku === wahl.akku);
-    const d = finde('drohnen', box.drohne), l = finde('ladegeraete', box.ladegeraet), a = finde('akkus', box.akku), [h, lang, dick] = a.masse_modell;
+    box = daten.boxen.find(b => b.drohne === wahl.drohne && b.ladegeraet === wahl.ladegeraet); akku = finde('akkus', wahl.akku); schraube = finde('schrauben', wahl.schraube);
+    const d = finde('drohnen', box.drohne), l = finde('ladegeraete', box.ladegeraet), a = akku, s = schraube.name.replaceAll(' ', '\u00a0');
     for (const k in wahl) for (const e of document.getElementsByName(k)) e.checked = e.value === wahl[k];
-    $('akkubild').src = BASIS + a.bild;
-    $('akkutext').replaceChildren(el('b', { textContent: a.name }), `${zahl(lang)} × ${zahl(h)} × ${zahl(dick)} mm mit Stecker, ${a.herkunft === 'gemessen' ? 'nachgemessen' : 'noch nicht nachgemessen'}. Sechs Stück passen in die Box.`);
-    $('name').textContent = `${d.name}, ${l.name}, 6 × ${a.name}`;
-    $('masse').replaceChildren(...['Breite', 'Tiefe', 'Höhe'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[i], 0), el('small', { textContent: ' mm' })))));
-    const hinweise = ['Die Box ist noch nicht probegedruckt. Fang mit dem Teststück an.'];
-    if (a.herkunft !== 'gemessen') hinweise.push(`Die Maße des ${a.name} sind aus Herstellerangaben hochgerechnet. Miss deinen Akku nach, bevor du druckst.`);
-    if (d.id === 'air75') hinweise.push('Ringe und Haube des Air75 sind angenommen, nur der Motorabstand stammt vom Hersteller.');
-    if (l.id === 'vifly') hinweise.push('Die Lage der Buchsen am VIFLY ist aus einem Foto geschätzt. Vergleich die Kabelöffnung mit deinem Gerät.');
+    for (const g of document.querySelectorAll('.gruppe')) { const aus = g.dataset.drohne !== wahl.drohne; g.classList.toggle('aus', aus); for (const e of g.querySelectorAll('input')) e.disabled = aus; }
+    $('name').textContent = `${d.name}, ${l.name}, 5 × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
+    $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i], 0), el('small', { textContent: ' mm' })))));
+    const hinweise = ['This box has not been test printed yet.'];
+    if (a.herkunft !== 'gemessen') hinweise.push(`The ${a.name} size is estimated from manufacturer data. Measure your battery before printing.`);
+    if (d.id === 'air75') hinweise.push('Air75 ducts and canopy are assumed. Only the motor spacing comes from the manufacturer.');
+    if (l.id === 'vifly') hinweise.push('VIFLY size comes from the manufacturer, port positions are estimated from a photo. Measure before printing: the lowest port should sit at least 8 mm above the bottom.');
     $('hinweise').replaceChildren(...hinweise.map(t => el('li', { textContent: t })));
-    $('teile').replaceChildren(...Object.entries(TEILE).map(([n, t]) => { const x = box.teile[n]; return zeileTeil(t, `${x.groesse.map(g => zahl(g, 0)).join(' × ')} mm, ${x.druck.walls} Wände, ${x.druck.infill} % Füllung`, x.datei, dateiname(n)); }));
-    $('test').replaceChildren(...Object.entries(TEST).map(([n, t]) => zeileTeil(t, `Für Akkus mit ${zahl(dick)} mm Dicke`, testdatei(n, a), n + '.stl')));
-    $('zipstatus').textContent = 'ZIP mit fünf Bauteilen und dem Teststück';
+    $('schraubentext').textContent = `You need three ${s} mm socket head cap screws (ISO 4762): two for the hinges, one for the latch.`;
+    $('zipstatus').textContent = '';
+    for (const z of document.querySelectorAll('#teile li')) z.hidden = !(z.dataset.art in vorhanden());
     lade();
   }
-  function lade() {
-    if (!betrachter) return ersatz();
-    const langsam = setTimeout(() => { $('status').textContent = 'Modell wird geladen …'; }, 250), diese = box;
-    betrachter.zeige(Object.fromEntries(Object.entries(box.szene).map(([n, p]) => [n, BASIS + p])), box.achsen)
-      .then(() => { if (diese === box) $('status').textContent = ''; }, e => { console.error(e); if (diese === box) $('status').textContent = 'Das 3D-Modell ließ sich nicht laden. Prüf die Verbindung und wähl die Box noch einmal.'; })
-      .finally(() => clearTimeout(langsam));
+  let wunsch = 0;
+  async function lade() {
+    const nr = ++wunsch, b = box, s = schraube, a = akku, langsam = setTimeout(() => { $('status').textContent = 'Loading model …'; }, 250); netze = null; $('zip').disabled = true;
+    for (const k of document.querySelectorAll('.teile button')) k.disabled = true;
+    if (!betrachter) ersatz();
+    try {
+      const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}.glb`);
+      const satz = await Promise.all(schraubenbilder.map(async ([canvas, x]) => ({ canvas, netz: (await Bausteine.lade(BASIS + x.datei)).get('schraube-vorn'), art: 'schraube', weit: 18 })));
+      if (nr !== wunsch) return;
+      netze = g;
+      betrachter && (betrachter.etikett(Etikett(akku)), betrachter.zeige(g, Bausteine.achsen(b, s)));
+      dreher && dreher.zeige([...satz, ...[...document.querySelectorAll('.teile li:not([hidden])')].map(z => ({ canvas: z.firstChild, netz: netze[z.dataset.art], art: z.dataset.art }))], farbe);
+      $('zip').disabled = false; for (const k of document.querySelectorAll('.teile button')) k.disabled = false;
+      if (betrachter) $('status').textContent = '';
+    } catch (e) { console.error(e); if (nr === wunsch) $('status').textContent = 'The 3D model could not be loaded. Check your connection and select the box again.'; } finally { clearTimeout(langsam); }
   }
-  // Ohne WebGL zeigt die Seite die fertigen Bilder der Grundversion mit dem LAVA II 320
+  // Ohne WebGL zeigt die Seite die fertigen Bilder der Grundversion mit M3 x 30
   function ersatz() {
-    const g = daten.boxen.find(b => b.drohne === box.drohne && b.ladegeraet === box.ladegeraet && b.akku_typ === 2);
-    $('leinwand').hidden = true; $('ersatzbild').hidden = false; $('ersatzbild').src = BASIS + (auf ? g.bild_offen : g.bild_zu);
-    $('status').textContent = 'Dein Browser zeigt kein 3D, deshalb siehst du ein festes Bild.';
+    $('leinwand').hidden = true; $('ersatzbild').hidden = false; $('ersatzbild').src = BASIS + (auf ? box.bild_offen : box.bild_zu);
+    $('status').textContent = 'Your browser does not support 3D, so this is a still image.';
   }
 
   // ZIP ohne Kompression
@@ -85,23 +126,44 @@
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, lang, true); e.setUint32(16, pos, true);
     return new Blob([...teile, ...verz, e], { type: 'application/zip' });
   }
-  $('zip').onclick = async () => {
-    const b = box, a = finde('akkus', b.akku), knopf = $('zip'); knopf.disabled = true; $('zipstatus').textContent = 'Dateien werden gepackt …';
-    try {
-      const liste = [...Object.keys(TEILE).map(n => [n + '.stl', b.teile[n].datei]), ...Object.keys(TEST).map(n => ['teststueck/' + n + '.stl', testdatei(n, a)])];
-      const inhalt = await Promise.all(liste.map(async ([n, p]) => { const r = await fetch(BASIS + p); if (!r.ok) throw new Error(p + ' ' + r.status); return [n, new Uint8Array(await r.arrayBuffer())]; }));
-      const url = URL.createObjectURL(zip(inhalt)), link = el('a', { href: url, download: `whoopbox-${b.id}.zip` }); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-      $('zipstatus').textContent = `whoopbox-${b.id}.zip ist fertig.`;
-    } catch (e) { console.error(e); $('zipstatus').textContent = 'Das hat nicht geklappt. Prüf die Verbindung und versuch es noch einmal.'; }
-    knopf.disabled = false;
+  $('zip').onclick = () => {
+    if (!netze) return;
+    const stl = Object.entries(vorhanden()).map(([n, [, k]]) => [k + '.stl', Bausteine.stl(netze[n], n)]);
+    // Walls and infill are not shown on the page, so they travel with the files
+    const druck = Object.entries(vorhanden()).map(([n, [t]]) => `${t}: ${daten.druck[n].walls} walls, ${daten.druck[n].infill} % infill`), name = kennung() + '.zip';
+    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762)`, ''].join('\r\n');
+    speichere(name, [zip([...stl, ['print-settings.txt', new TextEncoder().encode(text)]])], 'application/zip');
+    $('zipstatus').textContent = name + ' is ready.';
   };
-  $('klappe').onclick = () => { auf = !auf; $('klappe').textContent = auf ? 'Deckel schließen' : 'Deckel öffnen'; betrachter ? betrachter.klappe(auf) : ersatz(); };
+  $('klappe').onclick = () => { auf = !auf; $('klappe').textContent = auf ? 'Close lid' : 'Open lid'; betrachter ? betrachter.klappe(auf) : ersatz(); };
   $('inhalt').onchange = e => betrachter && betrachter.inhalt(e.target.checked);
   $('ansicht').onclick = () => betrachter && betrachter.zurueck();
+  // Liquid glass: the rim bends what lies behind it. Only Chromium can use an SVG filter as backdrop, others keep the plain blur
+  function glas() {
+    const leiste = document.querySelector('.steuerung'), b = leiste.offsetWidth, h = leiste.offsetHeight, r = h / 2, RAND = r * .9;
+    if (!b || !(navigator.userAgentData && navigator.userAgentData.brands.some(x => x.brand === 'Chromium'))) return;
+    const c = el('canvas', { width: b, height: h }), k = c.getContext('2d'), bild = k.createImageData(b, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) {
+      const px = x + .5, py = y + .5, dx = px - Math.min(b - r, Math.max(r, px)), dy = py - r, weit = Math.hypot(dx, dy) || 1;
+      const t = Math.min(1, Math.max(0, 1 - (r - weit) / RAND)), biegung = 1 - Math.sqrt(1 - t * t), o = (y * b + x) * 4;
+      bild.data[o] = 128 - dx / weit * biegung * 127; bild.data[o + 1] = 128 - dy / weit * biegung * 127; bild.data[o + 2] = 128; bild.data[o + 3] = 255;
+    }
+    k.putImageData(bild, 0, 0); const karte = $('glaskarte'); karte.setAttribute('width', b); karte.setAttribute('height', h); karte.setAttribute('href', c.toDataURL());
+    leiste.style.backdropFilter = 'url(#glas) saturate(1.6) brightness(1.15)';
+  }
+  new ResizeObserver(glas).observe(document.querySelector('.steuerung'));
+  // Noise tile for the analog look
+  function kachel(b, h, pixel) {
+    const c = el('canvas', { width: b, height: h }), k = c.getContext('2d'), bild = k.createImageData(b, h), d = bild.data;
+    for (let i = 0; i < d.length; i += 4) { const [hell, deckung] = pixel(); d[i] = d[i + 1] = d[i + 2] = hell; d[i + 3] = deckung; }
+    k.putImageData(bild, 0, 0); return 'url(' + c.toDataURL() + ')';
+  }
+  const wurzel = document.documentElement.style;
+  wurzel.setProperty('--korn', kachel(256, 256, () => [Math.random() < .5 ? 0 : 255, Math.random() ** 2 * 15]));
   $('wahl').onsubmit = e => e.preventDefault();
   addEventListener('hashchange', () => { if (daten) { ausAdresse(); zeige(); } });
 
-  fetch(BASIS + 'daten.json').then(r => { if (!r.ok) throw new Error('daten.json ' + r.status); return r.json(); }).then(d => { daten = d; ausAdresse(); aufbauen(); zeige(); }).catch(e => {
-    console.error(e); $('status').textContent = location.protocol === 'file:' ? 'Die Seite braucht einen kleinen Webserver. Starte im Repo-Ordner: node werkzeuge/server.cjs' : 'Die Boxdaten ließen sich nicht laden. Lade die Seite neu.';
+  fetch(BASIS + 'daten.json').then(r => { if (!r.ok) throw new Error('daten.json ' + r.status); return r.json(); }).then(async d => { await document.fonts.load('italic 700 20px "Box Mix"').catch(() => {}); daten = d; ausAdresse(); aufbauen(); $('teile').append(...Object.entries(TEILE).map(([n, [t, k]]) => zeileTeil(t, k, n))); zeige(); }).catch(e => {
+    console.error(e); $('status').textContent = location.protocol === 'file:' ? 'This page needs a small web server. Run in the repo folder: node werkzeuge/server.cjs' : 'The box data could not be loaded. Reload the page.';
   });
 })();

@@ -1,16 +1,17 @@
 partdown 3
-part "Zylinderschraube M3" {
+part "Zylinderschraube" {
   material "304 stainless"
   color "#b9bdc1"
+  param d = 3 mm in 3..4 mm "Durchmesser"
   param laenge = 30 mm in 20..35 mm "Länge"
   bought
-  designation "ISO 4762 M3 x {laenge:mm}"
+  designation "ISO 4762 M{d:mm} x {laenge:mm}"
   // Kopfauflage bei z = 0, der Schaft zeigt nach +z
-  sketch schaft_plan on xy { schaft = circle(d: 3 mm) }
+  sketch schaft_plan on xy { schaft = circle(d: d) }
   schaft = extrude(schaft_plan, laenge)
-  sketch kopf_plan on xy { kopf = circle(d: 5.5 mm) }
-  kopf = extrude(kopf_plan, 3 mm, down: true)
-  sketch sechskant_plan on kopf.bottom { sechskant = ngon(6, across: 2.5 mm) }
-  sechskant = cut(sechskant_plan, depth: 1.5 mm)
+  sketch kopf_plan on xy { kopf = circle(d: 1.5 * d + 1 mm) }
+  kopf = extrude(kopf_plan, d, down: true)
+  sketch sechskant_plan on kopf.bottom { sechskant = ngon(6, across: 0.5 * d + 1 mm) }
+  sechskant = cut(sechskant_plan, depth: d / 2)
   frame sitz = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

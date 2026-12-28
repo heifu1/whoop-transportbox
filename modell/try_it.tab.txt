@@ -25,7 +25,7 @@
      ],
      "at": [
       "(whoop.xmin + whoop.xmax) / 2 + 1 * (whoop.xsize / 2 - 18.5 mm)",
-      "1 * (whoop.ysize / 2 - 18.5 mm)",
+      "(whoop.ymin + whoop.ymax) / 2 + 1 * (whoop.ysize / 2 - 18.5 mm)",
       "whoop.zmin + 9 mm"
      ]
     },
@@ -36,7 +36,7 @@
      ],
      "at": [
       "(whoop.xmin + whoop.xmax) / 2 + 1 * (whoop.xsize / 2 - 18.5 mm)",
-      "-1 * (whoop.ysize / 2 - 18.5 mm)",
+      "(whoop.ymin + whoop.ymax) / 2 + -1 * (whoop.ysize / 2 - 18.5 mm)",
       "whoop.zmin + 9 mm"
      ]
     },
@@ -47,7 +47,7 @@
      ],
      "at": [
       "(whoop.xmin + whoop.xmax) / 2 + -1 * (whoop.xsize / 2 - 18.5 mm)",
-      "1 * (whoop.ysize / 2 - 18.5 mm)",
+      "(whoop.ymin + whoop.ymax) / 2 + 1 * (whoop.ysize / 2 - 18.5 mm)",
       "whoop.zmin + 9 mm"
      ]
     },
@@ -58,19 +58,19 @@
      ],
      "at": [
       "(whoop.xmin + whoop.xmax) / 2 + -1 * (whoop.xsize / 2 - 18.5 mm)",
-      "-1 * (whoop.ysize / 2 - 18.5 mm)",
+      "(whoop.ymin + whoop.ymax) / 2 + -1 * (whoop.ysize / 2 - 18.5 mm)",
       "whoop.zmin + 9 mm"
      ]
     },
     {
      "box": [
       "(whoop.xmin + whoop.xmax) / 2 + 10 mm - ((whoop.xmin + whoop.xmax) / 2 - 10 mm)",
-      "15 mm - (-15 mm)",
+      "30 mm",
       "whoop.zmax - (whoop.zmin)"
      ],
      "at": [
       "((whoop.xmin + whoop.xmax) / 2 - 10 mm + (whoop.xmin + whoop.xmax) / 2 + 10 mm) / 2",
-      "(-15 mm + 15 mm) / 2",
+      "(whoop.ymin + whoop.ymax) / 2",
       "(whoop.zmin + whoop.zmax) / 2"
      ]
     }
@@ -217,7 +217,8 @@
    "akkus": [],
    "ladegeraet": [],
    "teststueck": [],
-   "test_einsatz": []
+   "test_einsatz": [],
+   "fachdeckel_unten": []
   }
  },
  "joints": {
@@ -300,6 +301,12 @@
      "t": 0,
      "for": 0,
      "change": "test_einsatz",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": 0,
+     "change": "fachdeckel_unten",
      "opacity": 0
     },
     {
@@ -471,7 +478,7 @@
        ],
        "at": [
         "(whoop.xmin + whoop.xmax) / 2 + 1 * (whoop.xsize / 2 - 18.5 mm)",
-        "1 * (whoop.ysize / 2 - 18.5 mm)",
+        "(whoop.ymin + whoop.ymax) / 2 + 1 * (whoop.ysize / 2 - 18.5 mm)",
         "whoop.zmin + 9 mm"
        ]
       },
@@ -482,7 +489,7 @@
        ],
        "at": [
         "(whoop.xmin + whoop.xmax) / 2 + 1 * (whoop.xsize / 2 - 18.5 mm)",
-        "-1 * (whoop.ysize / 2 - 18.5 mm)",
+        "(whoop.ymin + whoop.ymax) / 2 + -1 * (whoop.ysize / 2 - 18.5 mm)",
         "whoop.zmin + 9 mm"
        ]
       },
@@ -493,7 +500,7 @@
        ],
        "at": [
         "(whoop.xmin + whoop.xmax) / 2 + -1 * (whoop.xsize / 2 - 18.5 mm)",
-        "1 * (whoop.ysize / 2 - 18.5 mm)",
+        "(whoop.ymin + whoop.ymax) / 2 + 1 * (whoop.ysize / 2 - 18.5 mm)",
         "whoop.zmin + 9 mm"
        ]
       },
@@ -504,19 +511,19 @@
        ],
        "at": [
         "(whoop.xmin + whoop.xmax) / 2 + -1 * (whoop.xsize / 2 - 18.5 mm)",
-        "-1 * (whoop.ysize / 2 - 18.5 mm)",
+        "(whoop.ymin + whoop.ymax) / 2 + -1 * (whoop.ysize / 2 - 18.5 mm)",
         "whoop.zmin + 9 mm"
        ]
       },
       {
        "box": [
         "(whoop.xmin + whoop.xmax) / 2 + 10 mm - ((whoop.xmin + whoop.xmax) / 2 - 10 mm)",
-        "15 mm - (-15 mm)",
+        "30 mm",
         "whoop.zmax - (whoop.zmin)"
        ],
        "at": [
         "((whoop.xmin + whoop.xmax) / 2 - 10 mm + (whoop.xmin + whoop.xmax) / 2 + 10 mm) / 2",
-        "(-15 mm + 15 mm) / 2",
+        "(whoop.ymin + whoop.ymax) / 2",
         "(whoop.zmin + whoop.zmax) / 2"
        ]
       }
@@ -674,84 +681,84 @@
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + -0.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + -0.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + 0.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 0.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + 1.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 1.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + 2.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 2.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + 3.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 3.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + 4.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 4.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
       },
       {
        "box": [
-        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
+        "((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2)) - (2 * (akkus.x0 - akkus.xmin)) - 0.3 mm",
         "akkueinsatz.ysize",
         "akkueinsatz.zsize"
        ],
        "at": [
-        "akkus.x0 + 5.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 5.5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "(akkueinsatz.ymin + akkueinsatz.ymax) / 2",
         "(akkueinsatz.zmin + akkueinsatz.zmax) / 2"
        ]
@@ -760,7 +767,8 @@
      "akkus": [],
      "ladegeraet": [],
      "teststueck": [],
-     "test_einsatz": []
+     "test_einsatz": [],
+     "fachdeckel_unten": []
     }
    },
    "joints": {
@@ -811,42 +819,35 @@
      "copies": [
       {
        "at": [
-        "akkus.x0 + 0 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 0 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "2 * unterteil.ya - (akkus.ymin + akkus.ymax) / 2",
         "-unterteil.zmin - (akkus.zmin + akkus.zmax) / 2 + 0.3 mm"
        ]
       },
       {
        "at": [
-        "akkus.x0 + 1 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 1 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "2 * unterteil.ya - (akkus.ymin + akkus.ymax) / 2",
         "-unterteil.zmin - (akkus.zmin + akkus.zmax) / 2 + 0.3 mm"
        ]
       },
       {
        "at": [
-        "akkus.x0 + 2 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 2 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "2 * unterteil.ya - (akkus.ymin + akkus.ymax) / 2",
         "-unterteil.zmin - (akkus.zmin + akkus.zmax) / 2 + 0.3 mm"
        ]
       },
       {
        "at": [
-        "akkus.x0 + 3 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 3 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "2 * unterteil.ya - (akkus.ymin + akkus.ymax) / 2",
         "-unterteil.zmin - (akkus.zmin + akkus.zmax) / 2 + 0.3 mm"
        ]
       },
       {
        "at": [
-        "akkus.x0 + 4 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
-        "2 * unterteil.ya - (akkus.ymin + akkus.ymax) / 2",
-        "-unterteil.zmin - (akkus.zmin + akkus.zmax) / 2 + 0.3 mm"
-       ]
-      },
-      {
-       "at": [
-        "akkus.x0 + 5 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 1))",
+        "akkus.x0 + 4 * ((akkus.xsize - (2 * (akkus.x0 - akkus.xmin))) / (akkus.akku_anzahl - 2))",
         "2 * unterteil.ya - (akkus.ymin + akkus.ymax) / 2",
         "-unterteil.zmin - (akkus.zmin + akkus.zmax) / 2 + 0.3 mm"
        ]
@@ -897,6 +898,12 @@
      "t": 0,
      "for": 0,
      "change": "test_einsatz",
+     "opacity": 0
+    },
+    {
+     "t": 0,
+     "for": 0,
+     "change": "fachdeckel_unten",
      "opacity": 0
     },
     {

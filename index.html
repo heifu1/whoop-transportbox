@@ -1,83 +1,81 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whoop-Transportbox zum Selberdrucken</title>
-<meta name="description" content="Drohne, Ladegerät und Akku wählen und die passende Transportbox als Druckdateien herunterladen.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='20' rx='5' fill='%2337525a'/%3E%3Crect x='12' y='13' width='8' height='9' rx='2' fill='%23f07a2a'/%3E%3C/svg%3E">
+<title>Whoop-box-configurator</title>
+<meta name="description" content="Pick your drone, charger and battery and download a matching 3D-printable case.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='20' rx='5' fill='%238b9498'/%3E%3Crect x='12' y='13' width='8' height='9' rx='2' fill='%230a84ff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="konfigurator/stil.css">
 </head>
 <body>
+<!-- Lens for the glass control bar. app.js draws the displacement map to the size of the bar -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="glas" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="weich"/><feImage id="glaskarte" x="0" y="0" preserveAspectRatio="none" result="karte"/><feDisplacementMap in="weich" in2="karte" scale="72" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <main>
-  <section class="buehne" aria-label="3D-Vorschau">
-    <canvas id="leinwand" tabindex="0" role="img" aria-label="3D-Modell der Box. Mit den Pfeiltasten drehen, mit Plus und Minus zoomen."></canvas>
-    <img id="ersatzbild" alt="Vorschau der Box" hidden>
+  <section class="buehne" aria-label="3D preview">
+    <h1><b>Whoop-box-</b>configurator</h1>
+    <canvas id="leinwand" tabindex="0" role="img" aria-label="3D model of the box. Use the arrow keys to rotate, plus and minus to zoom."></canvas>
+    <img id="ersatzbild" alt="Preview of the box" hidden>
     <p id="status" role="status"></p>
     <div class="steuerung">
-      <button id="klappe" type="button">Deckel schließen</button>
-      <label class="schalter"><input id="inhalt" type="checkbox" checked> Inhalt zeigen</label>
-      <button id="ansicht" type="button">Ansicht zurücksetzen</button>
+      <button id="klappe" type="button">Close lid</button>
+      <label class="schalter"><input id="inhalt" type="checkbox" role="switch" checked> Show contents</label>
+      <button id="ansicht" type="button">Reset view</button>
     </div>
+    <a class="kofi" aria-label="Buy me a Coffee" title="Buy me a Coffee" href="https://ko-fi.com/U5F62BH6KA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17M3 6h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 15.4 6.9 12.3a1.9 1.9 0 0 1 3.1-2.1 1.9 1.9 0 0 1 3.1 2.1z" fill="currentColor"/></svg><span>Buy me a Coffee</span></a>
   </section>
 
   <form class="wahl" id="wahl">
-    <header>
-      <h1>Whoop-Transportbox</h1>
-      <p>Wähl deine Ausrüstung. Die Box passt sich an, die Druckdateien lädst du unten herunter.</p>
-    </header>
-
     <fieldset>
-      <legend>Drohne</legend>
+      <legend>Tiny Whoop</legend>
       <div class="karten" id="drohnen"></div>
     </fieldset>
 
     <fieldset>
-      <legend>Ladegerät</legend>
+      <legend>Charger</legend>
       <div class="karten" id="ladegeraete"></div>
     </fieldset>
 
     <fieldset>
-      <legend>Akku</legend>
+      <legend>Battery</legend>
       <div id="akkus"></div>
-      <div class="akku-info">
-        <img id="akkubild" alt="">
-        <p id="akkutext"></p>
-      </div>
     </fieldset>
 
     <fieldset>
-      <legend>Farben</legend>
-      <p class="klein">Nur für die Vorschau, die Farbe bestimmt dein Filament.</p>
+      <legend>Screws</legend>
+      <div class="chips vier" id="schrauben"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Colors</legend>
       <div class="farbzeile"><span id="fb">Box</span><div class="farben" id="farbe-box" role="radiogroup" aria-labelledby="fb"></div></div>
-      <div class="farbzeile"><span id="ft">Kleinteile</span><div class="farben" id="farbe-teile" role="radiogroup" aria-labelledby="ft"></div></div>
+      <div class="farbzeile"><span id="ft">Accent pieces</span><div class="farben" id="farbe-teile" role="radiogroup" aria-labelledby="ft"></div></div>
     </fieldset>
 
     <section class="ergebnis" aria-labelledby="ergebnis-titel">
-      <h2 id="ergebnis-titel">Deine Box</h2>
+      <h2 id="ergebnis-titel">Your <b>box</b></h2>
       <p id="name"></p>
       <dl class="masse" id="masse"></dl>
       <ul class="hinweise" id="hinweise"></ul>
-      <button id="zip" type="button" class="haupt">Alle Druckdateien laden</button>
-      <p class="klein" id="zipstatus" role="status">ZIP mit fünf Bauteilen und dem Teststück</p>
+      <button id="zip" type="button" class="haupt">Download all files</button>
+      <p class="klein" id="zipstatus" role="status"></p>
 
-      <h3>Einzelne Teile</h3>
+      <h3>Individual <b>parts</b></h3>
       <ul class="teile" id="teile"></ul>
 
-      <h3>Zuerst das Teststück</h3>
-      <p>Zwei kleine Teile zeigen, ob Akkuhalt und Gewinde bei deinem Drucker passen.</p>
-      <ul class="teile" id="test"></ul>
-
-      <h3>Drucken und zusammenbauen</h3>
+      <h3>Print <b>and assemble</b></h3>
       <ul class="liste">
-        <li>PETG mit 0,4-mm-Düse, ohne Stützen. Die Dateien liegen schon richtig herum.</li>
-        <li>Dazu brauchst du drei Senkkopfschrauben M3 × 30: zwei für die Scharniere, eine für den Verschluss.</li>
-        <li>Lade Akkus nie in der geschlossenen Box.</li>
+        <li>PETG, 0.4 mm nozzle, no supports. The files are already oriented for printing.</li>
+        <li id="schraubentext"></li>
+        <li>Never charge batteries inside the closed box.</li>
       </ul>
     </section>
   </form>
 </main>
-<noscript>Diese Seite braucht JavaScript.</noscript>
+<div class="rauschen" aria-hidden="true"><i class="korn"></i></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="konfigurator/bausteine.js"></script>
 <script src="konfigurator/betrachter.js"></script>
 <script src="konfigurator/app.js"></script>
 </body>
