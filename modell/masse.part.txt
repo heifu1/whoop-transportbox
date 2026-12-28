@@ -158,11 +158,15 @@ part "Maße" {
 
   // Felder außen, links und rechts gespiegelt
   let lader_x = links + rand + lader_platz + lader_b / 2
-  // Federfinger am Ladegerät: Dicke, Länge und Weg nach hinten
-  let finger_t = 1.5 mm
-  let finger_l = 20 mm
+  // Clips am Ladegerät: liegende Blattfedern, aus der Fachwand freigestellt und nur seitlich mit ihr verbunden
+  // why: der Nutzer will den Kraftfluss nicht quer über die Schichtlinien. So biegt sich der Clip in der Schichtebene
+  let finger_t = 1.2 mm
   let finger_weg = 0.9 mm
-  let finger_b = 10 mm
+  let finger_b = 7 mm
+  // Tiefe des Schlitzes, Höhe an der freien Spitze und Länge. Unten steigt der Clip mit 45 Grad an und druckt ohne Stützen
+  let finger_tief = 20 mm
+  let finger_h = 3.5 mm
+  let finger_l = finger_tief - finger_h - 0.3 mm
   // So weit steht die Nase ins Fach, 0,5 mm davon sind Spiel. Bei 0,6 mm Klemmung drückt sie 0,2 mm auf die Oberkante
   let finger_nase = 1.1 mm + klemmung / 3
   let feld_i = fenster_l / 2 + 4.1 mm
