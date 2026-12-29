@@ -22,6 +22,28 @@
     35.44
    ],
    "bild": "drohnen/air75.png"
+  },
+  {
+   "id": "meteor75pro2",
+   "name": "BETAFPV Meteor75 Pro II Analog",
+   "whoop_typ": 2,
+   "masse_modell": [
+    108.57,
+    108.57,
+    38.06
+   ],
+   "bild": "drohnen/meteor75pro2.png"
+  },
+  {
+   "id": "meteor75pro2-o4",
+   "name": "BETAFPV Meteor75 Pro II O4",
+   "whoop_typ": 3,
+   "masse_modell": [
+    108.57,
+    108.47,
+    44.6
+   ],
+   "bild": "drohnen/meteor75pro2-o4.png"
   }
  ],
  "ladegeraete": [
@@ -46,6 +68,39 @@
     30.8
    ],
    "bild": "ladegeraete/vifly.png"
+  },
+  {
+   "id": "e625",
+   "name": "ISDT E625",
+   "lader_typ": 2,
+   "masse_modell": [
+    58.9,
+    108.4,
+    25.8
+   ],
+   "bild": "ladegeraete/e625.png"
+  },
+  {
+   "id": "w63",
+   "name": "GEPRC WooPower W63",
+   "lader_typ": 3,
+   "masse_modell": [
+    61.55,
+    125.4,
+    28.9
+   ],
+   "bild": "ladegeraete/w63.png"
+  },
+  {
+   "id": "hexa",
+   "name": "BETAFPV HexaCharger Pro",
+   "lader_typ": 4,
+   "masse_modell": [
+    56.1,
+    106.4,
+    26.4
+   ],
+   "bild": "ladegeraete/hexa.png"
   }
  ],
  "akkus": [
@@ -450,6 +505,252 @@
    "bild_zu": "boxen/air65-vifly/zu.png"
   },
   {
+   "id": "air65-e625",
+   "drohne": "air65",
+   "ladegeraet": "e625",
+   "whoop_typ": 0,
+   "lader_typ": 2,
+   "anker": [
+    -46.3,
+    61.3
+   ],
+   "tief": 29.2,
+   "hoch": 23,
+   "aussen": {
+    "m3x30": [
+     160.9,
+     150.43,
+     52.2
+    ],
+    "m3x20": [
+     160.9,
+     150.51,
+     52.2
+    ],
+    "m4x20": [
+     160.9,
+     152.75,
+     52.2
+    ],
+    "m4x30": [
+     160.9,
+     152.68,
+     52.2
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air65-e625/unterteil.glb",
+    "deckel": "boxen/air65-e625/deckel.glb",
+    "fachdeckel": "boxen/air65-e625/fachdeckel.glb",
+    "fachdeckel_unten": "boxen/air65-e625/fachdeckel_unten.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-320": [
+      -70.45,
+      -13.5,
+      5.9
+     ],
+     "lava2-280": [
+      -70.45,
+      -3.5,
+      5.9
+     ],
+     "lava-260": [
+      -70.45,
+      -4,
+      5.9
+     ],
+     "lava-300": [
+      -70.45,
+      -13.5,
+      5.9
+     ]
+    },
+    "whoop": [
+     -9.03,
+     -55.58,
+     -19.9
+    ],
+    "ladegeraet": [
+     -72.78,
+     -54.2,
+     -26.1
+    ],
+    "akkueinsatz": [
+     -73.45,
+     9,
+     5.8
+    ]
+   },
+   "bild_offen": "boxen/air65-e625/offen.png",
+   "bild_zu": "boxen/air65-e625/zu.png"
+  },
+  {
+   "id": "air65-w63",
+   "drohne": "air65",
+   "ladegeraet": "w63",
+   "whoop_typ": 0,
+   "lader_typ": 3,
+   "anker": [
+    -47.55,
+    69.8
+   ],
+   "tief": 36,
+   "hoch": 23,
+   "aussen": {
+    "m3x30": [
+     163.4,
+     167.43,
+     59
+    ],
+    "m3x20": [
+     163.4,
+     167.51,
+     59
+    ],
+    "m4x20": [
+     163.4,
+     169.75,
+     59
+    ],
+    "m4x30": [
+     163.4,
+     169.68,
+     59
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air65-w63/unterteil.glb",
+    "deckel": "boxen/air65-w63/deckel.glb",
+    "fachdeckel": "boxen/air65-w63/fachdeckel.glb",
+    "fachdeckel_unten": "boxen/air65-w63/fachdeckel_unten.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-320": [
+      -71.7,
+      -5,
+      5.9
+     ],
+     "lava2-280": [
+      -71.7,
+      5,
+      5.9
+     ],
+     "lava-260": [
+      -71.7,
+      4.5,
+      5.9
+     ],
+     "lava-300": [
+      -71.7,
+      -5,
+      5.9
+     ]
+    },
+    "whoop": [
+     -7.78,
+     -64.08,
+     -19.9
+    ],
+    "ladegeraet": [
+     -74.18,
+     -62.7,
+     -28.9
+    ],
+    "akkueinsatz": [
+     -74.7,
+     17.5,
+     5.8
+    ]
+   },
+   "bild_offen": "boxen/air65-w63/offen.png",
+   "bild_zu": "boxen/air65-w63/zu.png"
+  },
+  {
+   "id": "air65-hexa",
+   "drohne": "air65",
+   "ladegeraet": "hexa",
+   "whoop_typ": 0,
+   "lader_typ": 4,
+   "anker": [
+    -45.05,
+    60.3
+   ],
+   "tief": 33.5,
+   "hoch": 23,
+   "aussen": {
+    "m3x30": [
+     158.4,
+     148.43,
+     56.5
+    ],
+    "m3x20": [
+     158.4,
+     148.51,
+     56.5
+    ],
+    "m4x20": [
+     158.4,
+     150.75,
+     56.5
+    ],
+    "m4x30": [
+     158.4,
+     150.68,
+     56.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air65-hexa/unterteil.glb",
+    "deckel": "boxen/air65-hexa/deckel.glb",
+    "fachdeckel": "boxen/air65-hexa/fachdeckel.glb",
+    "fachdeckel_unten": "boxen/air65-hexa/fachdeckel_unten.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-320": [
+      -69.2,
+      -14.5,
+      5.9
+     ],
+     "lava2-280": [
+      -69.2,
+      -4.5,
+      5.9
+     ],
+     "lava-260": [
+      -69.2,
+      -5,
+      5.9
+     ],
+     "lava-300": [
+      -69.2,
+      -14.5,
+      5.9
+     ]
+    },
+    "whoop": [
+     -10.28,
+     -54.58,
+     -19.9
+    ],
+    "ladegeraet": [
+     -71.23,
+     -53.2,
+     -26.4
+    ],
+    "akkueinsatz": [
+     -72.2,
+     8,
+     5.8
+    ]
+   },
+   "bild_offen": "boxen/air65-hexa/offen.png",
+   "bild_zu": "boxen/air65-hexa/zu.png"
+  },
+  {
    "id": "air75-betafpv",
    "drohne": "air75",
    "ladegeraet": "betafpv",
@@ -514,6 +815,26 @@
       -72.585,
       -23.115,
       3.4
+     ],
+     "lava2-320": [
+      -72.585,
+      -19.615,
+      8.4
+     ],
+     "lava2-280": [
+      -72.585,
+      -9.615,
+      8.4
+     ],
+     "lava-260": [
+      -72.585,
+      -10.115,
+      8.4
+     ],
+     "lava-300": [
+      -72.585,
+      -19.615,
+      8.4
      ]
     },
     "whoop": [
@@ -533,7 +854,20 @@
     ]
    },
    "bild_offen": "boxen/air75-betafpv/offen.png",
-   "bild_zu": "boxen/air75-betafpv/zu.png"
+   "bild_zu": "boxen/air75-betafpv/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65.glb",
+    "platz": [
+     -23.965,
+     -49.769,
+     -20
+    ],
+    "drohne": [
+     -15.28,
+     -41.13,
+     -19.9
+    ]
+   }
   },
   {
    "id": "air75-vifly",
@@ -600,6 +934,26 @@
       -77.085,
       -17,
       3.4
+     ],
+     "lava2-320": [
+      -77.085,
+      -13.5,
+      8.4
+     ],
+     "lava2-280": [
+      -77.085,
+      -3.5,
+      8.4
+     ],
+     "lava-260": [
+      -77.085,
+      -4,
+      8.4
+     ],
+     "lava-300": [
+      -77.085,
+      -13.5,
+      8.4
      ]
     },
     "whoop": [
@@ -619,7 +973,1238 @@
     ]
    },
    "bild_offen": "boxen/air75-vifly/offen.png",
-   "bild_zu": "boxen/air75-vifly/zu.png"
+   "bild_zu": "boxen/air75-vifly/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65.glb",
+    "platz": [
+     -19.465,
+     -49.769,
+     -20
+    ],
+    "drohne": [
+     -10.78,
+     -41.13,
+     -19.9
+    ]
+   }
+  },
+  {
+   "id": "air75-e625",
+   "drohne": "air75",
+   "ladegeraet": "e625",
+   "whoop_typ": 1,
+   "lader_typ": 2,
+   "anker": [
+    -54.685,
+    61.3
+   ],
+   "tief": 29.2,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     177.67,
+     150.43,
+     54.7
+    ],
+    "m3x20": [
+     177.67,
+     150.51,
+     54.7
+    ],
+    "m4x20": [
+     177.67,
+     152.75,
+     54.7
+    ],
+    "m4x30": [
+     177.67,
+     152.68,
+     54.7
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air75-e625/unterteil.glb",
+    "deckel": "boxen/air75-e625/deckel.glb",
+    "fachdeckel": "boxen/air75-e625/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -78.835,
+      -19.5,
+      3.4
+     ],
+     "lava2-480": [
+      -78.835,
+      -10.5,
+      2.9
+     ],
+     "lava2-680": [
+      -78.835,
+      -29.5,
+      3.4
+     ],
+     "lava-450": [
+      -78.835,
+      -10.5,
+      2.9
+     ],
+     "lava-550": [
+      -78.835,
+      -17,
+      3.4
+     ],
+     "lava2-320": [
+      -78.835,
+      -13.5,
+      8.4
+     ],
+     "lava2-280": [
+      -78.835,
+      -3.5,
+      8.4
+     ],
+     "lava-260": [
+      -78.835,
+      -4,
+      8.4
+     ],
+     "lava-300": [
+      -78.835,
+      -13.5,
+      8.4
+     ]
+    },
+    "whoop": [
+     -17.415,
+     -49.5032,
+     -19.9
+    ],
+    "ladegeraet": [
+     -81.165,
+     -54.2,
+     -26.1
+    ],
+    "akkueinsatz": [
+     -81.835,
+     3.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/air75-e625/offen.png",
+   "bild_zu": "boxen/air75-e625/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65.glb",
+    "platz": [
+     -17.715,
+     -49.769,
+     -20
+    ],
+    "drohne": [
+     -9.03,
+     -41.13,
+     -19.9
+    ]
+   }
+  },
+  {
+   "id": "air75-w63",
+   "drohne": "air75",
+   "ladegeraet": "w63",
+   "whoop_typ": 1,
+   "lader_typ": 3,
+   "anker": [
+    -55.935,
+    69.8
+   ],
+   "tief": 36,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     180.17,
+     167.43,
+     61.5
+    ],
+    "m3x20": [
+     180.17,
+     167.51,
+     61.5
+    ],
+    "m4x20": [
+     180.17,
+     169.75,
+     61.5
+    ],
+    "m4x30": [
+     180.17,
+     169.68,
+     61.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air75-w63/unterteil.glb",
+    "deckel": "boxen/air75-w63/deckel.glb",
+    "fachdeckel": "boxen/air75-w63/fachdeckel.glb",
+    "fachdeckel_unten": "boxen/air75-w63/fachdeckel_unten.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -80.085,
+      -11,
+      3.4
+     ],
+     "lava2-480": [
+      -80.085,
+      -2,
+      2.9
+     ],
+     "lava2-680": [
+      -80.085,
+      -21,
+      3.4
+     ],
+     "lava-450": [
+      -80.085,
+      -2,
+      2.9
+     ],
+     "lava-550": [
+      -80.085,
+      -8.5,
+      3.4
+     ],
+     "lava2-320": [
+      -80.085,
+      -5,
+      8.4
+     ],
+     "lava2-280": [
+      -80.085,
+      5,
+      8.4
+     ],
+     "lava-260": [
+      -80.085,
+      4.5,
+      8.4
+     ],
+     "lava-300": [
+      -80.085,
+      -5,
+      8.4
+     ]
+    },
+    "whoop": [
+     -16.165,
+     -64.0682,
+     -19.9
+    ],
+    "ladegeraet": [
+     -82.565,
+     -62.7,
+     -28.9
+    ],
+    "akkueinsatz": [
+     -83.085,
+     11.75,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/air75-w63/offen.png",
+   "bild_zu": "boxen/air75-w63/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65.glb",
+    "platz": [
+     -16.465,
+     -64.334,
+     -20
+    ],
+    "drohne": [
+     -7.78,
+     -55.695,
+     -19.9
+    ]
+   }
+  },
+  {
+   "id": "air75-hexa",
+   "drohne": "air75",
+   "ladegeraet": "hexa",
+   "whoop_typ": 1,
+   "lader_typ": 4,
+   "anker": [
+    -53.435,
+    60.3
+   ],
+   "tief": 33.5,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     175.17,
+     148.43,
+     59
+    ],
+    "m3x20": [
+     175.17,
+     148.51,
+     59
+    ],
+    "m4x20": [
+     175.17,
+     150.75,
+     59
+    ],
+    "m4x30": [
+     175.17,
+     150.68,
+     59
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/air75-hexa/unterteil.glb",
+    "deckel": "boxen/air75-hexa/deckel.glb",
+    "fachdeckel": "boxen/air75-hexa/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -77.585,
+      -20.5,
+      3.4
+     ],
+     "lava2-480": [
+      -77.585,
+      -11.5,
+      2.9
+     ],
+     "lava2-680": [
+      -77.585,
+      -30.5,
+      3.4
+     ],
+     "lava-450": [
+      -77.585,
+      -11.5,
+      2.9
+     ],
+     "lava-550": [
+      -77.585,
+      -18,
+      3.4
+     ],
+     "lava2-320": [
+      -77.585,
+      -14.5,
+      8.4
+     ],
+     "lava2-280": [
+      -77.585,
+      -4.5,
+      8.4
+     ],
+     "lava-260": [
+      -77.585,
+      -5,
+      8.4
+     ],
+     "lava-300": [
+      -77.585,
+      -14.5,
+      8.4
+     ]
+    },
+    "whoop": [
+     -18.665,
+     -49.5032,
+     -19.9
+    ],
+    "ladegeraet": [
+     -79.615,
+     -53.2,
+     -26.4
+    ],
+    "akkueinsatz": [
+     -80.585,
+     2.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/air75-hexa/offen.png",
+   "bild_zu": "boxen/air75-hexa/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65.glb",
+    "platz": [
+     -18.965,
+     -49.769,
+     -20
+    ],
+    "drohne": [
+     -10.28,
+     -41.13,
+     -19.9
+    ]
+   }
+  },
+  {
+   "id": "meteor75pro2-betafpv",
+   "drohne": "meteor75pro2",
+   "ladegeraet": "betafpv",
+   "whoop_typ": 2,
+   "lader_typ": 0,
+   "anker": [
+    -53.205,
+    59.955
+   ],
+   "tief": 33,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     174.71,
+     147.74,
+     58.5
+    ],
+    "m3x20": [
+     174.71,
+     147.82,
+     58.5
+    ],
+    "m4x20": [
+     174.71,
+     150.06,
+     58.5
+    ],
+    "m4x30": [
+     174.71,
+     149.99,
+     58.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-betafpv/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-betafpv/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-betafpv/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -77.355,
+      -20.845,
+      3.4
+     ],
+     "lava2-480": [
+      -77.355,
+      -11.845,
+      2.9
+     ],
+     "lava2-680": [
+      -77.355,
+      -30.845,
+      3.4
+     ],
+     "lava-450": [
+      -77.355,
+      -11.845,
+      2.9
+     ],
+     "lava-550": [
+      -77.355,
+      -18.345,
+      3.4
+     ]
+    },
+    "whoop": [
+     -28.435,
+     -54.2845,
+     -29.9
+    ],
+    "ladegeraet": [
+     -79.415,
+     -52.855,
+     -19.9
+    ],
+    "akkueinsatz": [
+     -80.355,
+     1.905,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-betafpv/offen.png",
+   "bild_zu": "boxen/meteor75pro2-betafpv/zu.png"
+  },
+  {
+   "id": "meteor75pro2-vifly",
+   "drohne": "meteor75pro2",
+   "ladegeraet": "vifly",
+   "whoop_typ": 2,
+   "lader_typ": 1,
+   "anker": [
+    -57.705,
+    61.3
+   ],
+   "tief": 34,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     183.71,
+     150.43,
+     59.5
+    ],
+    "m3x20": [
+     183.71,
+     150.51,
+     59.5
+    ],
+    "m4x20": [
+     183.71,
+     152.75,
+     59.5
+    ],
+    "m4x30": [
+     183.71,
+     152.68,
+     59.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-vifly/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-vifly/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-vifly/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -81.855,
+      -19.5,
+      3.4
+     ],
+     "lava2-480": [
+      -81.855,
+      -10.5,
+      2.9
+     ],
+     "lava2-680": [
+      -81.855,
+      -29.5,
+      3.4
+     ],
+     "lava-450": [
+      -81.855,
+      -10.5,
+      2.9
+     ],
+     "lava-550": [
+      -81.855,
+      -17,
+      3.4
+     ]
+    },
+    "whoop": [
+     -23.935,
+     -54.2845,
+     -29.9
+    ],
+    "ladegeraet": [
+     -84.035,
+     -54.3,
+     -30.9
+    ],
+    "akkueinsatz": [
+     -84.855,
+     3.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-vifly/offen.png",
+   "bild_zu": "boxen/meteor75pro2-vifly/zu.png"
+  },
+  {
+   "id": "meteor75pro2-e625",
+   "drohne": "meteor75pro2",
+   "ladegeraet": "e625",
+   "whoop_typ": 2,
+   "lader_typ": 2,
+   "anker": [
+    -59.455,
+    61.3
+   ],
+   "tief": 33,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     187.21,
+     150.43,
+     58.5
+    ],
+    "m3x20": [
+     187.21,
+     150.51,
+     58.5
+    ],
+    "m4x20": [
+     187.21,
+     152.75,
+     58.5
+    ],
+    "m4x30": [
+     187.21,
+     152.68,
+     58.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-e625/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-e625/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-e625/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -83.605,
+      -19.5,
+      3.4
+     ],
+     "lava2-480": [
+      -83.605,
+      -10.5,
+      2.9
+     ],
+     "lava2-680": [
+      -83.605,
+      -29.5,
+      3.4
+     ],
+     "lava-450": [
+      -83.605,
+      -10.5,
+      2.9
+     ],
+     "lava-550": [
+      -83.605,
+      -17,
+      3.4
+     ]
+    },
+    "whoop": [
+     -22.185,
+     -54.2845,
+     -29.9
+    ],
+    "ladegeraet": [
+     -85.935,
+     -54.2,
+     -26.1
+    ],
+    "akkueinsatz": [
+     -86.605,
+     3.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-e625/offen.png",
+   "bild_zu": "boxen/meteor75pro2-e625/zu.png"
+  },
+  {
+   "id": "meteor75pro2-w63",
+   "drohne": "meteor75pro2",
+   "ladegeraet": "w63",
+   "whoop_typ": 2,
+   "lader_typ": 3,
+   "anker": [
+    -60.705,
+    69.8
+   ],
+   "tief": 36,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     189.71,
+     167.43,
+     61.5
+    ],
+    "m3x20": [
+     189.71,
+     167.51,
+     61.5
+    ],
+    "m4x20": [
+     189.71,
+     169.75,
+     61.5
+    ],
+    "m4x30": [
+     189.71,
+     169.68,
+     61.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-w63/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-w63/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-w63/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -84.855,
+      -11,
+      3.4
+     ],
+     "lava2-480": [
+      -84.855,
+      -2,
+      2.9
+     ],
+     "lava2-680": [
+      -84.855,
+      -21,
+      3.4
+     ],
+     "lava-450": [
+      -84.855,
+      -2,
+      2.9
+     ],
+     "lava-550": [
+      -84.855,
+      -8.5,
+      3.4
+     ]
+    },
+    "whoop": [
+     -20.935,
+     -54.2845,
+     -29.9
+    ],
+    "ladegeraet": [
+     -87.335,
+     -62.7,
+     -28.9
+    ],
+    "akkueinsatz": [
+     -87.855,
+     11.75,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-w63/offen.png",
+   "bild_zu": "boxen/meteor75pro2-w63/zu.png"
+  },
+  {
+   "id": "meteor75pro2-hexa",
+   "drohne": "meteor75pro2",
+   "ladegeraet": "hexa",
+   "whoop_typ": 2,
+   "lader_typ": 4,
+   "anker": [
+    -58.205,
+    60.3
+   ],
+   "tief": 33.5,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     184.71,
+     148.43,
+     59
+    ],
+    "m3x20": [
+     184.71,
+     148.51,
+     59
+    ],
+    "m4x20": [
+     184.71,
+     150.75,
+     59
+    ],
+    "m4x30": [
+     184.71,
+     150.68,
+     59
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-hexa/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-hexa/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-hexa/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -82.355,
+      -20.5,
+      3.4
+     ],
+     "lava2-480": [
+      -82.355,
+      -11.5,
+      2.9
+     ],
+     "lava2-680": [
+      -82.355,
+      -30.5,
+      3.4
+     ],
+     "lava-450": [
+      -82.355,
+      -11.5,
+      2.9
+     ],
+     "lava-550": [
+      -82.355,
+      -18,
+      3.4
+     ]
+    },
+    "whoop": [
+     -23.435,
+     -54.2845,
+     -29.9
+    ],
+    "ladegeraet": [
+     -84.385,
+     -53.2,
+     -26.4
+    ],
+    "akkueinsatz": [
+     -85.355,
+     2.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-hexa/offen.png",
+   "bild_zu": "boxen/meteor75pro2-hexa/zu.png"
+  },
+  {
+   "id": "meteor75pro2-o4-betafpv",
+   "drohne": "meteor75pro2-o4",
+   "ladegeraet": "betafpv",
+   "whoop_typ": 3,
+   "lader_typ": 0,
+   "anker": [
+    -53.205,
+    59.955
+   ],
+   "tief": 33,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     174.71,
+     147.74,
+     58.5
+    ],
+    "m3x20": [
+     174.71,
+     147.82,
+     58.5
+    ],
+    "m4x20": [
+     174.71,
+     150.06,
+     58.5
+    ],
+    "m4x30": [
+     174.71,
+     149.99,
+     58.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-betafpv/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-betafpv/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-betafpv/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -77.355,
+      -20.845,
+      3.4
+     ],
+     "lava2-480": [
+      -77.355,
+      -11.845,
+      2.9
+     ],
+     "lava2-680": [
+      -77.355,
+      -30.845,
+      3.4
+     ],
+     "lava-450": [
+      -77.355,
+      -11.845,
+      2.9
+     ],
+     "lava-550": [
+      -77.355,
+      -18.345,
+      3.4
+     ]
+    },
+    "whoop": [
+     -28.435,
+     -54.2337,
+     -29.9
+    ],
+    "ladegeraet": [
+     -79.415,
+     -52.855,
+     -19.9
+    ],
+    "akkueinsatz": [
+     -80.355,
+     1.905,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-o4-betafpv/offen.png",
+   "bild_zu": "boxen/meteor75pro2-betafpv/zu.png"
+  },
+  {
+   "id": "meteor75pro2-o4-vifly",
+   "drohne": "meteor75pro2-o4",
+   "ladegeraet": "vifly",
+   "whoop_typ": 3,
+   "lader_typ": 1,
+   "anker": [
+    -57.705,
+    61.3
+   ],
+   "tief": 34,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     183.71,
+     150.43,
+     59.5
+    ],
+    "m3x20": [
+     183.71,
+     150.51,
+     59.5
+    ],
+    "m4x20": [
+     183.71,
+     152.75,
+     59.5
+    ],
+    "m4x30": [
+     183.71,
+     152.68,
+     59.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-vifly/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-vifly/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-vifly/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -81.855,
+      -19.5,
+      3.4
+     ],
+     "lava2-480": [
+      -81.855,
+      -10.5,
+      2.9
+     ],
+     "lava2-680": [
+      -81.855,
+      -29.5,
+      3.4
+     ],
+     "lava-450": [
+      -81.855,
+      -10.5,
+      2.9
+     ],
+     "lava-550": [
+      -81.855,
+      -17,
+      3.4
+     ]
+    },
+    "whoop": [
+     -23.935,
+     -54.2337,
+     -29.9
+    ],
+    "ladegeraet": [
+     -84.035,
+     -54.3,
+     -30.9
+    ],
+    "akkueinsatz": [
+     -84.855,
+     3.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-o4-vifly/offen.png",
+   "bild_zu": "boxen/meteor75pro2-vifly/zu.png"
+  },
+  {
+   "id": "meteor75pro2-o4-e625",
+   "drohne": "meteor75pro2-o4",
+   "ladegeraet": "e625",
+   "whoop_typ": 3,
+   "lader_typ": 2,
+   "anker": [
+    -59.455,
+    61.3
+   ],
+   "tief": 33,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     187.21,
+     150.43,
+     58.5
+    ],
+    "m3x20": [
+     187.21,
+     150.51,
+     58.5
+    ],
+    "m4x20": [
+     187.21,
+     152.75,
+     58.5
+    ],
+    "m4x30": [
+     187.21,
+     152.68,
+     58.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-e625/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-e625/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-e625/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -83.605,
+      -19.5,
+      3.4
+     ],
+     "lava2-480": [
+      -83.605,
+      -10.5,
+      2.9
+     ],
+     "lava2-680": [
+      -83.605,
+      -29.5,
+      3.4
+     ],
+     "lava-450": [
+      -83.605,
+      -10.5,
+      2.9
+     ],
+     "lava-550": [
+      -83.605,
+      -17,
+      3.4
+     ]
+    },
+    "whoop": [
+     -22.185,
+     -54.2337,
+     -29.9
+    ],
+    "ladegeraet": [
+     -85.935,
+     -54.2,
+     -26.1
+    ],
+    "akkueinsatz": [
+     -86.605,
+     3.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-o4-e625/offen.png",
+   "bild_zu": "boxen/meteor75pro2-e625/zu.png"
+  },
+  {
+   "id": "meteor75pro2-o4-w63",
+   "drohne": "meteor75pro2-o4",
+   "ladegeraet": "w63",
+   "whoop_typ": 3,
+   "lader_typ": 3,
+   "anker": [
+    -60.705,
+    69.8
+   ],
+   "tief": 36,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     189.71,
+     167.43,
+     61.5
+    ],
+    "m3x20": [
+     189.71,
+     167.51,
+     61.5
+    ],
+    "m4x20": [
+     189.71,
+     169.75,
+     61.5
+    ],
+    "m4x30": [
+     189.71,
+     169.68,
+     61.5
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-w63/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-w63/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-w63/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -84.855,
+      -11,
+      3.4
+     ],
+     "lava2-480": [
+      -84.855,
+      -2,
+      2.9
+     ],
+     "lava2-680": [
+      -84.855,
+      -21,
+      3.4
+     ],
+     "lava-450": [
+      -84.855,
+      -2,
+      2.9
+     ],
+     "lava-550": [
+      -84.855,
+      -8.5,
+      3.4
+     ]
+    },
+    "whoop": [
+     -20.935,
+     -54.2337,
+     -29.9
+    ],
+    "ladegeraet": [
+     -87.335,
+     -62.7,
+     -28.9
+    ],
+    "akkueinsatz": [
+     -87.855,
+     11.75,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-o4-w63/offen.png",
+   "bild_zu": "boxen/meteor75pro2-w63/zu.png"
+  },
+  {
+   "id": "meteor75pro2-o4-hexa",
+   "drohne": "meteor75pro2-o4",
+   "ladegeraet": "hexa",
+   "whoop_typ": 3,
+   "lader_typ": 4,
+   "anker": [
+    -58.205,
+    60.3
+   ],
+   "tief": 33.5,
+   "hoch": 25.5,
+   "aussen": {
+    "m3x30": [
+     184.71,
+     148.43,
+     59
+    ],
+    "m3x20": [
+     184.71,
+     148.51,
+     59
+    ],
+    "m4x20": [
+     184.71,
+     150.75,
+     59
+    ],
+    "m4x30": [
+     184.71,
+     150.68,
+     59
+    ]
+   },
+   "teile": {
+    "unterteil": "boxen/meteor75pro2-hexa/unterteil.glb",
+    "deckel": "boxen/meteor75pro2-hexa/deckel.glb",
+    "fachdeckel": "boxen/meteor75pro2-hexa/fachdeckel.glb"
+   },
+   "platz": {
+    "akkus": {
+     "lava2-580": [
+      -82.355,
+      -20.5,
+      3.4
+     ],
+     "lava2-480": [
+      -82.355,
+      -11.5,
+      2.9
+     ],
+     "lava2-680": [
+      -82.355,
+      -30.5,
+      3.4
+     ],
+     "lava-450": [
+      -82.355,
+      -11.5,
+      2.9
+     ],
+     "lava-550": [
+      -82.355,
+      -18,
+      3.4
+     ]
+    },
+    "whoop": [
+     -23.435,
+     -54.2337,
+     -29.9
+    ],
+    "ladegeraet": [
+     -84.385,
+     -53.2,
+     -26.4
+    ],
+    "akkueinsatz": [
+     -85.355,
+     2.25,
+     8.3
+    ]
+   },
+   "bild_offen": "boxen/meteor75pro2-o4-hexa/offen.png",
+   "bild_zu": "boxen/meteor75pro2-hexa/zu.png"
   }
  ],
  "druck": {
@@ -646,6 +2231,10 @@
   "fachdeckel_unten": {
    "walls": 4,
    "infill": 60
+  },
+  "whoopeinsatz": {
+   "walls": 3,
+   "infill": 15
   }
  }
 }

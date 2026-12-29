@@ -4,8 +4,8 @@ part "Maße" {
   use g = part("geraete.part")
 
   // Auswahl
-  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
-  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
@@ -32,6 +32,20 @@ part "Maße" {
   let lader_g = g.lader_masse[lader_typ]
   let whoop_t = g.whoop_tiefe[whoop_typ]
   let schlitze = g.schlitze[lader_typ]
+  let schlitze_aussen = g.schlitze_aussen[lader_typ]
+  let luft_hinten = g.luft_hinten[lader_typ]
+  // Fachboden des Ladegeräts und Boden des Luftspalts darunter
+  let lader_t = lader_h + g.luft_unten[lader_typ]
+  let spalt_y = g.spalt_y[lader_typ]
+  let spalt_l = g.spalt_l[lader_typ]
+  // Kabelöffnung links
+  let seite = g.seite[lader_typ]
+  let front_zu = g.front_zu[lader_typ]
+  let seite_b = g.seite_b[lader_typ]
+  let seite_y = g.seite_y[lader_typ]
+  let seite_z = g.seite_z[lader_typ]
+  let clip_mitte = g.clip_mitte[lader_typ]
+  let clip_halb = g.clip_halb[lader_typ]
   // Akkufach entspannt: um die Klemmung enger als der gewählte Akku
   let oeffnung = akku_d - klemmung
 
@@ -66,16 +80,16 @@ part "Maße" {
   let whoop_x = max(rand + lader_platz + lader_b + trennwand + fach / 2, einsatz_ende + canopy_spiel + canopy_b / 2)
   let innen_l = max(whoop_x + fach / 2 + rand, whoop_x + canopy_b / 2 + canopy_spiel + ersatz_breite)
   let innen_b = max(84 mm, fach + 0.74 mm, lader_l + 4 mm, max(akku_l, g.fach_laenge[whoop_typ]) + 14 mm)
-  let tiefe_u = max(whoop_t, g.lader_hoehe[lader_typ])
+  let tiefe_u = max(whoop_t, lader_t)
   let tiefe_o = max(20 mm, canopy_h + 3 mm, fach_h + platte + 3 mm)
   let ersatz_x = whoop_x + canopy_b / 2 + canopy_spiel
 
   // Das Ladegerät liegt immer gleich nah an der Kabelöffnung
   let lader_y = lader_l / 2 + 2 mm - innen_b / 2
 
-  // Zweites Ersatzteilfach unten zwischen Drohne und Scharnierwand. Platz dafür ist nur bei Air65 mit VIFLY, dann rückt die Drohne ganz nach vorn
+  // Zweites Ersatzteilfach unten zwischen Drohne und Scharnierwand. Platz dafür ist nur bei Air65 mit einem langen Ladegerät und bei Air75 mit dem W63, dann rückt die Drohne ganz nach vorn
   // why: die Nummer ist 1 mit Fach und 0 ohne, Listen wählen damit die Maße
-  let fach2 = (1 - whoop_typ) * lader_typ
+  let fach2 = [0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][5 * whoop_typ + lader_typ]
   let whoop_y = -fach2 * (innen_b / 2 - fach / 2 - rand)
   let f2_y = whoop_y + fach / 2 + 3 mm
   let f2_b = innen_b / 2 - f2_y

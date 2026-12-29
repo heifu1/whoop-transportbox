@@ -21,7 +21,8 @@
    "parts": [
     "akkueinsatz.part",
     "verschluss.part",
-    "fachdeckel.part"
+    "fachdeckel.part",
+    "whoopeinsatz.part"
    ],
    "note": "Etwa {parts.mass as mass}, für: {parts}. Es geht auch alles in einer Farbe.",
    "inputs": [
@@ -36,8 +37,9 @@
   "Lineal"
  ],
  "inputs": [
-  "0 <= main.whoop_typ <= 1",
-  "0 <= main.lader_typ <= 1",
+  "0 <= main.whoop_typ <= 3",
+  "0 <= main.lader_typ <= 4",
+  "0 <= main.mit_einsatz <= 1",
   "0 <= main.akku_typ <= 8",
   "4 <= main.akku_anzahl <= 10",
   "0.1 mm <= main.druckspiel <= 0.4 mm",
@@ -122,7 +124,7 @@
   },
   {
    "title": "Zweiten Fachdeckel einsetzen",
-   "note": "Das untere Fach gibt es nur in der Box für Air65 mit VIFLY. Bei den anderen Boxen ist dieser Fachdeckel ein Ersatz für oben, du musst ihn nicht drucken.\nHäng die sechs Nasen auf der Seite der Drohne ein.\nDrück dann die Seite am Scharnier herunter, bis die zwei Blattfedern einrasten.",
+   "note": "Das untere Fach gibt es bei Air65 mit VIFLY, E625 oder W63 und bei Air75 mit W63. Bei den anderen Boxen ist dieser Fachdeckel ein Ersatz für oben, du musst ihn nicht drucken.\nHäng die sechs Nasen auf der Seite der Drohne ein.\nDrück dann die Seite am Scharnier herunter, bis die zwei Blattfedern einrasten.",
    "moves": [
     {
      "on": "unterteil",
@@ -136,8 +138,23 @@
    ]
   },
   {
+   "title": "Einsatz für den Air65 einlegen",
+   "note": "Den brauchst du nur, wenn in der Air75-Box ein Air65 mitfahren soll. Sonst musst du ihn nicht drucken.\nLeg ihn mit der geschlossenen Seite nach oben in die große Mulde, die offenen Seiten zeigen nach vorn und hinten.\nZum Herausnehmen vorn und hinten unter die Oberseite greifen.",
+   "moves": [
+    {
+     "on": "unterteil",
+     "up": "+z"
+    },
+    {
+     "add": "whoopeinsatz",
+     "on": "unterteil",
+     "from": "+z"
+    }
+   ]
+  },
+  {
    "title": "Geräte zur Probe einlegen",
-   "note": "Drück das Ladegerät in sein Fach, bis die vier Finger über seiner Oberkante einrasten. Heraus geht es über die Fingermulde.\nLeg den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung zum Verschluss.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
+   "note": "Drück das Ladegerät in sein Fach, bis die vier Finger über seiner Oberkante einrasten. Heraus geht es über die Fingermulde.\nBeim E625 und W63 zeigen XT60 und USB-C zur Öffnung in der linken Wand.\nLeg den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung zum Verschluss.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
    "moves": [
     {
      "on": "unterteil",

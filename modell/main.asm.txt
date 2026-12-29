@@ -1,7 +1,7 @@
 partdown 3
 assembly "Whoop-Transportbox" {
-  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
-  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
@@ -10,9 +10,13 @@ assembly "Whoop-Transportbox" {
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
   param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
+  param mit_einsatz: count = 0 in 0..1 "Air65 in der Air75-Box (1 = mit Einsatz)"
   param deckel_offen = 0 deg in 0..180 deg "Deckel öffnen"
   param verschluss_offen = 0 deg in 0..90 deg "Verschluss öffnen"
   use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
+
+  // Der Einsatz zählt nur in der Air75-Box
+  let im_einsatz = [0, mit_einsatz, 0, 0][whoop_typ]
 
   use unterteil = part("unterteil.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   use deckel = part("deckel.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
@@ -20,7 +24,8 @@ assembly "Whoop-Transportbox" {
   use akkueinsatz = part("akkueinsatz.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   use fachdeckel = part("fachdeckel.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   use fachdeckel_unten = part("fachdeckel.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus, platz: 1)
-  use whoop = part("whoop.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
+  use whoopeinsatz = part("whoopeinsatz.part", druckspiel: druckspiel)
+  use whoop = part("whoop.part", im_einsatz: im_einsatz, whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   use ladegeraet = part("ladegeraet.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   use akkus = part("akku.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   use teststueck = part("teststueck.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
@@ -38,6 +43,9 @@ assembly "Whoop-Transportbox" {
   joint s2 = fixed(unterteil.schraube_rechts, schraube_rechts.sitz, same_way: true)
   joint s3 = fixed(unterteil.schraube_vorn, schraube_vorn.sitz, same_way: true)
   joint whoop_platz = fixed(unterteil.null, whoop.null, same_way: true)
+  // Einsatz für den Air65: in der Air75-Box oder daneben, wenn er nicht gebraucht wird
+  frame einsatz_ort = place(origin: [[-m.aussen_l / 2 - 75 mm, m.links + m.whoop_x][im_einsatz], [0 mm, m.whoop_y][im_einsatz], [-m.tiefe_u - m.boden + m.whoop_t - 0.3 mm, -0.3 mm][im_einsatz]], z: [0, 0, 1], x: [1, 0, 0])
+  joint whoopeinsatz_sitz = fixed(einsatz_ort, whoopeinsatz.null, same_way: true)
   joint lader_platz = fixed(unterteil.null, ladegeraet.null, same_way: true)
   joint akku_platz = fixed(deckel.null, akkus.null, same_way: true)
   // Teststück steht neben der Box, zuerst drucken
@@ -50,7 +58,7 @@ assembly "Whoop-Transportbox" {
   fit g2 = threaded(schraube_rechts, unterteil, pitch: 0.5 mm)
   fit g3 = threaded(schraube_vorn, unterteil, pitch: 0.5 mm)
   fit feder_fachdeckel = pinched(fachdeckel, deckel, by: 0.5 mm)
-  // Nur bei Air65 mit VIFLY, sonst liegt der zweite Fachdeckel neben der Box und berührt nichts
+  // Nur in Boxen mit unterem Fach, sonst liegt der zweite Fachdeckel neben der Box und berührt nichts
   fit feder_fachdeckel_unten = pinched(fachdeckel_unten, unterteil, by: 0.5 mm)
 
   pose zu = [scharnier: 0 deg, riegel: 0 deg]

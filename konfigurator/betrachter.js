@@ -50,7 +50,7 @@ void main(){
   aus = vec4(mix(12.92 * c, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.) * deckung;
 }`;
   const DECKEL = ['deckel', 'logo', 'akkueinsatz', 'akkus', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus'];
-  const BOX = ['unterteil', 'deckel'], TEILE = ['verschluss', 'akkueinsatz', 'fachdeckel', 'fachdeckel_unten'];
+  const BOX = ['unterteil', 'deckel'], TEILE = ['verschluss', 'akkueinsatz', 'fachdeckel', 'fachdeckel_unten', 'whoopeinsatz'];
   const FOV = .5, AUF = 1.88, RIEGEL_AUF = 1.75, BODEN = 330;
 
   function programm(gl, vs, fs) {

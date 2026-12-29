@@ -28,7 +28,7 @@
     return { P, N, teile, min, max };
   }
   // Drucklage: welche Seite auf dem Bett liegt
-  const LAGE = { deckel: ([x, y, z]) => [x, -y, -z], fachdeckel: ([x, y, z]) => [x, -y, -z], /* fachdeckel_unten liegt schon richtig */ akkueinsatz: ([x, y, z]) => [x, -z, y], verschluss: ([x, y, z]) => [y, z, x] };
+  const LAGE = { deckel: ([x, y, z]) => [x, -y, -z], fachdeckel: ([x, y, z]) => [x, -y, -z], /* fachdeckel_unten liegt schon richtig */ whoopeinsatz: ([x, y, z]) => [x, -y, -z], akkueinsatz: ([x, y, z]) => [x, -z, y], verschluss: ([x, y, z]) => [y, z, x] };
   // Binaere STL, mittig ueber dem Nullpunkt und mit der Unterseite auf z = 0
   const bett = (netz, lage) => { const a = lage(netz.min), b = lage(netz.max); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2])]; };
   function stl(netz, art) {
@@ -71,16 +71,18 @@
   }
 
   // Alle Netze einer Box in geschlossener Lage: { unterteil, deckel, ..., schraube }
+  // mitEinsatz legt den Einsatz in die grosse Mulde und den Air65 hinein
   // praegung(Netz des Deckels) setzt ein eigenes Logo ein und liefert { deckel, einlage }, siehe logo.js
-  async function box(basis, b, s, akku, halter, praegung) {
+  async function box(basis, b, s, akku, halter, mitEinsatz, praegung) {
     const holen = async (datei, name) => { const m = await lade(basis + datei); return name ? m.get(name) : m.values().next().value; };
-    const [satz, whoop, lader, zellen, einsatz, ...k] = await Promise.all([lade(basis + s.datei), holen(`drohnen/${b.drohne}.glb`), holen(`ladegeraete/${b.ladegeraet}.glb`), holen(`akkus/${akku}.glb`), holen(halter), ...['unterteil', 'deckel', 'fachdeckel', 'fachdeckel_unten'].filter(n => b.teile[n]).map(n => holen(b.teile[n]))]);
+    const [satz, tray, whoop, lader, zellen, einsatz, ...k] = await Promise.all([lade(basis + s.datei), mitEinsatz && holen(b.einsatz.teil), holen(`drohnen/${mitEinsatz ? 'air65' : b.drohne}.glb`), holen(`ladegeraete/${b.ladegeraet}.glb`), holen(`akkus/${akku}.glb`), holen(halter), ...['unterteil', 'deckel', 'fachdeckel', 'fachdeckel_unten'].filter(n => b.teile[n]).map(n => holen(b.teile[n]))]);
     const p = praegung && praegung(k[1]), [x, y] = b.anker, hinten = [x, y, 0], vorn = [0, -y, 0], paar = n => [[satz.get(n), hinten], [satz.get(n), hinten, true]];
     return {
       unterteil: setze([[k[0]], ...paar('unterteil-hinten-' + b.tief), [satz.get('unterteil-vorn-' + b.tief), vorn]]),
       deckel: setze([[p ? p.deckel : k[1]], ...paar('deckel-hinten-' + b.hoch), [satz.get('deckel-vorn'), vorn]]),
       verschluss: setze([[satz.get('verschluss'), vorn]]), akkueinsatz: setze([[einsatz, b.platz.akkueinsatz]]), fachdeckel: k[2], ...(k[3] ? { fachdeckel_unten: k[3] } : {}),
-      whoop: setze([[whoop, b.platz.whoop]]), ladegeraet: setze([[lader, b.platz.ladegeraet]]), akkus: setze([[zellen, b.platz.akkus[akku]]]),
+      ...(tray ? { whoopeinsatz: setze([[tray, b.einsatz.platz]]) } : {}),
+      whoop: setze([[whoop, tray ? b.einsatz.drohne : b.platz.whoop]]), ladegeraet: setze([[lader, b.platz.ladegeraet]]), akkus: setze([[zellen, b.platz.akkus[akku]]]),
       schrauben: setze([...paar('schraube-hinten'), [satz.get('schraube-vorn'), vorn]]), ...(p && p.einlage ? { logo: p.einlage } : {}),
     };
   }

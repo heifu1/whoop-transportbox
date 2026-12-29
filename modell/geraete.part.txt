@@ -2,20 +2,47 @@ partdown 3
 // Gerätedaten, getrennt von der Geometrie. Neues Modell: in jeder Liste seiner Gruppe einen Wert anhängen.
 part "Gerätedaten" {
   // Drohnen: 0 = Air65 (selbst gemessen), 1 = Air75 (75 mm Radstand laut Hersteller, Mulde und Canopy angenommen)
-  let whoop_abstand = [45.26 mm, 53.03 mm]
-  let whoop_mulde = [38 mm, 47 mm]
-  let whoop_uebergang = [12.4 mm, 12.4 mm]
-  let whoop_tiefe = [20 mm, 20 mm]
-  let canopy_breite = [20 mm, 20 mm]
-  let canopy_hoehe = [15 mm, 15 mm]
-  let whoop_masse = [17.3 g, 21 g]
+  // 2 = Meteor75 Pro II analog, 3 = Meteor75 Pro II O4: gleicher Rahmen, 80 mm Radstand und 108,5 x 108,5 x 16,2 mm laut Hersteller
+  // rough: Haubenhöhe aus den Seitenfotos des Herstellers abgemessen, analog rund 43 mm mit Aufsatz, O4 rund 46,5 mm. Beide passen in dieselbe Box
+  // why: die Mulde ist 30 mm tief, damit die seitlichen Ohren der O4-Haube unter dem Griff des Fachdeckels bleiben
+  let whoop_abstand = [45.26 mm, 53.03 mm, 56.57 mm, 56.57 mm]
+  let whoop_mulde = [38 mm, 47 mm, 53 mm, 53 mm]
+  let whoop_uebergang = [12.4 mm, 12.4 mm, 22 mm, 22 mm]
+  let whoop_tiefe = [20 mm, 20 mm, 30 mm, 30 mm]
+  let canopy_breite = [20 mm, 20 mm, 30 mm, 30 mm]
+  let canopy_hoehe = [15 mm, 15 mm, 17 mm, 17 mm]
+  let whoop_masse = [17.3 g, 21 g, 28 g, 42.2 g]
 
   // Ladegeräte, Fachmaße mit 1 mm Spiel: 0 = BETAFPV (Fach selbst gemessen), 1 = VIFLY WhoopStor 3 (108 x 55 x 30 laut Hersteller)
-  let lader_breite = [47 mm, 56 mm]
-  let lader_laenge = [80 mm, 109 mm]
-  let lader_hoehe = [20 mm, 31 mm]
-  let lader_masse = [100 g, 140 g]
-  let schlitze = [10, 16]
+  // 2 = ISDT E625 (108 x 58,5 x 25,2 laut Handel), 3 = GEPRC WooPower W63 (125 x 61 x 28 laut Hersteller). Lage der Anschlüsse aus Fotos
+  // 4 = BETAFPV HexaCharger Pro (106 x 56 x 25,5 mit Füßen laut Hersteller), USB-C an der kurzen Seite beim Display, Lüfter unten unter dem Display, Luftauslass an der anderen kurzen Seite
+  let lader_breite = [47 mm, 56 mm, 59.5 mm, 62 mm, 57 mm]
+  let lader_laenge = [80 mm, 109 mm, 109 mm, 126 mm, 107 mm]
+  let lader_hoehe = [20 mm, 31 mm, 26.2 mm, 29 mm, 26.5 mm]
+  let lader_masse = [100 g, 140 g, 95 g, 160 g, 115 g]
+  // Schlitze in der Trennwand und in der linken Außenwand
+  let schlitze = [10, 16, 16, 16, 16]
+  let schlitze_aussen = [10, 16, 10, 22, 7]
+  // Lüfter oder Luftauslass an der hinteren kurzen Seite: dahinter Luftkammer und Kanäle
+  let luft_hinten = [0, 1, 1, 1, 1]
+  // W63 und HexaCharger Pro saugen unten an, darum liegen sie über einem Luftspalt
+  let luft_unten = [0 mm, 0 mm, 0 mm, 4 mm, 4 mm]
+  // Mitte und Länge des Luftspalts ab Gerätemitte. Beim HexaCharger Pro nur vorn unter dem Lüfter
+  // why: hinten bläst er die warme Luft aus, sie soll nicht unter dem Gerät zurück zum Lüfter
+  let spalt_y = [0 mm, 0 mm, 0 mm, 0 mm, -22 mm]
+  let spalt_l = [46 mm, 75 mm, 75 mm, 92 mm, 34 mm]
+  // Kabelöffnung in der linken Wand für Geräte mit Anschlüssen an der langen Seite: vorhanden, Breite, Mitte ab Gerätemitte, Unterkante über dem Geräteboden
+  // E625: XT60 und USB-C mittig und tief. W63: XT60 und USB-C neben dem Display, das zur Scharnierseite zeigt
+  let seite = [0, 0, 1, 1, 0]
+  let seite_b = [34 mm, 34 mm, 34 mm, 45 mm, 34 mm]
+  let seite_y = [0 mm, 0 mm, 0 mm, 32.5 mm, 0 mm]
+  let seite_z = [5 mm, 5 mm, 1 mm, 5 mm, 5 mm]
+  // Front vor dem Ladegerät: 0 = offen, weil dort die Anschlüsse sitzen, 1 = zu mit Lüftungsschlitzen
+  // why: der Nutzer will die Front zu haben, wo die Anschlüsse seitlich sind
+  let front_zu = [0, 0, 1, 1, 0]
+  // Linke Clips: Mitte ab Gerätemitte und halber Abstand der Spitzen, neben Schlitzen und Kabelöffnung
+  let clip_mitte = [0 mm, 4.5 mm, 0 mm, -26 mm, 0 mm]
+  let clip_halb = [11 mm, 5.5 mm, 20 mm, 5.5 mm, 11 mm]
 
   // Akkus mit Stecker. Der LAVA II 320 ist selbst gemessen: 70 x 12 x 6,8 statt 64 x 10 x 6 laut Hersteller
   // rough: die anderen sind Herstellermaß plus derselbe Unterschied (Länge + 6, Höhe + 2, Dicke + 0,8), nicht nachgemessen
@@ -24,10 +51,10 @@ part "Gerätedaten" {
   let akku_dicke = [7.3 mm, 6.8 mm, 6.8 mm, 6.8 mm, 7.3 mm, 6.8 mm, 6.8 mm, 6.8 mm, 7.8 mm]
   let akku_hoehe = [17 mm, 12 mm, 12 mm, 17.5 mm, 17 mm, 12 mm, 12 mm, 17.5 mm, 17 mm]
   // why: jede Box hat auf Wunsch nur einen Deckel für alle passenden Akkus. Höhe und Länge vom größten, der Halter sitzt in der Mitte zwischen kurz und lang
-  // Air65: 280, 320, 260, 300. Air75: 580, 480, 680, 450, 550
-  let fach_hoehe = [12 mm, 17.5 mm]
-  let fach_laenge = [70 mm, 86 mm]
-  let halter_mitte = [32.5 mm, 38.25 mm]
+  // Air65: 280, 320, 260, 300. Air75 und Meteor75 Pro II: 580, 480, 680, 450, 550
+  let fach_hoehe = [12 mm, 17.5 mm, 17.5 mm, 17.5 mm]
+  let fach_laenge = [70 mm, 86 mm, 86 mm, 86 mm]
+  let halter_mitte = [32.5 mm, 38.25 mm, 38.25 mm, 38.25 mm]
   let akku_masse = [14.1 g, 6.8 g, 8.2 g, 12.6 g, 16.2 g, 6.9 g, 8.2 g, 12.5 g, 14.3 g]
 
   // Zylinderschrauben ISO 4762: 0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30

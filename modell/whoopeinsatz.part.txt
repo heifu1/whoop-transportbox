@@ -1,0 +1,51 @@
+partdown 3
+// Einsatz für die Air75-Box: außen die Mulden des Air75, innen die des Air65. Passt in beide Air75-Boxen
+part "Whoop-Einsatz" {
+  material "PETG"
+  color "#e8793a"
+  made by print(walls: 3, infill: 15, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 3, infill: 20), material "ABS"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param wand = 1.6 mm in 1.2..2.4 mm "Wandstärke"
+  param deck = 2 mm in 1.6..3 mm "Dicke der Oberseite"
+  param rand_h = 8 mm in 5..16 mm "Höhe des Außenrands"
+  param griff_b = 18 mm in 14..18 mm "Breite der Griffausschnitte"
+  use g = part("geraete.part")
+
+  // Oberseite bei z = 0, sie liegt 0,3 mm unter der Trennfuge. Die Innenwand steht auf dem Fachboden
+  let tief = 0.3 mm
+  let hoehe = g.whoop_tiefe[1] - tief
+
+  // Umriss aus vier Mulden wie im Unterteil. s ist Muldenradius plus Übergangsradius und bleibt bei jedem Versatz gleich
+  let kontur = formula(a, r, s, h, is: path([a + r / s * h, a - r / s * a], arc([a - r / s * a, a + r / s * h], through: [a + r * sqrt(0.5), a + r * sqrt(0.5)]), arc([r / s * a - a, a + r / s * h], through: [0, a + h - s + r]), arc([-a - r / s * h, a - r / s * a], through: [-a - r * sqrt(0.5), a + r * sqrt(0.5)]), arc([-a - r / s * h, r / s * a - a], through: [s - r - a - h, 0]), arc([r / s * a - a, -a - r / s * h], through: [-a - r * sqrt(0.5), -a - r * sqrt(0.5)]), arc([a - r / s * a, -a - r / s * h], through: [0, s - r - a - h]), arc([a + r / s * h, r / s * a - a], through: [a + r * sqrt(0.5), -a - r * sqrt(0.5)]), arc([a + r / s * h, a - r / s * a], through: [a + h - s + r, 0])))
+  // Innen Air65, außen Air75 minus Druckspiel
+  let ai = g.whoop_abstand[0] / 2
+  let ri = g.whoop_mulde[0] / 2
+  let si = ri + g.whoop_uebergang[0]
+  let hi = sqrt(si * si - ai * ai)
+  let aa = g.whoop_abstand[1] / 2
+  let ra = g.whoop_mulde[1] / 2 - druckspiel
+  let sa = g.whoop_mulde[1] / 2 + g.whoop_uebergang[1]
+  let ha = sqrt(sa * sa - aa * aa)
+
+  // Geschlossene Oberseite zwischen beiden Umrissen, sie liegt beim Drucken auf dem Bett
+  sketch deck_plan on xy { deckflaeche = kontur(aa, ra, sa, ha) - kontur(ai, ri, si, hi) }
+  oberseite = extrude(deck_plan, deck, down: true)
+  // Innenwand bis zum Fachboden, sie führt die Ringe des Air65. Vorn und hinten ist sie offen: Finger unter die Oberseite haken und den Einsatz herausheben
+  // why: die Ausschnitte gehen bis zum Fachboden, dann drucken sie kopfüber ohne Brücke
+  sketch innen_plan on xy { innenwand = kontur(ai, ri + wand, si, hi) - kontur(ai, ri, si, hi) - rect(griff_b, 4 * ai) }
+  innenwand = extrude(innen_plan, hoehe, down: true)
+  // Kurzer Außenrand, er zentriert den Einsatz in der großen Mulde
+  sketch aussen_plan on xy { aussenrand = kontur(aa, ra, sa, ha) - kontur(aa, ra - wand, sa, ha) }
+  aussenrand = extrude(aussen_plan, rand_h, down: true)
+
+  // Einlauf für die Drohne oben innen
+  einlauf = chamfer(edges(oberseite.top, innenwand), 0.8 mm)
+  // Kleine Fasen außen: oben gegen den breiten Rand der ersten Schicht, unten zum leichten Einsetzen
+  aussenfase = chamfer(edges(near: [0, aa + ha - sa + ra, 0]), 0.5 mm)
+  einsetzfase = chamfer(edges(near: [0, aa + ha - sa + ra, -rand_h]), 0.6 mm)
+
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(oberseite.top, at: [0, 0])
+}

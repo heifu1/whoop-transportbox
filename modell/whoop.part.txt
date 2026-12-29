@@ -1,12 +1,12 @@
 partdown 3
-// rough: Vorschau nach Produktfotos von Air65 und Air75. Gemessen sind beim Air65 nur Mulden, Canopybreite und Canopyhöhe, beim Air75 der Radstand
+// rough: Vorschau nach Produktfotos von Air65, Air75 und Meteor75 Pro II (analog und O4). Gemessen sind beim Air65 nur Mulden, Canopybreite und Canopyhöhe, beim Air75 der Radstand
 part "Drohne" {
   color "#7cc0ee"
   bought
   designation ""
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
-  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
-  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
@@ -15,25 +15,38 @@ part "Drohne" {
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
   param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
+  param im_einsatz: count = 0 in 0..1 "Air65 im Einsatz der Air75-Box"
   use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
-  mass m.whoop_g
+  use g = part("geraete.part")
+  // Welche Drohne zu sehen ist: im Einsatz sitzt immer der Air65
+  let typ = whoop_typ * (1 - im_einsatz)
+  mass g.whoop_masse[typ]
   let wx = m.links + m.whoop_x
-  let a = m.abstand / 2
-  let zu = -m.whoop_t
-  let rd = (m.mulde - 1 mm) / 2
+  let a = g.whoop_abstand[typ] / 2
+  let zu = -g.whoop_tiefe[typ]
+  let rd = (g.whoop_mulde[typ] - 1 mm) / 2
   let rp = rd - 2.2 mm
+  // Meteor75 Pro II: Rahmen 16,2 mm hoch, die Bögen zwischen den Ringen reichen weiter nach außen
+  let met = [0, 0, 1, 1][typ]
+  let rz = [8 mm, 11.4 mm][met]
+  let rh = [7 mm, 4.8 mm][met]
   let punkte = [[wx + a, a], [wx - a, a], [wx - a, -a], [wx + a, -a]]
 
   // Rahmen: vier Ringe mit Lippe, sieben geschwungene Speichen je Motor, Bögen zwischen den Ringen
-  sketch ringe_plan on xy(zu + 8 mm) { ringe = repeat(circle(r: rd) - circle(r: rd - 0.9 mm), at: punkte) }
-  ringe = extrude(ringe_plan, 7 mm)
-  sketch lippe_plan on xy(zu + 14.2 mm) { lippe = repeat(circle(r: rd) - circle(r: rd - 1.6 mm), at: punkte) }
+  sketch ringe_plan on xy(zu + rz) { ringe = repeat(circle(r: rd) - circle(r: rd - 0.9 mm), at: punkte) }
+  ringe = extrude(ringe_plan, rh)
+  sketch lippe_plan on xy(zu + rz - 0.8 mm + rh) { lippe = repeat(circle(r: rd) - circle(r: rd - 1.6 mm), at: punkte) }
   lippe = extrude(lippe_plan, 0.8 mm)
   let speiche = formula(w, is: polygon([[3 mm * cos(w - 24 deg), 3 mm * sin(w - 24 deg)], [0.5 * rd * cos(w + 1 deg), 0.5 * rd * sin(w + 1 deg)], [(rd - 0.4 mm) * cos(w + 12 deg), (rd - 0.4 mm) * sin(w + 12 deg)], [(rd - 0.4 mm) * cos(w + 17 deg), (rd - 0.4 mm) * sin(w + 17 deg)], [0.5 * rd * cos(w + 9 deg), 0.5 * rd * sin(w + 9 deg)], [3 mm * cos(w + 24 deg), 3 mm * sin(w + 24 deg)]]))
   sketch speichen_plan on xy(zu + 7 mm) { speichen = repeat(speiche(20 deg) + speiche(71.4 deg) + speiche(122.8 deg) + speiche(174.3 deg) + speiche(225.7 deg) + speiche(277.1 deg) + speiche(328.6 deg) + circle(r: 4.6 mm), at: punkte) }
   speichen = extrude(speichen_plan, 1.6 mm)
-  let ba = rd * cos(27 deg)
-  let bb = rd * sin(27 deg)
+  // Meteor75 Pro II: der niedrige Ring steht auf Pfosten am Ende der Speichen. Bei den Air verschwinden sie in den Speichen
+  let pfosten = formula(w, is: stroke([[(rd - 2.6 mm) * cos(w + 14 deg), (rd - 2.6 mm) * sin(w + 14 deg)], [(rd - 0.3 mm) * cos(w + 14.5 deg), (rd - 0.3 mm) * sin(w + 14.5 deg)]], width: 1.4 mm))
+  sketch pfosten_plan on xy(zu + 7.2 mm) { pfosten = repeat(pfosten(20 deg) + pfosten(71.4 deg) + pfosten(122.8 deg) + pfosten(174.3 deg) + pfosten(225.7 deg) + pfosten(277.1 deg) + pfosten(328.6 deg), at: punkte) }
+  pfosten_ringe = extrude(pfosten_plan, [1 mm, 4.8 mm][met])
+  let bw = [27 deg, 43 deg][met]
+  let ba = rd * cos(bw)
+  let bb = rd * sin(bw)
   let bi = rd - 0.5 mm
   let bogen = formula(vx, vy, is: stroke([[wx + vx * (a - ba), vy * (a + bb)], [wx + vx * 0.5 * (a - ba), vy * (a + bb - 1.3 mm)], [wx, vy * (a + bb - 1.7 mm)], [wx - vx * 0.5 * (a - ba), vy * (a + bb - 1.3 mm)], [wx - vx * (a - ba), vy * (a + bb)]], width: 1.2 mm))
   let bogen_q = formula(vx, is: stroke([[wx + vx * (a + bb), a - ba], [wx + vx * (a + bb - 1.3 mm), 0.5 * (a - ba)], [wx + vx * (a + bb - 1.7 mm), 0], [wx + vx * (a + bb - 1.3 mm), -0.5 * (a - ba)], [wx + vx * (a + bb), -(a - ba)]], width: 1.2 mm))
@@ -44,7 +57,7 @@ part "Drohne" {
     halter = stroke([[wx, steg], [wx, 16 mm]], width: 1.2 mm) + stroke([[wx, -steg], [wx, -16 mm]], width: 1.2 mm) + stroke([[wx + steg, 0], [wx + 16 mm, 0]], width: 1.2 mm) + stroke([[wx - steg, 0], [wx - 16 mm, 0]], width: 1.2 mm)
     laschen = repeat(circle(r: 2.6 mm), at: [[wx, 17.6 mm], [wx, -17.6 mm], [wx + 17.6 mm, 0], [wx - 17.6 mm, 0]])
   }
-  boegen = extrude(boegen_plan, 1.8 mm)
+  boegen = extrude(boegen_plan, [1.8 mm, 4 mm][met])
   // Akkuschacht unter der Platine, längs offen
   sketch schacht_plan on xz(-11 mm) { schacht = rect(17 mm, 9.8 mm, center: [wx, zu + 5 mm], corner: 1.5 mm) - rect(14.6 mm, 6.6 mm, center: [wx, zu + 4.4 mm], corner: 0.8 mm) }
   schacht = extrude(schacht_plan, 22 mm)
@@ -65,10 +78,10 @@ part "Drohne" {
   kabel = extrude(kabel_plan, 1 mm)
   color kabel "#17191b"
 
-  // Propeller aus klarem Kunststoff: Air65 dreiblättrig, Air75 zweiblättrig
+  // Propeller aus klarem Kunststoff: Air75 zweiblättrig, die anderen dreiblättrig
   let blatt = formula(w, is: polygon([[1.4 mm * cos(w - 90 deg), 1.4 mm * sin(w - 90 deg)], [0.3 * rp * cos(w - 32 deg), 0.3 * rp * sin(w - 32 deg)], [0.62 * rp * cos(w - 20 deg), 0.62 * rp * sin(w - 20 deg)], [0.9 * rp * cos(w - 9 deg), 0.9 * rp * sin(w - 9 deg)], [rp * cos(w + 2 deg), rp * sin(w + 2 deg)], [0.95 * rp * cos(w + 11 deg), 0.95 * rp * sin(w + 11 deg)], [0.62 * rp * cos(w + 12 deg), 0.62 * rp * sin(w + 12 deg)], [0.3 * rp * cos(w + 16 deg), 0.3 * rp * sin(w + 16 deg)], [1.4 mm * cos(w + 90 deg), 1.4 mm * sin(w + 90 deg)]], corner: [0, 1 mm, 2 mm, 1.5 mm, 1 mm, 1 mm, 2 mm, 1 mm, 0]))
-  let w2 = [150 deg, 210 deg][whoop_typ]
-  let w3 = [270 deg, 210 deg][whoop_typ]
+  let w2 = [150 deg, 210 deg, 150 deg, 150 deg][typ]
+  let w3 = [270 deg, 210 deg, 270 deg, 270 deg][typ]
   sketch prop_plan on xy(zu + 12.8 mm) { props = repeat(blatt(30 deg) + blatt(w2) + blatt(w3) + circle(r: 2.4 mm), at: punkte) }
   props = extrude(prop_plan, 0.9 mm)
   color props "#e9f1f5"
@@ -97,39 +110,101 @@ part "Drohne" {
   schrauben = extrude(schrauben_plan, 0.9 mm)
   color schrauben "#aeb4b9"
 
-  // Klare Haube: Ring um die Kamera, zwei Arme zu den seitlichen Schrauben, ein Steg nach vorn und einer nach hinten
+  // Hauben: es gibt keine Bedingungen, darum schrumpft jede nicht gewählte Haube auf ein Fünfzigstel und verschwindet in der Kamera
+  // Kamera: vorderes Ende, Höhe der Mitte und Radius
+  let ky = [14.6 mm, 14.6 mm, 19 mm, 35 mm][typ]
+  let kz = zu + [27.4 mm, 27.4 mm, 30.5 mm, 33.5 mm][typ]
+  let kr = [5.6 mm, 5.6 mm, 5.4 mm, 8 mm][typ]
+  let hy = ky - 5 mm
+  let ka = [1, 1, 0.02, 0.02][typ]
+  let km = [0.02, 0.02, 1, 0.02][typ]
+  let kd = [0.02, 0.02, 0.02, 1][typ]
   let zc = zu + 11.4 mm
-  let zo = m.canopy_h
-  let kz = zo - 7.6 mm
-  sketch arm_r_plan on place(origin: [wx + 0.9 mm, 10 mm, 0], z: [-0.45, -0.893, 0], x: [0.893, -0.45, 0]) { arm = stroke([[2 mm, zo - 2.2 mm], [6.4 mm, zo - 5 mm], [9.2 mm, -1.5 mm], [18.6 mm, zc + 0.8 mm]], width: 1.7 mm) }
-  arm_r = extrude(arm_r_plan, 4.5 mm)
+  let zo = zu + 35 mm
+  let kl = zo - 7.6 mm
+  // Air: klare Haube mit Ring um die Kamera, zwei Armen zu den seitlichen Schrauben, einem Steg nach vorn und einem nach hinten
+  sketch arm_r_plan on place(origin: [wx + ka * 0.9 mm, hy + ka * (10 mm - hy), kz + ka * (zu - kz)], z: [-0.45, -0.893, 0], x: [0.893, -0.45, 0]) { arm_r = stroke([[ka * 2 mm, ka * (zo - zu - 2.2 mm)], [ka * 6.4 mm, ka * (zo - zu - 5 mm)], [ka * 9.2 mm, ka * (-1.5 mm - zu)], [ka * 18.6 mm, ka * 12.2 mm]], width: ka * 1.7 mm) }
+  arm_r = extrude(arm_r_plan, ka * 4.5 mm)
   color arm_r "#eef3f7"
-  sketch arm_l_plan on place(origin: [wx - 0.9 mm + 4.5 mm * 0.45, 10 mm - 4.5 mm * 0.893, 0], z: [-0.45, 0.893, 0], x: [-0.893, -0.45, 0]) { arm = stroke([[2 mm, zo - 2.2 mm], [6.4 mm, zo - 5 mm], [9.2 mm, -1.5 mm], [18.6 mm, zc + 0.8 mm]], width: 1.7 mm) }
-  arm_l = extrude(arm_l_plan, 4.5 mm)
+  sketch arm_l_plan on place(origin: [wx + ka * (4.5 mm * 0.45 - 0.9 mm), hy + ka * ((10 mm - 4.5 mm * 0.893) - hy), kz + ka * (zu - kz)], z: [-0.45, 0.893, 0], x: [-0.893, -0.45, 0]) { arm_l = stroke([[ka * 2 mm, ka * (zo - zu - 2.2 mm)], [ka * 6.4 mm, ka * (zo - zu - 5 mm)], [ka * 9.2 mm, ka * (-1.5 mm - zu)], [ka * 18.6 mm, ka * 12.2 mm]], width: ka * 1.7 mm) }
+  arm_l = extrude(arm_l_plan, ka * 4.5 mm)
   color arm_l "#eef3f7"
-  sketch heck_plan on yz(wx - 2.6 mm) { heck = stroke([[9 mm, zo - 1 mm], [2 mm, zo - 2.6 mm], [-7 mm, zo - 10 mm], [-13 mm, zc + 4 mm], [-18.6 mm, zc + 0.8 mm]], width: 1.7 mm) + stroke([[11 mm, kz - 6 mm], [15.5 mm, zc + 3 mm], [18.6 mm, zc + 0.8 mm]], width: 1.7 mm) }
-  heck = extrude(heck_plan, 5.2 mm)
+  sketch heck_plan on place(origin: [wx + ka * (-2.6 mm), hy - ka * hy, kz + ka * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { heck = stroke([[ka * 9 mm, ka * 34 mm], [ka * 2 mm, ka * 32.4 mm], [ka * -7 mm, ka * 25 mm], [ka * -13 mm, ka * 15.4 mm], [ka * -18.6 mm, ka * 12.2 mm]], width: ka * 1.7 mm) + stroke([[ka * 11 mm, ka * 21.4 mm], [ka * 15.5 mm, ka * 14.4 mm], [ka * 18.6 mm, ka * 12.2 mm]], width: ka * 1.7 mm) }
+  heck = extrude(heck_plan, ka * 5.2 mm)
   color heck "#eef3f7"
-  sketch ring_plan on xz(-13 mm) { ring = circle(r: 7.5 mm, center: [wx, kz]) - circle(r: 5.4 mm, center: [wx, kz]) }
-  ring = extrude(ring_plan, 6 mm)
+  sketch ring_plan on place(origin: [wx, hy + ka * (13 mm - hy), kz + ka * (kl - kz)], z: [0, -1, 0], x: [1, 0, 0]) { ring = circle(r: ka * 7.5 mm) - circle(r: ka * 5.4 mm) }
+  ring = extrude(ring_plan, ka * 6 mm)
   color ring "#eef3f7"
-  // Kamera
-  sketch kamera_plan on xz(-14.6 mm) { kamera = circle(r: 5.6 mm, center: [wx, kz]) }
+  // Videoantenne schräg nach hinten, bleibt unter der Canopyhöhe
+  sketch antenne_plan on place(origin: [wx, hy + ka * ((-3 mm) - hy), kz + ka * ((zo - 6 mm) - kz)], z: [0, -0.94, 0.34]) { antenne = circle(r: ka * 1.6 mm) }
+  antenne = extrude(antenne_plan, ka * 10 mm)
+  color antenne "#17191b"
+  sketch spitze_plan on place(origin: [wx, hy + ka * ((-3 mm) - hy), kz + ka * ((zo - 6 mm) - kz)], z: [0, -0.94, 0.34]) { spitze = circle(r: ka * 0.45 mm) }
+  spitze = extrude(spitze_plan, ka * 18 mm)
+  color spitze "#dfe5e9"
+  // Meteor75 Pro II analog: weiße Schalenhaube mit seitlichen Fenstern, Maße aus dem Seitenfoto des Herstellers
+  sketch m_dach_plan on place(origin: [wx + km * (-11 mm), hy - km * hy, kz + km * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { m_dach = stroke([[km * 18 mm, km * 19 mm], [km * 18.4 mm, km * 29 mm], [km * 15 mm, km * 34.6 mm], [km * 9 mm, km * 37.4 mm], [km * 1 mm, km * 36.9 mm], [km * -8 mm, km * 32.4 mm], [km * -15 mm, km * 24.6 mm], [km * -19 mm, km * 16.8 mm]], width: km * 1.5 mm) }
+  m_dach = extrude(m_dach_plan, km * 22 mm)
+  color m_dach "#f1f3f4"
+  sketch m_wange_l_plan on place(origin: [wx + km * (-11 mm), hy - km * hy, kz + km * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { m_wange_l = polygon([[km * 18.4 mm, km * 17 mm], [km * 18.4 mm, km * 29 mm], [km * 15 mm, km * 35 mm], [km * 9 mm, km * 37.6 mm], [km * 1 mm, km * 37 mm], [km * -8 mm, km * 32.4 mm], [km * -15 mm, km * 24.6 mm], [km * -19 mm, km * 16.8 mm], [km * -15 mm, km * 16.8 mm], [km * -10 mm, km * 21 mm], [km * -6 mm, km * 17 mm]]) - polygon([[km * 6 mm, km * 21 mm], [km * 8 mm, km * 28 mm], [km * 1 mm, km * 31 mm], [km * -6 mm, km * 26 mm], [km * -2 mm, km * 20 mm]], corner: km * 1.8 mm) }
+  m_wange_l = extrude(m_wange_l_plan, km * 1.4 mm)
+  color m_wange_l "#f1f3f4"
+  sketch m_wange_r_plan on place(origin: [wx + km * 9.6 mm, hy - km * hy, kz + km * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { m_wange_r = polygon([[km * 18.4 mm, km * 17 mm], [km * 18.4 mm, km * 29 mm], [km * 15 mm, km * 35 mm], [km * 9 mm, km * 37.6 mm], [km * 1 mm, km * 37 mm], [km * -8 mm, km * 32.4 mm], [km * -15 mm, km * 24.6 mm], [km * -19 mm, km * 16.8 mm], [km * -15 mm, km * 16.8 mm], [km * -10 mm, km * 21 mm], [km * -6 mm, km * 17 mm]]) - polygon([[km * 6 mm, km * 21 mm], [km * 8 mm, km * 28 mm], [km * 1 mm, km * 31 mm], [km * -6 mm, km * 26 mm], [km * -2 mm, km * 20 mm]], corner: km * 1.8 mm) }
+  m_wange_r = extrude(m_wange_r_plan, km * 1.4 mm)
+  color m_wange_r "#f1f3f4"
+  sketch m_fuesse_plan on place(origin: [wx, hy + km * (3 mm - hy), kz + km * (zu - kz)], z: [0, -1, 0], x: [1, 0, 0]) { m_fuesse = stroke([[km * 10 mm, km * 19 mm], [km * 14 mm, km * 14.5 mm], [km * 18.6 mm, km * 13 mm]], width: km * 1.8 mm) + stroke([[km * -10 mm, km * 19 mm], [km * -14 mm, km * 14.5 mm], [km * -18.6 mm, km * 13 mm]], width: km * 1.8 mm) }
+  m_fuesse = extrude(m_fuesse_plan, km * 6 mm)
+  color m_fuesse "#f1f3f4"
+  sketch m_front_plan on place(origin: [wx, hy + km * (18.6 mm - hy), kz], z: [0, -1, 0], x: [1, 0, 0]) { m_front = rect(km * 22 mm, km * 16 mm, center: [0, km * -1.5 mm], corner: km * 4 mm) - circle(r: km * 5.2 mm) }
+  m_front = extrude(m_front_plan, km * 1.5 mm)
+  color m_front "#f1f3f4"
+  sketch m_antenne_plan on place(origin: [wx, hy + km * ((-13 mm) - hy), kz + km * ((zu + 27 mm) - kz)], z: [0, -0.9, 0.436]) { m_antenne = circle(r: km * 2 mm) }
+  m_antenne = extrude(m_antenne_plan, km * 11 mm)
+  color m_antenne "#17191b"
+  sketch m_spitze_plan on place(origin: [wx, hy + km * ((-13 mm) - hy), kz + km * ((zu + 27 mm) - kz)], z: [0, -0.9, 0.436]) { m_spitze = circle(r: km * 1.2 mm) }
+  m_spitze = extrude(m_spitze_plan, km * 21 mm)
+  color m_spitze "#17191b"
+  // Meteor75 Pro II O4: blaue Haube weit nach vorn, seitliche Ohren auf Gummikugeln, Maße aus Seiten- und Draufsicht des Herstellers
+  sketch d_kopf_plan on place(origin: [wx + kd * (-9.25 mm), hy - kd * hy, kz + kd * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { d_kopf = polygon([[kd * 33 mm, kd * 21.7 mm], [kd * 34 mm, kd * 34.6 mm], [kd * 25.8 mm, kd * 44.7 mm], [kd * 15.5 mm, kd * 44.7 mm], [kd * 9 mm, kd * 40.5 mm], [kd * 10.3 mm, kd * 32.6 mm], [kd * 14.7 mm, kd * 28.7 mm], [kd * 19.4 mm, kd * 21.7 mm]], corner: [kd * 2 mm, kd * 3 mm, kd * 4 mm, kd * 3 mm, 0, 0, kd * 3 mm, kd * 1 mm]) }
+  d_kopf = extrude(d_kopf_plan, kd * 18.5 mm)
+  color d_kopf "#1fb1e6"
+  sketch d_ruecken_plan on place(origin: [wx + kd * (-7 mm), hy - kd * hy, kz + kd * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { d_ruecken = stroke([[kd * 12 mm, kd * 39.4 mm], [kd * -5.2 mm, kd * 35.4 mm]], width: kd * 3 mm) }
+  d_ruecken = extrude(d_ruecken_plan, kd * 14 mm)
+  color d_ruecken "#1fb1e6"
+  sketch d_mitte_plan on place(origin: [wx + kd * (-5.5 mm), hy - kd * hy, kz + kd * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { d_mitte = stroke([[kd * -4 mm, kd * 35.6 mm], [kd * -21 mm, kd * 31.6 mm]], width: kd * 3.2 mm) }
+  d_mitte = extrude(d_mitte_plan, kd * 11 mm)
+  color d_mitte "#1fb1e6"
+  sketch d_heck_plan on place(origin: [wx + kd * (-3.5 mm), hy - kd * hy, kz + kd * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { d_heck = stroke([[kd * -19 mm, kd * 32 mm], [kd * -33 mm, kd * 25 mm], [kd * -39.6 mm, kd * 20 mm]], width: kd * 2.6 mm) }
+  d_heck = extrude(d_heck_plan, kd * 7 mm)
+  color d_heck "#1fb1e6"
+  sketch d_beine_plan on place(origin: [wx, hy + kd * (5 mm - hy), kz + kd * (zu - kz)], z: [0, -1, 0], x: [1, 0, 0]) { d_beine = stroke([[kd * 5 mm, kd * 35.6 mm], [kd * 13 mm, kd * 32 mm], [kd * 20 mm, kd * 24 mm], [kd * 26 mm, kd * 21 mm]], width: kd * 2.6 mm) + stroke([[kd * -5 mm, kd * 35.6 mm], [kd * -13 mm, kd * 32 mm], [kd * -20 mm, kd * 24 mm], [kd * -26 mm, kd * 21 mm]], width: kd * 2.6 mm) }
+  d_beine = extrude(d_beine_plan, kd * 8 mm)
+  color d_beine "#1fb1e6"
+  sketch d_ohren_plan on place(origin: [wx, hy - kd * hy, kz + kd * ((zu + 19 mm) - kz)], z: [0, 0, 1], x: [1, 0, 0]) { d_ohren = repeat(circle(r: kd * 3.8 mm), at: [[kd * 25 mm, 0], [kd * -25 mm, 0]]) }
+  d_ohren = extrude(d_ohren_plan, kd * 4.4 mm)
+  color d_ohren "#1fb1e6"
+  sketch d_kugeln_plan on place(origin: [wx, hy - kd * hy, kz + kd * ((zu + 12.4 mm) - kz)], z: [0, 0, 1], x: [1, 0, 0]) { d_kugeln = repeat(circle(r: kd * 2.9 mm), at: [[kd * 25 mm, 0], [kd * -25 mm, 0], [0, kd * 25 mm], [0, kd * -20 mm]]) }
+  d_kugeln = extrude(d_kugeln_plan, kd * 9.4 mm)
+  color d_kugeln "#17191b"
+  sketch d_platine_plan on place(origin: [wx, hy - kd * hy, kz + kd * ((zu + 21.6 mm) - kz)], z: [0, 0, 1], x: [1, 0, 0]) { d_platine = rect(kd * 17 mm, kd * 36 mm, center: [0, kd * -2 mm], corner: kd * 2 mm) }
+  d_platine = extrude(d_platine_plan, kd * 2 mm)
+  color d_platine "#2b2f33"
+  sketch d_gold_plan on place(origin: [wx, hy - kd * hy, kz + kd * ((zu + 23.4 mm) - kz)], z: [0, 0, 1], x: [1, 0, 0]) { d_gold = rect(kd * 15 mm, kd * 30 mm, center: [0, kd * -2 mm], corner: kd * 1 mm) }
+  d_gold = extrude(d_gold_plan, kd * 1.4 mm)
+  color d_gold "#17191b"
+  sketch d_antenne_plan on place(origin: [wx, hy + kd * ((-13 mm) - hy), kz + kd * ((zu + 34 mm) - kz)], z: [0, -0.87, 0.493]) { d_antenne = circle(r: kd * 1.9 mm) }
+  d_antenne = extrude(d_antenne_plan, kd * 12.5 mm)
+  color d_antenne "#17191b"
+  // Kamera, steckt als Letztes in der Haube
+  sketch kamera_plan on xz(-ky) { kamera = circle(r: kr, center: [wx, kz]) }
   kamera = extrude(kamera_plan, 11.5 mm)
   color kamera "#1b1e20"
-  sketch linse_plan on xz(-15.8 mm) { linse = circle(r: 5 mm, center: [wx, kz]) - circle(r: 3 mm, center: [wx, kz]) }
+  sketch linse_plan on xz(-ky - 1.2 mm) { linse = circle(r: kr - 0.6 mm, center: [wx, kz]) - circle(r: 0.54 * kr, center: [wx, kz]) }
   linse = extrude(linse_plan, 1.4 mm)
   color linse "#0c0e10"
-  sketch glas_plan on xz(-15.1 mm) { glas = circle(r: 3.1 mm, center: [wx, kz]) }
+  sketch glas_plan on xz(-ky - 0.5 mm) { glas = circle(r: 0.56 * kr, center: [wx, kz]) }
   glas = extrude(glas_plan, 0.6 mm)
   color glas "#3d556e"
-  // Videoantenne schräg nach hinten, bleibt unter der Canopyhöhe
-  sketch antenne_plan on place(origin: [wx, -3 mm, zo - 6 mm], z: [0, -0.94, 0.34]) { antenne = circle(r: 1.6 mm) }
-  antenne = extrude(antenne_plan, 10 mm)
-  color antenne "#17191b"
-  sketch spitze_plan on place(origin: [wx, -3 mm, zo - 6 mm], z: [0, -0.94, 0.34]) { spitze = circle(r: 0.45 mm) }
-  spitze = extrude(spitze_plan, 18 mm)
-  color spitze "#dfe5e9"
   // Akkustecker BT2.0 hinten, blaues und weißes Kabel
   sketch stecker_plan on xy(zu + 5 mm) { stecker = rect(6.6 mm, 5 mm, center: [wx, -27.6 mm], corner: 0.6 mm) }
   stecker = extrude(stecker_plan, 4.4 mm)

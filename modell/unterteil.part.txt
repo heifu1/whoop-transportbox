@@ -6,8 +6,8 @@ part "Unterteil" {
   or made by print(process: "SLS"), material "PA12"
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
-  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
-  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
@@ -42,8 +42,8 @@ part "Unterteil" {
   // Tiefe Felder zwischen Rand und Ecken. Die 45-Grad-Schräge trägt den Rand beim Drucken
   let fz = (unten - 2 * m.rand_h) / 2
   let fm = (m.feld_i + m.feld_a) / 2
-  // why: das Feld mit der Kabelöffnung läuft auf Wunsch bis zur Trennfuge durch, ohne waagerechten Rand darüber
-  let hk = m.rand_h + 10 mm
+  // why: das Feld mit der offenen Front läuft auf Wunsch bis zur Trennfuge durch, ohne waagerechten Rand darüber. Ist die Front zu, sieht es aus wie das rechte
+  let hk = [m.rand_h + 10 mm, 0 mm][m.front_zu]
   sketch feld_vorn_plan on koerper.front {
     kabelfeld = rect(m.feld_a - m.feld_i, hk - unten, center: [-fm, fz + hk / 2], corner: 4.5 mm)
     feld = rect(m.feld_a - m.feld_i, -unten, center: [fm, fz], corner: 4.5 mm)
@@ -87,46 +87,77 @@ part "Unterteil" {
   // why: das zweite Fach steckt mit in dieser Skizze. Ohne Platz dafür liegt es unsichtbar im Ladegerät-Fach
   let f2 = m.fach2
   // Luftkammer: 3 mm Abstand zwischen Lüfter und Rückwand, damit die Luft zu den Kanälen kommt. Seitlich davon liegt das Ladegerät weiter an
-  let lt = lader_typ
+  let lt = m.luft_hinten
   let ke = [ly + 5 mm, m.innen_b / 2 + 1 mm][lt]
+  // Hinter der geschlossenen Front ebenso: 2 mm Luft zwischen Ladegerät und Schlitzen, an beiden Ecken liegt es weiter an. Ist die Front offen, bleibt das Rechteck im Fach
+  let vz = m.front_zu
+  let kv = [ly - m.lader_l / 2 + 2 mm, -m.innen_b / 2][vz]
   sketch lader_plan on xy {
+    luftkammer_vorn = rect(m.lader_b - 22 mm, ly - kv, center: [lx, (kv + ly) / 2])
     luftkammer = rect([20 mm, 34 mm][lt], ke - ly, center: [m.scharnier_m, (ke + ly) / 2], corner: 2 mm)
     fach = rect(m.lader_b, m.lader_l, center: [lx, ly], corner: 6.5 mm)
     fach_2 = rect([20 mm, m.fach][f2], [20 mm, m.f2_b][f2], center: [[lx, m.f2_x][f2], [ly, m.f2_y + m.f2_b / 2][f2]], corner: 2.5 mm)
   }
-  lader_fach = cut(lader_plan, depth: m.tiefe_u)
-  // Front vor dem Ladegerät offen, von 7 mm über dem Fachboden bis zur Trennfuge, die Buchsen beginnen erst darüber. Die unteren Ecken sind so rund wie die Felder
+  lader_fach = cut(lader_plan, depth: m.lader_h)
+  // Luftspalt unter W63 und HexaCharger Pro, ihre Lüfter saugen unten an. Rundum bleibt eine Auflage, die Ecken mit den Gummifüßen liegen voll auf
+  // why: ohne Luftspalt endet der Schnitt am Fachboden und ändert nichts
+  sketch spalt_unten_plan on xy { spalt = rect(m.lader_b - 12 mm, m.spalt_l, center: [lx, ly + m.spalt_y], corner: 4 mm) }
+  spalt_unten = cut(spalt_unten_plan, depth: m.lader_t)
+  // Front vor dem Ladegerät offen, wenn dort die Anschlüsse sitzen (BETAFPV, VIFLY, HexaCharger Pro), von 7 mm über dem Fachboden bis zur Trennfuge, die Buchsen beginnen erst darüber. Die unteren Ecken sind so rund wie die Felder
   // why: links und rechts bleiben mindestens 3 mm Wand vor dem Ladegerät stehen, damit es nicht herausrutscht
   let ol = max(-m.feld_a - 0.7 mm, lx - m.lader_b / 2 + 3 mm)
   let or_ = min(-m.feld_i - 0.8 mm, lx + m.lader_b / 2 - 3 mm)
   let wand_v = 7 mm
-  let oh = m.tiefe_u - wand_v + 6 mm
+  let oh = m.lader_h - wand_v + 6 mm
   sketch front_plan on xz(m.aussen_b / 2 + 4 mm) { oeffnung = rect(or_ - ol, oh, center: [(ol + or_) / 2, 6 mm - oh / 2], corner: 4.5 mm) }
-  frontoeffnung = cut(front_plan, depth: m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2)
+  // why: bei E625 und W63 sitzen die Anschlüsse links. Der Nutzer will die Front dort geschlossen, der Schnitt bleibt dann vor der Box
+  frontoeffnung = cut(front_plan, depth: [m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2, 1.5 mm][vz])
+  // Geschlossene Front: schräge Lüftungsschlitze wie an der linken Wand, bis kurz unter den oberen Rand des Felds. Bei offener Front bleibt der Schnitt vor der Box
+  // Beim W63 beginnen sie im Luftspalt und laufen als Rinnen unter dem Gerät bis dorthin
+  let vs0 = [2 mm, 2 mm, 2 mm, 1.2 mm, 1.2 mm][lader_typ] - m.lader_t
+  let vs1 = -9 mm
+  let vv = (vs1 - vs0) * 0.2875
+  let vn = floor((or_ - ol - 2 * vv - 4 mm) / 4.67 mm)
+  sketch luft_vorn_plan on xz(m.aussen_b / 2 + 4 mm) { schlitze = repeat(polygon([[-1 mm - vv, vs0], [1 mm - vv, vs0], [1 mm + vv, vs1], [-1 mm + vv, vs1]]), at: row(from: [(ol + or_) / 2 - 2.335 mm * vn, 0], to: [(ol + or_) / 2 + 2.335 mm * vn, 0], count: vn + 1)) }
+  lueftung_vorn = cut(luft_vorn_plan, depth: [1.5 mm, 1.5 mm, m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2, m.aussen_b / 2 + 22 mm + ly - m.lader_l / 2, 1.5 mm][lader_typ])
+  // HexaCharger Pro: fünf Schlitze unter der offenen Front führen zwischen den Gummifüßen in den Luftspalt vor dem Lüfter. Bei den anderen bleibt der Schnitt vor der Box
+  sketch luft_unten_plan on xz(m.aussen_b / 2 + 4 mm) { schlitze = repeat(rect(4.5 mm, 4.3 mm, center: [lx, 0.35 mm - m.lader_h - 2 mm], corner: 0.5 mm), at: row(from: [-13.6 mm, 0], to: [13.6 mm, 0], count: 5)) }
+  lueftung_unten = cut(luft_unten_plan, depth: [1.5 mm, 1.5 mm, 1.5 mm, 1.5 mm, m.aussen_b / 2 + 4 mm + ly + m.spalt_y - m.spalt_l / 2 + 3 mm][lader_typ])
+  // Kabelöffnung links für Ladegeräte mit Anschlüssen an der langen Seite, bis zur Trennfuge offen wie vorn. Bei den anderen bleibt der Schnitt in der Luft im Fach
+  let so = m.lader_h - m.seite_z
+  sketch seite_plan on yz(lx) { oeffnung = rect(m.seite_b, so + 6 mm, center: [ly + m.seite_y, 6 mm - (so + 6 mm) / 2], corner: 4.5 mm) }
+  seitenoeffnung = cut(seite_plan, depth: [5 mm, lx - m.links + 12 mm][m.seite])
   // Schräge Lüftungsschlitze: durch die Trennwand über dem Whoop-Boden, durch die Außenwand über dem Ladegerät-Boden
   let sx = wx - e + 1 mm
   let sn = m.schlitze - 1
   let si = sn - 2 * m.fach2
+  // Tiefe, bis zu der Drohnenfach und Ladegerät-Fach nebeneinander liegen
+  let mt = min(m.whoop_t, m.lader_h)
   let schlitzform = formula(z, is: polygon([[ly - 3.3 mm, z + 2 mm], [ly - 1.3 mm, z + 2 mm], [ly + 3.3 mm, z + 10 mm], [ly + 1.3 mm, z + 10 mm]]))
-  let reihe = row(from: [-2.335 mm * sn, 0], to: [2.335 mm * sn, 0], count: m.schlitze)
-  sketch luft_innen_plan on yz(sx) { schlitze = repeat(schlitzform(-m.whoop_t), at: row(from: [wy - 2.335 mm * si, 0], to: [wy + 2.335 mm * si, 0], count: si + 1)) }
+  let sa = m.schlitze_aussen - 1
+  let reihe = row(from: [-2.335 mm * sa, 0], to: [2.335 mm * sa, 0], count: m.schlitze_aussen)
+  sketch luft_innen_plan on yz(sx) { schlitze = repeat(schlitzform(-mt), at: row(from: [wy - 2.335 mm * si, 0], to: [wy + 2.335 mm * si, 0], count: si + 1)) }
   lueftung_innen = cut(luft_innen_plan, depth: sx - lx)
   // Außen reichen sie beim VIFLY bis kurz unter den oberen Rand des Felds, gleiche Neigung
   // why: der VIFLY hat hinten einen Lüfter und braucht mehr Luft. Beim flachen BETAFPV enden sie schon fast dort
-  let s0 = 2 mm - m.tiefe_u
-  let s1 = [10 mm - m.tiefe_u, -9 mm][lader_typ]
+  // Bei W63 und HexaCharger Pro liegen sie tief und führen in den Luftspalt. Der E625 hat links keine Schlitze, dort sitzt die Kabelöffnung
+  let s0 = [2 mm, 2 mm, 2 mm, 1.2 mm, 1.2 mm][lader_typ] - m.lader_t
+  let s1 = [10 mm - m.lader_t, -9 mm, 10 mm - m.lader_t, 1.5 mm - m.lader_h + 1.5 mm, 3 mm - m.lader_h][lader_typ]
   let sv = (s1 - s0) * 0.2875
-  sketch luft_aussen_plan on yz(lx) { schlitze = repeat(polygon([[ly - 1 mm - sv, s0], [ly + 1 mm - sv, s0], [ly + 1 mm + sv, s1], [ly - 1 mm + sv, s1]]), at: reihe) }
-  // Luftkanäle hinten vor dem Lüfter des VIFLY, zwischen den Säulen des Scharniers
+  let la = ly + m.spalt_y
+  sketch luft_aussen_plan on yz(lx) { schlitze = repeat(polygon([[la - 1 mm - sv, s0], [la + 1 mm - sv, s0], [la + 1 mm + sv, s1], [la - 1 mm + sv, s1]]), at: reihe) }
+  // Luftkanäle hinten vor dem Lüfter oder Luftauslass, zwischen den Säulen des Scharniers
   // why: das BETAFPV hat keinen Lüfter, dort bleibt der Schnitt in der Luft im Fach
-  sketch luft_hinten_plan on xz(-ly) { schlitze = repeat(rect(2.2 mm, s1 - s0, center: [m.scharnier_m, (s0 + s1) / 2]), at: row(from: [-7.2 mm, 0], to: [7.2 mm, 0], count: 5)) }
+  let h0 = 2 mm - m.lader_h
+  let h1 = [10 mm - m.lader_h, -9 mm][lt]
+  sketch luft_hinten_plan on xz(-ly) { schlitze = repeat(rect(2.2 mm, h1 - h0, center: [m.scharnier_m, (h0 + h1) / 2]), at: row(from: [-7.2 mm, 0], to: [7.2 mm, 0], count: 5)) }
   lueftung_hinten = cut(luft_hinten_plan, depth: [5 mm, m.aussen_b / 2 + 6 mm - ly][lt])
-  lueftung_aussen = cut(luft_aussen_plan, depth: lx - m.links + 12 mm)
+  lueftung_aussen = cut(luft_aussen_plan, depth: [lx - m.links + 12 mm, lx - m.links + 12 mm, 5 mm, lx - m.links + 12 mm, lx - m.links + 12 mm][lader_typ])
   // Fingermulde in der Trennwand, dort wo sie zwischen den Rotoren am dicksten ist
   let xl = lx - m.lader_b / 2
   let xi = lx + m.lader_b / 2
   sketch griffmulde_plan on xy { mulde = circle(r: 10 mm, center: [xi - 1 mm, wy]) }
-  griffmulde = cut(griffmulde_plan, depth: m.whoop_t)
+  griffmulde = cut(griffmulde_plan, depth: mt)
   muldenrand = fillet(edges(near: [xi + 9 mm, wy, 0]), 1 mm)
   // Vier Clips halten das Ladegerät an der Oberkante. Jeder ist eine liegende Blattfeder, die seitlich ohne Fuge in die Fachwand übergeht
   // why: der Nutzer will keine Clips, die nur über Schichtlinien halten. Die Kraft läuft waagerecht in den Bahnen in die Wand, unten ist der Clip frei
@@ -135,8 +166,8 @@ part "Unterteil" {
   let fg = ft_ + m.finger_weg
   let fl = m.finger_l
   let cr = [wy - 11 mm, wy + 11 mm]
-  let cm = ly + [0 mm, 4.5 mm][lt]
-  let cs = [11 mm, 5.5 mm][lt]
+  let cm = ly + m.clip_mitte
+  let cs = m.clip_halb
   let cl = [cm - cs, cm + cs]
   // Lüftungsschlitze nur im Clip selbst und an seiner Wurzel schließen, damit beide aus vollem Material sind. Hinter und unter dem Clip bleibt die Luft frei
   sketch clip_wand_plan on xy {
@@ -217,10 +248,10 @@ part "Unterteil" {
   sketch fach2_einfuehr_plan on yz(tm + hl - s * 3.6 mm) { schraege = polygon([[ts - s * 0.5 mm, tz + s * 0.5 mm], [ts + s * 1.3 mm, tz + s * 0.5 mm], [ts - s * 0.5 mm, tz - s * 1.3 mm]]) }
   fach2_einfuehr = cut(fach2_einfuehr_plan, depth: 2 * hl - s * 7.2 mm)
 
-  // Feder ringsum auf der Trennfuge, sie greift in die Nut im Deckel. Vor der offenen Front setzt sie aus
+  // Feder ringsum auf der Trennfuge, sie greift in die Nut im Deckel. Vor einer offenen Front und der Kabelöffnung links setzt sie aus
   sketch feder_plan on xy(-0.4 mm) {
     ring = rect(m.innen_l + 2 * (m.feder_a + m.feder_b), m.innen_b + 2 * (m.feder_a + m.feder_b), corner: 3.5 mm + m.feder_a + m.feder_b) - rect(m.innen_l + 2 * (m.feder_a), m.innen_b + 2 * (m.feder_a), corner: 3.5 mm + m.feder_a)
-    leiste = ring - rect(m.feld_a - m.feld_i + 2 * 2.5 mm, 12 mm, center: [-(m.feld_i + m.feld_a) / 2, m.vorn])
+    leiste = ring - rect(m.feld_a - m.feld_i + 2 * 2.5 mm, 12 mm, center: [-(m.feld_i + m.feld_a) / 2, m.vorn - [0 mm, 40 mm][m.front_zu]]) - rect(12 mm, m.seite_b + 2 * 2.5 mm, center: [m.links - [40 mm, 4 mm][m.seite], ly + m.seite_y])
   }
   feder_ring = extrude(feder_plan, m.feder_h + 0.4 mm)
   // Spitze angefast, damit sie die Nut von selbst findet

@@ -5,8 +5,8 @@ part "Ladegerät" {
   bought
   designation ""
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
-  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
-  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
@@ -22,13 +22,17 @@ part "Ladegerät" {
   let bx = m.lader_b - 1 mm
   let by = m.lader_l - 1 mm
   let hz = m.lader_h - 1 mm
-  let zu = -m.tiefe_u + 0.1 mm
+  let zu = -m.lader_h + 0.1 mm
   let zo = zu + hz
   // why: es gibt keine Bedingungen, darum rückt das nicht gewählte Gerät seine Details 5 mm ins Gehäuse
-  let nb = [0 mm, 5 mm][lader_typ]
-  let nv = [5 mm, 0 mm][lader_typ]
-  sketch plan on xy(zu) { umriss = rect(bx, by, center: [lx, ly], corner: 7 mm) }
-  gehaeuse = extrude(plan, hz)
+  let nb = [0 mm, 5 mm, 5 mm, 5 mm, 5 mm][lader_typ]
+  let nv = [5 mm, 0 mm, 5 mm, 5 mm, 5 mm][lader_typ]
+  // Farbige Geräte (E625, W63, HexaCharger Pro) bekommen eine eigene Hülle, das helle Gehäuse liegt dann 1,5 mm darunter
+  let nd = [0 mm, 0 mm, 1.5 mm, 1.5 mm, 1.5 mm][lader_typ]
+  // Der HexaCharger Pro steht auf 2 mm hohen Füßen
+  let fuss = [0 mm, 0 mm, 0 mm, 0 mm, 2 mm][lader_typ]
+  sketch plan on xy(zu + nd / 3 + fuss) { umriss = rect(bx - 2 * nd, by - 2 * nd, center: [lx, ly], corner: 7 mm - nd) }
+  gehaeuse = extrude(plan, hz - nd - fuss)
   kante = fillet(edges(gehaeuse.top), 1.2 mm)
 
   // VIFLY WhoopStor 3: schwarze Platte mit Schrauben, Anzeige, Tasten und sechs Buchsenpaaren
@@ -69,7 +73,7 @@ part "Ladegerät" {
   }
   v_xt = extrude(v_xt_plan, 1 mm, down: true)
   color v_xt "#e9b41c"
-  sketch usb_plan on xz(by / 2 - ly + 0.2 mm) { usb = rect(9.2 mm, 3.2 mm, center: [lx - 3 mm + 0.6 * nv, zu + 23 mm - 2.4 * nv], corner: 1.5 mm) }
+  sketch usb_plan on xz(by / 2 - ly + 0.2 mm - 3 * nd) { usb = rect(9.2 mm, 3.2 mm, center: [lx - 3 mm + 0.6 * nv, zu + 23 mm - 2.4 * nv], corner: 1.5 mm) }
   usb = extrude(usb_plan, 1 mm, down: true)
   color usb "#2a2e31"
   sketch v_luft_plan on yz(lx - bx / 2 - 0.2 mm + nv) {
@@ -106,5 +110,157 @@ part "Ladegerät" {
   sketch b_fuge_plan on xy(zu + 9.7 mm) { fuge = rect(bx + 0.16 mm - 2 * nb, by + 0.16 mm - 2 * nb, center: [lx, ly], corner: 7.08 mm) }
   b_fuge = extrude(b_fuge_plan, 0.35 mm)
   color b_fuge "#b8bdc1"
+  // ISDT E625, GEPRC W63 und BETAFPV HexaCharger Pro nach Produktfotos. Nicht gewählt schrumpfen sie auf ein Fünfzigstel und verschwinden im Gehäuse
+  let zm = zu + hz / 2
+  let ke = [0.02, 0.02, 1, 0.02, 0.02][lader_typ]
+  let kg = [0.02, 0.02, 0.02, 1, 0.02][lader_typ]
+  sketch e_huelle_plan on place(origin: [lx, ly, zm + ke * (0 mm - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_huelle = rect(ke * (by + 0.1 mm), ke * (bx + 0.1 mm), corner: ke * 7 mm) }
+  e_huelle = extrude(e_huelle_plan, ke * (hz - 0.9 mm))
+  color e_huelle "#58585d"
+  sketch e_kante_plan on place(origin: [lx, ly, zm + ke * ((hz - 1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_kante = rect(ke * (by - 1.1 mm), ke * (bx - 1.1 mm), corner: ke * 6.4 mm) }
+  e_kante = extrude(e_kante_plan, ke * 1 mm)
+  color e_kante "#58585d"
+  sketch e_blende_plan on place(origin: [lx, ly, zm + ke * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_blende = rect(ke * 105.4 mm, ke * 31.4 mm, center: [0, ke * -12.4 mm], corner: ke * 4 mm) }
+  e_blende = extrude(e_blende_plan, ke * 0.3 mm)
+  color e_blende "#111214"
+  sketch e_ph_plan on place(origin: [lx, ly, zm + ke * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_ph = repeat(rect(ke * 8.4 mm, ke * 5.6 mm), at: [[ke * -38.9 mm, ke * 20.6 mm], [ke * -23.5 mm, ke * 20.6 mm], [ke * -7.4 mm, ke * 20.6 mm], [ke * 7.4 mm, ke * 20.6 mm], [ke * 23.5 mm, ke * 20.6 mm], [ke * 38.7 mm, ke * 20.6 mm]]) }
+  e_ph = extrude(e_ph_plan, ke * 0.4 mm)
+  color e_ph "#d9d8d2"
+  sketch e_ph_innen_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_ph_innen = repeat(rect(ke * 5.6 mm, ke * 2.8 mm), at: [[ke * -38.9 mm, ke * 20.2 mm], [ke * -23.5 mm, ke * 20.2 mm], [ke * -7.4 mm, ke * 20.2 mm], [ke * 7.4 mm, ke * 20.2 mm], [ke * 23.5 mm, ke * 20.2 mm], [ke * 38.7 mm, ke * 20.2 mm]]) }
+  e_ph_innen = extrude(e_ph_innen_plan, ke * 0.2 mm)
+  color e_ph_innen "#77777a"
+  sketch e_bt_plan on place(origin: [lx, ly, zm + ke * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_bt = repeat(rect(ke * 5.4 mm, ke * 6.2 mm, corner: ke * 1.6 mm), at: [[ke * -38.9 mm, ke * 13.8 mm], [ke * -23.5 mm, ke * 13.8 mm], [ke * -7.4 mm, ke * 13.8 mm], [ke * 7.4 mm, ke * 13.8 mm], [ke * 23.5 mm, ke * 13.8 mm], [ke * 38.7 mm, ke * 13.8 mm]]) }
+  e_bt = extrude(e_bt_plan, ke * 0.3 mm)
+  color e_bt "#0c0d0e"
+  sketch e_stifte_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_stifte = repeat(circle(r: ke * 0.6 mm), at: [[ke * -38.9 mm, ke * 14.8 mm], [ke * -23.5 mm, ke * 14.8 mm], [ke * -7.4 mm, ke * 14.8 mm], [ke * 7.4 mm, ke * 14.8 mm], [ke * 23.5 mm, ke * 14.8 mm], [ke * 38.7 mm, ke * 14.8 mm], [ke * -38.9 mm, ke * 12.8 mm], [ke * -23.5 mm, ke * 12.8 mm], [ke * -7.4 mm, ke * 12.8 mm], [ke * 7.4 mm, ke * 12.8 mm], [ke * 23.5 mm, ke * 12.8 mm], [ke * 38.7 mm, ke * 12.8 mm]]) }
+  e_stifte = extrude(e_stifte_plan, ke * 0.25 mm)
+  color e_stifte "#d9b53c"
+  sketch e_anzeige_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_anzeige = rect(ke * 43 mm, ke * 23 mm, center: [0, ke * -12 mm], corner: ke * 0.6 mm) }
+  e_anzeige = extrude(e_anzeige_plan, ke * 0.2 mm)
+  color e_anzeige "#1c2026"
+  sketch e_kanal_a_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_kanal_a = repeat(rect(ke * 6 mm, ke * 2.6 mm, corner: ke * 1 mm), at: [[ke * -18 mm, ke * -3 mm]]) }
+  e_kanal_a = extrude(e_kanal_a_plan, ke * 0.2 mm)
+  color e_kanal_a "#3b7de0"
+  sketch e_kanal_b_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_kanal_b = repeat(rect(ke * 6 mm, ke * 2.6 mm, corner: ke * 1 mm), at: [[ke * -10.8 mm, ke * -3 mm], [ke * 3.6 mm, ke * -3 mm]]) }
+  e_kanal_b = extrude(e_kanal_b_plan, ke * 0.2 mm)
+  color e_kanal_b "#46c457"
+  sketch e_kanal_c_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_kanal_c = repeat(rect(ke * 6 mm, ke * 2.6 mm, corner: ke * 1 mm), at: [[ke * -3.6 mm, ke * -3 mm]]) }
+  e_kanal_c = extrude(e_kanal_c_plan, ke * 0.2 mm)
+  color e_kanal_c "#ef8a35"
+  sketch e_kanal_d_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_kanal_d = repeat(rect(ke * 6 mm, ke * 2.6 mm, corner: ke * 1 mm), at: [[ke * 10.8 mm, ke * -3 mm]]) }
+  e_kanal_d = extrude(e_kanal_d_plan, ke * 0.2 mm)
+  color e_kanal_d "#e24fc0"
+  sketch e_kanal_e_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_kanal_e = repeat(rect(ke * 6 mm, ke * 2.6 mm, corner: ke * 1 mm), at: [[ke * 18 mm, ke * -3 mm]]) }
+  e_kanal_e = extrude(e_kanal_e_plan, ke * 0.2 mm)
+  color e_kanal_e "#d6d9dd"
+  sketch e_zahlen_plan on place(origin: [lx, ly, zm + ke * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_zahlen = repeat(rect(ke * 4.8 mm, ke * 1.5 mm), at: [[ke * -18 mm, ke * -9.4 mm], [ke * -10.8 mm, ke * -9.4 mm], [ke * -3.6 mm, ke * -9.4 mm], [ke * 3.6 mm, ke * -9.4 mm], [ke * 10.8 mm, ke * -9.4 mm], [ke * 18 mm, ke * -9.4 mm], [ke * -18 mm, ke * -12.4 mm], [ke * -10.8 mm, ke * -12.4 mm], [ke * -3.6 mm, ke * -12.4 mm], [ke * 3.6 mm, ke * -12.4 mm], [ke * 10.8 mm, ke * -12.4 mm], [ke * 18 mm, ke * -12.4 mm], [ke * -13 mm, ke * -19.6 mm], [ke * -5.5 mm, ke * -19.6 mm]]) }
+  e_zahlen = extrude(e_zahlen_plan, ke * 0.2 mm)
+  color e_zahlen "#eef1f4"
+  sketch e_tasten_plan on place(origin: [lx, ly, zm + ke * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_tasten = repeat(rect(ke * 11.4 mm, ke * 5.4 mm, corner: ke * 1.8 mm), at: [[ke * 36.4 mm, ke * -4.2 mm], [ke * 36.4 mm, ke * -20.2 mm]]) }
+  e_tasten = extrude(e_tasten_plan, ke * 0.7 mm)
+  color e_tasten "#606065"
+  sketch e_xt_plan on place(origin: [lx - ke * (bx / 2 + 0.2 mm), ly, zm - ke * hz / 2], z: [1, 0, 0], x: [0, 1, 0]) { e_xt = rect(ke * 17.4 mm, ke * 9.6 mm, center: [ke * 2.6 mm, ke * 8.4 mm], corner: ke * 0.8 mm) }
+  e_xt = extrude(e_xt_plan, ke * 1 mm)
+  color e_xt "#141517"
+  sketch e_gold_plan on place(origin: [lx - ke * (bx / 2 + 0.35 mm), ly, zm - ke * hz / 2], z: [1, 0, 0], x: [0, 1, 0]) { e_gold = repeat(circle(r: ke * 1.8 mm), at: [[ke * -1 mm, ke * 8.4 mm], [ke * 6.2 mm, ke * 8.4 mm]]) }
+  e_gold = extrude(e_gold_plan, ke * 0.6 mm)
+  color e_gold "#e0b23c"
+  sketch e_usb_plan on place(origin: [lx - ke * (bx / 2 + 0.3 mm), ly, zm - ke * hz / 2], z: [1, 0, 0], x: [0, 1, 0]) { e_usb = rect(ke * 3.4 mm, ke * 9 mm, center: [ke * -9 mm, ke * 8.4 mm], corner: ke * 1.6 mm) }
+  e_usb = extrude(e_usb_plan, ke * 1 mm)
+  color e_usb "#a9adb1"
+  sketch e_luefter_plan on place(origin: [lx, ly + ke * (by / 2 + 0.2 mm - 1 mm), zm - ke * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { e_luefter = circle(r: ke * 10 mm, center: [0, ke * 12 mm]) - circle(r: ke * 8.4 mm, center: [0, ke * 12 mm]) + circle(r: ke * 3.6 mm, center: [0, ke * 12 mm]) + rect(ke * 18 mm, ke * 1.4 mm, center: [0, ke * 12 mm]) + rect(ke * 1.4 mm, ke * 18 mm, center: [0, ke * 12 mm]) }
+  e_luefter = extrude(e_luefter_plan, ke * 1 mm)
+  color e_luefter "#0c0d0e"
+  sketch e_schlitze_plan on place(origin: [lx, ly + ke * (-by / 2 - 0.2 mm), zm - ke * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { e_schlitze = repeat(polygon([[ke * -1.6 mm, ke * -3.4 mm], [ke * 0.2 mm, ke * -3.4 mm], [ke * 1.6 mm, ke * 3.4 mm], [ke * -0.2 mm, ke * 3.4 mm]]), at: [[ke * -15 mm, ke * 7.5 mm], [ke * -15 mm, ke * 16.5 mm], [ke * -10 mm, ke * 7.5 mm], [ke * -10 mm, ke * 16.5 mm], [ke * -5 mm, ke * 7.5 mm], [ke * -5 mm, ke * 16.5 mm], [ke * 0 mm, ke * 7.5 mm], [ke * 0 mm, ke * 16.5 mm], [ke * 5 mm, ke * 7.5 mm], [ke * 5 mm, ke * 16.5 mm], [ke * 10 mm, ke * 7.5 mm], [ke * 10 mm, ke * 16.5 mm], [ke * 15 mm, ke * 7.5 mm], [ke * 15 mm, ke * 16.5 mm]]) }
+  e_schlitze = extrude(e_schlitze_plan, ke * 1 mm)
+  color e_schlitze "#0c0d0e"
+  sketch g_huelle_plan on place(origin: [lx, ly, zm + kg * (0 mm - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_huelle = rect(kg * (by + 0.1 mm), kg * (bx + 0.1 mm), corner: kg * 7 mm) }
+  g_huelle = extrude(g_huelle_plan, kg * (hz - 0.9 mm))
+  color g_huelle "#26282a"
+  sketch g_kante_plan on place(origin: [lx, ly, zm + kg * ((hz - 1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_kante = rect(kg * (by - 1.1 mm), kg * (bx - 1.1 mm), corner: kg * 6.4 mm) }
+  g_kante = extrude(g_kante_plan, kg * 1 mm)
+  color g_kante "#26282a"
+  sketch g_blende_plan on place(origin: [lx, ly, zm + kg * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_blende = rect(kg * 51 mm, kg * 56 mm, center: [kg * 34.6 mm, 0], corner: kg * 4 mm) }
+  g_blende = extrude(g_blende_plan, kg * 0.3 mm)
+  color g_blende "#0b0c0d"
+  sketch g_anzeige_plan on place(origin: [lx, ly, zm + kg * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_anzeige = rect(kg * 33 mm, kg * 31 mm, center: [kg * 31.5 mm, 0], corner: kg * 0.8 mm) }
+  g_anzeige = extrude(g_anzeige_plan, kg * 0.2 mm)
+  color g_anzeige "#2a3138"
+  sketch g_schrift_plan on place(origin: [lx, ly, zm + kg * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_schrift = repeat(rect(kg * 19 mm, kg * 3.6 mm, corner: kg * 0.8 mm), at: [[kg * 24 mm, kg * 21.6 mm]]) + repeat(rect(kg * 22 mm, kg * 1.6 mm), at: [[kg * 26 mm, kg * -20.4 mm]]) }
+  g_schrift = extrude(g_schrift_plan, kg * 0.2 mm)
+  color g_schrift "#e8eaec"
+  sketch g_taste_plan on place(origin: [lx, ly, zm + kg * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_taste = circle(r: kg * 3 mm, center: [kg * 54.4 mm, kg * 11.6 mm]) }
+  g_taste = extrude(g_taste_plan, kg * 0.9 mm)
+  color g_taste "#34373a"
+  sketch g_rad_plan on place(origin: [lx, ly, zm + kg * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_rad = rect(kg * 4.6 mm, kg * 10 mm, center: [kg * 56.6 mm, kg * -6 mm], corner: kg * 0.8 mm) }
+  g_rad = extrude(g_rad_plan, kg * 1 mm)
+  color g_rad "#9da3a8"
+  sketch g_bt_plan on place(origin: [lx, ly, zm + kg * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_bt = repeat(rect(kg * 4.6 mm, kg * 6 mm, corner: kg * 1.4 mm), at: [[kg * -44 mm, kg * 13.4 mm], [kg * -44 mm, kg * -12.4 mm], [kg * -25 mm, kg * 13.4 mm], [kg * -25 mm, kg * -12.4 mm], [kg * -6.5 mm, kg * 13.4 mm], [kg * -6.5 mm, kg * -12.4 mm]]) }
+  g_bt = extrude(g_bt_plan, kg * 0.4 mm)
+  color g_bt "#d5d3c8"
+  sketch g_bt_innen_plan on place(origin: [lx, ly, zm + kg * ((hz + 0.2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { g_bt_innen = repeat(rect(kg * 2.4 mm, kg * 3.8 mm, corner: kg * 0.8 mm), at: [[kg * -44 mm, kg * 13.4 mm], [kg * -44 mm, kg * -12.4 mm], [kg * -25 mm, kg * 13.4 mm], [kg * -25 mm, kg * -12.4 mm], [kg * -6.5 mm, kg * 13.4 mm], [kg * -6.5 mm, kg * -12.4 mm]]) }
+  g_bt_innen = extrude(g_bt_innen_plan, kg * 0.2 mm)
+  color g_bt_innen "#17191b"
+  sketch g_xt_plan on place(origin: [lx - kg * (bx / 2 + 0.2 mm), ly, zm - kg * hz / 2], z: [1, 0, 0], x: [0, 1, 0]) { g_xt = rect(kg * 16.4 mm, kg * 10 mm, center: [kg * 42 mm, kg * 14.6 mm], corner: kg * 1 mm) - repeat(circle(r: kg * 1.9 mm), at: [[kg * 38.4 mm, kg * 14.6 mm], [kg * 45.6 mm, kg * 14.6 mm]]) }
+  g_xt = extrude(g_xt_plan, kg * 1 mm)
+  color g_xt "#e2a02a"
+  sketch g_schieber_plan on place(origin: [lx - kg * (bx / 2 + 0.5 mm), ly, zm - kg * hz / 2], z: [1, 0, 0], x: [0, 1, 0]) { g_schieber = rect(kg * 17 mm, kg * 14 mm, center: [kg * 23.4 mm, kg * 14.6 mm], corner: kg * 1 mm) }
+  g_schieber = extrude(g_schieber_plan, kg * 1.2 mm)
+  color g_schieber "#3a3d40"
+  sketch g_ph_plan on place(origin: [lx - kg * (bx / 2 + 0.2 mm), ly, zm - kg * hz / 2], z: [1, 0, 0], x: [0, 1, 0]) { g_ph = repeat(rect(kg * 7.4 mm, kg * 4.8 mm), at: [[kg * 0 mm, kg * 20.5 mm], [kg * -21 mm, kg * 20.5 mm], [kg * -42 mm, kg * 20.5 mm]]) }
+  g_ph = extrude(g_ph_plan, kg * 1 mm)
+  color g_ph "#d5d3c8"
+  sketch g_luft_v_plan on place(origin: [lx, ly + kg * (-by / 2 - 0.2 mm), zm - kg * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { g_luft_v = repeat(rect(kg * 8 mm, kg * 1.6 mm, corner: kg * 0.7 mm), at: [[kg * -18 mm, kg * 6 mm], [kg * -18 mm, kg * 9.4 mm], [kg * -18 mm, kg * 12.8 mm], [kg * -18 mm, kg * 16.2 mm], [kg * -18 mm, kg * 19.6 mm], [kg * -9 mm, kg * 6 mm], [kg * -9 mm, kg * 9.4 mm], [kg * -9 mm, kg * 12.8 mm], [kg * -9 mm, kg * 16.2 mm], [kg * -9 mm, kg * 19.6 mm], [kg * 0 mm, kg * 6 mm], [kg * 0 mm, kg * 9.4 mm], [kg * 0 mm, kg * 12.8 mm], [kg * 0 mm, kg * 16.2 mm], [kg * 0 mm, kg * 19.6 mm], [kg * 9 mm, kg * 6 mm], [kg * 9 mm, kg * 9.4 mm], [kg * 9 mm, kg * 12.8 mm], [kg * 9 mm, kg * 16.2 mm], [kg * 9 mm, kg * 19.6 mm], [kg * 18 mm, kg * 6 mm], [kg * 18 mm, kg * 9.4 mm], [kg * 18 mm, kg * 12.8 mm], [kg * 18 mm, kg * 16.2 mm], [kg * 18 mm, kg * 19.6 mm]]) }
+  g_luft_v = extrude(g_luft_v_plan, kg * 1 mm)
+  color g_luft_v "#050606"
+  sketch g_luft_h_plan on place(origin: [lx, ly + kg * (by / 2 + 0.2 mm - 1 mm), zm - kg * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { g_luft_h = repeat(rect(kg * 8 mm, kg * 1.6 mm, corner: kg * 0.7 mm), at: [[kg * -18 mm, kg * 6 mm], [kg * -18 mm, kg * 9.4 mm], [kg * -18 mm, kg * 12.8 mm], [kg * -18 mm, kg * 16.2 mm], [kg * -18 mm, kg * 19.6 mm], [kg * -9 mm, kg * 6 mm], [kg * -9 mm, kg * 9.4 mm], [kg * -9 mm, kg * 12.8 mm], [kg * -9 mm, kg * 16.2 mm], [kg * -9 mm, kg * 19.6 mm], [kg * 0 mm, kg * 6 mm], [kg * 0 mm, kg * 9.4 mm], [kg * 0 mm, kg * 12.8 mm], [kg * 0 mm, kg * 16.2 mm], [kg * 0 mm, kg * 19.6 mm], [kg * 9 mm, kg * 6 mm], [kg * 9 mm, kg * 9.4 mm], [kg * 9 mm, kg * 12.8 mm], [kg * 9 mm, kg * 16.2 mm], [kg * 9 mm, kg * 19.6 mm], [kg * 18 mm, kg * 6 mm], [kg * 18 mm, kg * 9.4 mm], [kg * 18 mm, kg * 12.8 mm], [kg * 18 mm, kg * 16.2 mm], [kg * 18 mm, kg * 19.6 mm]]) }
+  g_luft_h = extrude(g_luft_h_plan, kg * 1 mm)
+  color g_luft_h "#050606"
+  let kh = [0.02, 0.02, 0.02, 0.02, 1][lader_typ]
+  sketch h_huelle_plan on place(origin: [lx, ly, zm + kh * ((2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_huelle = rect(kh * (by + 0.1 mm), kh * (bx + 0.1 mm), corner: kh * 7 mm) }
+  h_huelle = extrude(h_huelle_plan, kh * (hz - 2.9 mm))
+  color h_huelle "#ea6d2c"
+  sketch h_kante_plan on place(origin: [lx, ly, zm + kh * ((hz - 1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_kante = rect(kh * (by - 1.1 mm), kh * (bx - 1.1 mm), corner: kh * 6.4 mm) }
+  h_kante = extrude(h_kante_plan, kh * 1 mm)
+  color h_kante "#ea6d2c"
+  sketch h_fuesse_plan on place(origin: [lx, ly, zm + kh * ((0 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_fuesse = repeat(circle(r: kh * 4.4 mm), at: [[kh * -46 mm, kh * 21 mm], [kh * -46 mm, kh * -21 mm], [kh * 46 mm, kh * 21 mm], [kh * 46 mm, kh * -21 mm]]) }
+  h_fuesse = extrude(h_fuesse_plan, kh * 2.2 mm)
+  color h_fuesse "#ea6d2c"
+  sketch h_blende_plan on place(origin: [lx, ly, zm + kh * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_blende = rect(kh * 99.6 mm, kh * 50.4 mm, corner: kh * 4.5 mm) }
+  h_blende = extrude(h_blende_plan, kh * 0.3 mm)
+  color h_blende "#131416"
+  sketch h_rahmen_plan on place(origin: [lx, ly, zm + kh * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_rahmen = rect(kh * 33.7 mm, kh * 39 mm, center: [kh * -29.7 mm, kh * 3.1 mm], corner: kh * 3 mm) - rect(kh * 32.6 mm, kh * 37.9 mm, center: [kh * -29.7 mm, kh * 3.1 mm], corner: kh * 2.5 mm) }
+  h_rahmen = extrude(h_rahmen_plan, kh * 0.2 mm)
+  color h_rahmen "#ea6d2c"
+  sketch h_anzeige_plan on place(origin: [lx, ly, zm + kh * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_anzeige = rect(kh * 23.6 mm, kh * 23.1 mm, center: [kh * -29.8 mm, kh * 6.3 mm], corner: kh * 0.8 mm) }
+  h_anzeige = extrude(h_anzeige_plan, kh * 0.2 mm)
+  color h_anzeige "#3a4047"
+  sketch h_tasten_plan on place(origin: [lx, ly, zm + kh * ((hz - 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_tasten = repeat(rect(kh * 8 mm, kh * 4 mm, corner: kh * 1.4 mm), at: [[kh * -38.3 mm, kh * -16.4 mm], [kh * -22 mm, kh * -16.4 mm]]) }
+  h_tasten = extrude(h_tasten_plan, kh * 1 mm)
+  color h_tasten "#ea6d2c"
+  sketch h_ph_plan on place(origin: [lx, ly, zm + kh * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_ph = repeat(rect(kh * 7 mm, kh * 5.6 mm, corner: kh * 0.5 mm) - rect(kh * 5.8 mm, kh * 3.4 mm), at: [[kh * 0.4 mm, kh * 19.2 mm], [kh * 19.2 mm, kh * 19.2 mm], [kh * 38.1 mm, kh * 19.2 mm], [kh * 0.4 mm, kh * -19.2 mm], [kh * 19.2 mm, kh * -19.2 mm], [kh * 38.1 mm, kh * -19.2 mm]]) }
+  h_ph = extrude(h_ph_plan, kh * 0.25 mm)
+  color h_ph "#4a4d51"
+  sketch h_bt_plan on place(origin: [lx, ly, zm + kh * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_bt = repeat(rect(kh * 4.8 mm, kh * 6.6 mm, corner: kh * 1.8 mm) - rect(kh * 3.4 mm, kh * 5.2 mm, corner: kh * 1.2 mm), at: [[kh * 0.4 mm, kh * 11.8 mm], [kh * 19.2 mm, kh * 11.8 mm], [kh * 38.1 mm, kh * 11.8 mm], [kh * 0.4 mm, kh * -11.8 mm], [kh * 19.2 mm, kh * -11.8 mm], [kh * 38.1 mm, kh * -11.8 mm]]) }
+  h_bt = extrude(h_bt_plan, kh * 0.25 mm)
+  color h_bt "#4a4d51"
+  sketch h_stifte_plan on place(origin: [lx, ly, zm + kh * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_stifte = repeat(circle(r: kh * 0.6 mm), at: [[kh * 0.4 mm, kh * 12.9 mm], [kh * 19.2 mm, kh * 12.9 mm], [kh * 38.1 mm, kh * 12.9 mm], [kh * 0.4 mm, kh * -12.9 mm], [kh * 19.2 mm, kh * -12.9 mm], [kh * 38.1 mm, kh * -12.9 mm], [kh * 0.4 mm, kh * 10.7 mm], [kh * 19.2 mm, kh * 10.7 mm], [kh * 38.1 mm, kh * 10.7 mm], [kh * 0.4 mm, kh * -10.7 mm], [kh * 19.2 mm, kh * -10.7 mm], [kh * 38.1 mm, kh * -10.7 mm]]) }
+  h_stifte = extrude(h_stifte_plan, kh * 0.25 mm)
+  color h_stifte "#d9b53c"
+  sketch h_schrift_plan on place(origin: [lx, ly, zm + kh * ((hz + 0.1 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_schrift = text("HexaCharger Pro", height: kh * 2.6 mm, font: bold, at: [kh * 19.3 mm, kh * -1.2 mm], align: center) }
+  h_schrift = extrude(h_schrift_plan, kh * 0.2 mm)
+  color h_schrift "#ea6d2c"
+  sketch h_usb_plan on place(origin: [lx, ly + kh * (-by / 2 - 0.2 mm), zm - kh * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { h_usb = rect(kh * 9.4 mm, kh * 3.6 mm, center: [0, kh * 18 mm], corner: kh * 1.7 mm) }
+  h_usb = extrude(h_usb_plan, kh * 1 mm)
+  color h_usb "#17191b"
+  sketch h_auslass_plan on place(origin: [lx, ly + kh * (by / 2 + 0.2 mm - 1 mm), zm - kh * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { h_auslass = repeat(rect(kh * 4.8 mm, kh * 1.4 mm, corner: kh * 0.6 mm), at: [[kh * -14 mm, kh * 8.6 mm], [kh * -7 mm, kh * 8.6 mm], [0, kh * 8.6 mm], [kh * 7 mm, kh * 8.6 mm], [kh * 14 mm, kh * 8.6 mm], [kh * -17.5 mm, kh * 10.9 mm], [kh * -10.5 mm, kh * 10.9 mm], [kh * -3.5 mm, kh * 10.9 mm], [kh * 3.5 mm, kh * 10.9 mm], [kh * 10.5 mm, kh * 10.9 mm], [kh * 17.5 mm, kh * 10.9 mm], [kh * -14 mm, kh * 13.2 mm], [kh * -7 mm, kh * 13.2 mm], [0, kh * 13.2 mm], [kh * 7 mm, kh * 13.2 mm], [kh * 14 mm, kh * 13.2 mm], [kh * -17.5 mm, kh * 15.5 mm], [kh * -10.5 mm, kh * 15.5 mm], [kh * -3.5 mm, kh * 15.5 mm], [kh * 3.5 mm, kh * 15.5 mm], [kh * 10.5 mm, kh * 15.5 mm], [kh * 17.5 mm, kh * 15.5 mm], [kh * -14 mm, kh * 17.8 mm], [kh * -7 mm, kh * 17.8 mm], [0, kh * 17.8 mm], [kh * 7 mm, kh * 17.8 mm], [kh * 14 mm, kh * 17.8 mm], [kh * -17.5 mm, kh * 20.1 mm], [kh * -10.5 mm, kh * 20.1 mm], [kh * -3.5 mm, kh * 20.1 mm], [kh * 3.5 mm, kh * 20.1 mm], [kh * 10.5 mm, kh * 20.1 mm], [kh * 17.5 mm, kh * 20.1 mm]]) }
+  h_auslass = extrude(h_auslass_plan, kh * 1 mm)
+  color h_auslass "#1a0f0a"
+  sketch h_kerben_plan on place(origin: [lx, ly + kh * (by / 2 + 0.2 mm - 1 mm), zm - kh * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { h_kerben = repeat(rect(kh * 1.8 mm, kh * 3 mm), at: [[kh * -15.4 mm, kh * 3.7 mm], [kh * -11 mm, kh * 3.7 mm], [kh * -6.6 mm, kh * 3.7 mm], [kh * -2.2 mm, kh * 3.7 mm], [kh * 2.2 mm, kh * 3.7 mm], [kh * 6.6 mm, kh * 3.7 mm], [kh * 11 mm, kh * 3.7 mm], [kh * 15.4 mm, kh * 3.7 mm]]) }
+  h_kerben = extrude(h_kerben_plan, kh * 1 mm)
+  color h_kerben "#1a0f0a"
+  sketch h_luefter_plan on place(origin: [lx, ly, zm + kh * ((1.9 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_luefter = circle(r: kh * 10.5 mm, center: [kh * -34 mm, 0]) }
+  h_luefter = extrude(h_luefter_plan, kh * 0.3 mm)
+  color h_luefter "#1a0f0a"
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

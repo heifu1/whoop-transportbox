@@ -3,16 +3,20 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { spawn } = require('child_process');
 const S = __dirname, OUT = process.argv[2], src = path.join(S, 'cad-e15f', 'project'), W = path.join(S, 'web-build');
-const drohnen = [['air65', 'BETAFPV Air65'], ['air75', 'BETAFPV Air75']];
-const lader = [['betafpv', 'BETAFPV Charger'], ['vifly', 'VIFLY WhoopStor 3']];
+const drohnen = [['air65', 'BETAFPV Air65'], ['air75', 'BETAFPV Air75'], ['meteor75pro2', 'BETAFPV Meteor75 Pro II Analog'], ['meteor75pro2-o4', 'BETAFPV Meteor75 Pro II O4']];
+const lader = [['betafpv', 'BETAFPV Charger'], ['vifly', 'VIFLY WhoopStor 3'], ['e625', 'ISDT E625'], ['w63', 'GEPRC WooPower W63'], ['hexa', 'BETAFPV HexaCharger Pro']];
 const akkus = [['lava2-580', 'LAVA II 580 mAh'], ['lava2-280', 'LAVA II 280 mAh'], ['lava2-320', 'LAVA II 320 mAh'], ['lava2-480', 'LAVA II 480 mAh'], ['lava2-680', 'LAVA II 680 mAh'], ['lava-260', 'LAVA 260 mAh'], ['lava-300', 'LAVA 300 mAh'], ['lava-450', 'LAVA 450 mAh'], ['lava-550', 'LAVA 550 mAh']];
 // Welche Akkus zu welcher Drohne gehoeren, der erste ist der Standard. Gleiche Liste wie PASST in konfigurator/app.js
-const passt = [[2, 1, 5, 6], [0, 3, 4, 7, 8]];
+const passt = [[2, 1, 5, 6], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8]];
+// Der Meteor75 Pro II O4 (3) faehrt in der Box der analogen Version (2) mit, nur die Drohne selbst ist eine andere
+const GLEICH = { 3: 2 };
 const schrauben = [['m3x30', 'M3 × 30'], ['m3x20', 'M3 × 20'], ['m4x20', 'M4 × 20'], ['m4x30', 'M4 × 30']];
 const mk = d => fs.mkdirSync(d, { recursive: true });
 
 // Klarer Kunststoff an der Drohne: Farbe im Modell und wie dicht er wirkt
-const KLAR = { '233,241,245': .42, '233,241,246': .8, '238,243,247': .5 };
+const KLAR = { '233,241,245': .42, '233,241,246': .8, '238,243,247': .5, '118,124,130': .8 };
+// Der Rahmen der O4-Version ist rauchgrau, im Modell haben alle Rahmen dieselbe Farbe
+const O4 = c => c.toLowerCase() === '#7cc0ee' ? '#767c82' : c;
 
 // ---------- Netze ----------
 const buf = (b64, T) => { const b = Buffer.from(b64, 'base64'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
@@ -101,21 +105,24 @@ function trennen(dir) {
 
 // ---------- Varianten bauen ----------
 const jobs = [];
-for (let d = 0; d < 2; d++) for (let l = 0; l < 2; l++) { const a0 = passt[d][0]; for (let s = 0; s < 4; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
-for (const j of jobs) j.id = '' + j.d + j.l + j.a + j.s + (j.pose ? 'offen' : '');
-const fertig = process.argv.includes('--ohne-bau');
+for (let d = 0; d < 4; d++) for (let l = 0; l < lader.length; l++) { const a0 = passt[d][0]; if (d in GLEICH) { jobs.push({ d, l, a: a0, s: 0 }, { d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); continue; } for (let s = 0; s < 4; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
+// Air65 im Einsatz der Air75-Box, dazu alle Akkus des Air65 im Deckel des Air75
+for (let l = 0; l < lader.length; l++) for (const a of passt[0]) jobs.push({ d: 1, l, a, s: 0, einsatz: 1 });
+for (const j of jobs) j.id = '' + j.d + j.l + j.a + j.s + (j.pose ? 'offen' : '') + (j.einsatz ? 'einsatz' : '');
+// --ohne-bau nimmt alle vorhandenen Bauten, --nur-neue baut nur, was noch fehlt. Beides nur, wenn sich am Modell nichts daran geaendert hat
+const fertig = process.argv.includes('--ohne-bau'), nurNeue = process.argv.includes('--nur-neue');
 const build = j => new Promise((ok, no) => {
-  if (fertig) return ok(path.join(W, j.id + '.json'));
+  if (fertig || nurNeue && fs.existsSync(path.join(W, j.id + '.json'))) return ok(path.join(W, j.id + '.json'));
   const dir = path.join(W, j.id, 'project'), f = path.join(W, j.id + '.json'); mk(dir);
   for (const x of fs.readdirSync(src)) if (/\.(part|asm)\.txt$|^design\.json$|^manifest\.txt$/.test(x)) fs.copyFileSync(path.join(src, x), path.join(dir, x));
   const m = path.join(dir, 'main.asm.txt'); let t = fs.readFileSync(m, 'utf8');
-  for (const [n, v] of [['whoop_typ', j.d], ['lader_typ', j.l], ['akku_typ', j.a], ['schraube_typ', j.s]]) { const re = new RegExp('(param ' + n + ': count = )\\d+'); if (!re.test(t)) throw new Error(n); t = t.replace(re, '$1' + v); }
+  for (const [n, v] of [['whoop_typ', j.d], ['lader_typ', j.l], ['akku_typ', j.a], ['schraube_typ', j.s], ['mit_einsatz', j.einsatz || 0]]) { const re = new RegExp('(param ' + n + ': count = )\\d+'); if (!re.test(t)) throw new Error(n); t = t.replace(re, '$1' + v); }
   fs.writeFileSync(m, t); trennen(dir); if (fs.existsSync(f)) fs.unlinkSync(f);
   const c = spawn(process.execPath, [path.join(S, 'cad.cjs'), path.join(S, 'cad-e15f'), dir, '--built', f, ...(j.pose ? ['--pose', j.pose] : [])]); let o = ''; c.stdout.on('data', x => o += x); c.stderr.on('data', x => o += x);
   c.on('close', () => { const e = o.split(/\r?\n/).filter(l => /^ERROR|Fault found/.test(l)); if (!fs.existsSync(f) || e.length) return no(new Error(j.id + ' ' + (e[0] || o.slice(-400)))); ok(f); });
 });
-// Das untere Fach mit eigenem Fachdeckel gibt es nur bei Air65 mit VIFLY, sonst liegt dieser Deckel als Ersatz neben der Box
-const fach2 = j => j.d === 0 && j.l === 1;
+// Das untere Fach mit eigenem Fachdeckel gibt es nur, wo Platz ist, sonst liegt dieser Deckel als Ersatz neben der Box. Gleiche Tabelle wie fach2 in masse.part.txt
+const fach2 = j => j.d === 0 && j.l > 0 || j.d === 1 && j.l === 3;
 const teile = ['unterteil', 'unterteil_bloecke', 'deckel', 'deckel_bloecke', 'verschluss', 'akkueinsatz', 'fachdeckel'], schr = ['schraube_links', 'schraube_rechts', 'schraube_vorn'], geraete = ['whoop', 'ladegeraet', 'akkus'];
 const daten = { hinweis: 'Alle Maße in mm. GLB in Millimetern, Z oben, Lage der geschlossenen Box. Aufbau siehe PARAMETER.md', drohnen: [], ladegeraete: [], akkus: [], schrauben: [], boxen: [], druck: {} }, fehler = [], bekannt = new Map(), saetze = schrauben.map(() => new Map());
 const put = (rel, b) => { const f = path.join(OUT, rel); mk(path.dirname(f)); fs.writeFileSync(f, b); return rel; }, r3 = v => v.map(x => +x.toFixed(4));
@@ -127,11 +134,23 @@ function versetzt(rel, b, welt = true) { const roh = stueck(b, 'netz', { welt })
 function geraet(ordner, id, name, extra, ts, az, el) { return { id, name, ...extra, masse_modell: box(ts).size, ...(az === undefined ? {} : { bild: put(`${ordner}/${id}.png`, render(ts, az, el)) }) }; }
 const dicke = a => a.masse_modell[2].toFixed(1).replace('.', '-');
 function auswerten(j, f) {
-  const b = JSON.parse(fs.readFileSync(f)), D = drohnen[j.d][0], L = lader[j.l][0], A = akkus[j.a][0], v = `${D}-${L}`, alles = (...l) => l.flat().flatMap(n => tris(body(b, n), true)), a0 = j.a === passt[j.d][0], alleTeile = fach2(j) ? [...teile, 'fachdeckel_unten'] : teile;
+  const b = JSON.parse(fs.readFileSync(f));
+  if (j.d === 3) for (const x of [...b.bodies, ...Object.values(b.shapes).flatMap(s => s.faces)]) if (x.color) x.color = O4(x.color);
+  const D = drohnen[j.d][0], L = lader[j.l][0], A = akkus[j.a][0], v = `${D}-${L}`, alles = (...l) => l.flat().flatMap(n => tris(body(b, n), true)), a0 = j.a === passt[j.d][0], alleTeile = fach2(j) ? [...teile, 'fachdeckel_unten'] : teile;
+  if (j.einsatz) {
+    const e = daten.boxen.find(x => x.id === v), halter = versetzt(`halter/akku-${dicke(daten.akkus[j.a])}mm.glb`, body(b, 'akkueinsatz')); if (halter.join() !== e.platz.akkueinsatz.join()) throw new Error('Halter sitzt anders');
+    e.einsatz = { teil: 'einsatz/air65.glb', platz: versetzt('einsatz/air65.glb', body(b, 'whoopeinsatz')), drohne: versetzt(`drohnen/${drohnen[0][0]}.glb`, body(b, 'whoop')) };
+    e.platz.akkus[A] = versetzt(`akkus/${A}.glb`, body(b, 'akkus')); daten.druck.whoopeinsatz = b.bodies.find(x => x.id.split('#')[1] === 'whoopeinsatz').print || {}; return;
+  }
   if (j.pose) { put(`boxen/${v}/offen.png`, render(alles(alleTeile, geraete, schr), 28, 38, 1200, 900)); return; }
+  if (j.d in GLEICH) {
+    const g = daten.boxen.find(x => x.id === `${drohnen[GLEICH[j.d]][0]}-${L}`), e = structuredClone(g); Object.assign(e, { id: v, drohne: D, whoop_typ: j.d, bild_offen: `boxen/${v}/offen.png` });
+    if (!j.l) daten.drohnen[j.d] = geraet('drohnen', D, drohnen[j.d][1], { whoop_typ: j.d }, tris(body(b, 'whoop'), false), 150, 38);
+    e.platz.whoop = versetzt(`drohnen/${D}.glb`, body(b, 'whoop')); daten.boxen.push(e); return;
+  }
   if (a0 && !j.s && !j.l) daten.drohnen[j.d] = geraet('drohnen', D, drohnen[j.d][1], { whoop_typ: j.d }, tris(body(b, 'whoop'), false), 150, 38);
   if (a0 && !j.s && !j.d) daten.ladegeraete[j.l] = geraet('ladegeraete', L, lader[j.l][1], { lader_typ: j.l }, tris(body(b, 'ladegeraet'), false), 35, 42);
-  if (!j.l && !j.s) { const all = tris(body(b, 'akkus'), false), x0 = box(all).lo[0]; const ts = all.filter(t => t.v.every(p => p[0] < x0 + 9)).map(t => ({ c: t.c, v: t.v.map(([x, y, z]) => [z, y, -x]), n: t.n.map(([x, y, z]) => [z, y, -x]) })); daten.akkus[j.a] = geraet('akkus', A, akkus[j.a][1], { akku_typ: j.a, kapazitaet: +akkus[j.a][1].match(/(\d+) mAh/)[1], reihe: akkus[j.a][1].replace(/ \d+ mAh/, ''), herkunft: j.a === 2 ? 'gemessen' : 'hochgerechnet' }, ts); }
+  if (!j.l && !j.s && !daten.akkus[j.a]) { const all = tris(body(b, 'akkus'), false), x0 = box(all).lo[0]; const ts = all.filter(t => t.v.every(p => p[0] < x0 + 9)).map(t => ({ c: t.c, v: t.v.map(([x, y, z]) => [z, y, -x]), n: t.n.map(([x, y, z]) => [z, y, -x]) })); daten.akkus[j.a] = geraet('akkus', A, akkus[j.a][1], { akku_typ: j.a, kapazitaet: +akkus[j.a][1].match(/(\d+) mAh/)[1], reihe: akkus[j.a][1].replace(/ \d+ mAh/, ''), herkunft: j.a === 2 ? 'gemessen' : 'hochgerechnet' }, ts); }
   let e = daten.boxen.find(x => x.id === v); const W0 = box(tris(body(b, 'whoop'), true)), px = (W0.lo[0] + W0.hi[0]) / 2, py = W0.lo[1];
   // Der Pfeil liegt vor der Drohne, 0,8 mm tief
   const u = stueck(body(b, 'unterteil'), 'unterteil', { dunkel: ([x, y, z]) => z < -.05 && z > -.95 && Math.abs(x - px) < 6 && y < py + 9 && y > py - 4 }), d = stueck(body(b, 'deckel'), 'deckel');
@@ -157,7 +176,7 @@ function auswerten(j, f) {
 }
 (async () => {
   mk(OUT); const res = new Map(); let i = 0;
-  await Promise.all([0, 1, 2, 3].map(async () => { while (i < jobs.length) { const j = jobs[i++]; try { res.set(j, await build(j)); } catch (e) { fehler.push(e.message); } } }));
+  await Promise.all([0, 1, 2, 3, 4].map(async () => { while (i < jobs.length) { const j = jobs[i++]; try { res.set(j, await build(j)); } catch (e) { fehler.push(e.message); } } }));
   for (const j of jobs) if (res.has(j)) try { auswerten(j, res.get(j)); } catch (e) { fehler.push(j.id + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
   schrauben.forEach(([id], k) => put(`schrauben/${id}.glb`, glb([...saetze[k].values()])));
   fs.writeFileSync(path.join(OUT, 'daten.json'), JSON.stringify(daten, null, 1));

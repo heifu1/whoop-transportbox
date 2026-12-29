@@ -6,27 +6,30 @@ Alle Maße in mm. Die Webseite setzt jede Box aus Bausteinen zusammen, sowohl di
 
 | Ordner | Inhalt |
 |---|---|
-| `boxen/<box>/` | Unterteil und Deckel ohne Scharnier- und Verschlussblöcke, Fachdeckel, bei Air65 mit VIFLY auch `fachdeckel_unten`, zwei Bilder |
+| `boxen/<box>/` | Unterteil und Deckel ohne Scharnier- und Verschlussblöcke, Fachdeckel, bei Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und bei Air75 mit W63 auch `fachdeckel_unten`, zwei Bilder. Beim Meteor75 Pro II O4 nur ein Bild, die Box ist die der analogen Version |
 | `schrauben/` | je Schraube eine Datei mit Verschluss, Schrauben und allen Blöcken |
 | `halter/` | Akkueinsatz je Akkudicke |
+| `einsatz/` | Einsatz, der den Air65 in der Air75-Box hält, für alle Ladegeräte gleich |
 | `drohnen/`, `ladegeraete/`, `akkus/` | Vorschau der Geräte, Bilder nur bei Drohnen und Ladegeräten. Den Aufdruck der Akkus zeichnet `Etikett` in `konfigurator/betrachter.js` |
 
 GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` steht je Box:
 - `anker`: Mitte des linken Scharniers (x) und hintere Wand (y). Scharnierstücke werden dorthin geschoben und für rechts an x = 0 gespiegelt, Verschlussstücke kommen an die vordere Wand (−y).
 - `tief`, `hoch`: Höhe von Unterteil und Deckel, wählt das passende Stück, etwa `unterteil-hinten-23`.
 - `platz`: Lage von Geräten und Akkueinsatz, deren Nullpunkt in der unteren Ecke liegt.
+- `einsatz`: nur bei den Air75-Boxen, Datei und Lage des Einsatzes und Lage des Air65 darin.
 - `aussen`: Außenmaß der geschlossenen Box je Schraube.
 
 ## Auswahl auf der Webseite
 
 | Auswahl | Parameter | Werte |
 |---|---|---|
-| Drohne | `whoop_typ` | 0 = Air65, 1 = Air75 |
-| Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3 |
+| Drohne | `whoop_typ` | 0 = Air65, 1 = Air75, 2 = Meteor75 Pro II analog, 3 = Meteor75 Pro II O4 |
+| Einsatz für Air65 | `mit_einsatz` | 0 = ohne, 1 = mit, wirkt nur beim Air75 |
+| Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC WooPower W63, 4 = BETAFPV HexaCharger Pro |
 | Akku | `akku_typ` | 0 bis 8, siehe Akkuliste |
 | Schraube | `schraube_typ` | 0 = M3 × 30, 1 = M3 × 20, 2 = M4 × 20, 3 = M4 × 30 |
 
-Drohne und Ladegerät ergeben die vier Boxversionen. Der Akku ändert nur den Akkueinsatz, jede Box hat einen Deckel für alle passenden Akkus. Die Schraube ändert Scharniere und Verschluss.
+Drohne und Ladegerät ergeben 15 Boxversionen, Meteor75 Pro II analog und O4 teilen sich eine. Der Akku ändert nur den Akkueinsatz, jede Box hat einen Deckel für alle passenden Akkus. Die Schraube ändert Scharniere und Verschluss.
 
 ## Eingaben
 
@@ -47,13 +50,27 @@ Die Bausteine gelten für die Standardwerte. Andere Werte brauchen einen neuen E
 |---|---|---|---|---|---|
 | Air65 | 45,26 | 38 | 20 | 20 × 15 | gemessen |
 | Air75 | 53,03 | 47 | 20 | 20 × 15 | Radstand Hersteller, Rest angenommen |
+| Meteor75 Pro II, analog und O4 | 56,57 | 53 | 30 | 30 × 17 | Rahmen 108,5 × 108,5 × 16,2 laut Hersteller, Hauben aus Fotos (analog rund 43 hoch, O4 rund 46,5) |
 
 | Ladegerät | Fach L × B × T | Herkunft |
 |---|---|---|
 | BETAFPV | 80 × 47 × 20 | gemessen |
 | VIFLY WhoopStor 3 | 109 × 56 × 31 | Gerät 108 × 55 × 30 laut Hersteller |
+| ISDT E625 | 109 × 59,5 × 26,2 | Gerät 108 × 58,5 × 25,2 laut Handel |
+| GEPRC WooPower W63 | 126 × 62 × 29, dazu 4 Luftspalt darunter | Gerät 125 × 61 × 28 laut Hersteller |
+| BETAFPV HexaCharger Pro | 107 × 57 × 26,5, dazu vorn 4 Luftspalt darunter | Gerät 106 × 56 × 25,5 laut Hersteller |
 
-Die Front vor dem Ladegerät ist offen, von 7 mm über dem Fachboden bis zur Trennfuge. Die Buchsen beginnen beim VIFLY bei etwa 8,5 mm (aus dem Produktfoto geschätzt). An beiden Seiten bleiben mindestens 3 mm Wand vor dem Ladegerät stehen.
+Bei BETAFPV, VIFLY und HexaCharger Pro ist die Front vor dem Ladegerät offen, von 7 mm über dem Fachboden bis zur Trennfuge. Die Buchsen beginnen beim VIFLY bei etwa 8,5 mm (aus dem Produktfoto geschätzt). An beiden Seiten bleiben mindestens 3 mm Wand vor dem Ladegerät stehen.
+
+Anschlüsse und Luft bei E625, W63 und HexaCharger Pro, alles aus Produktfotos geschätzt. E625 und W63 liegen so, dass ihre Eingänge zur linken Wand zeigen, beim HexaCharger Pro zeigt der Eingang nach vorn:
+
+| Ladegerät | Eingang | Lüfter und Schlitze | In der Box |
+|---|---|---|---|
+| E625 | XT60 und USB-C mitten an der langen Seite, etwa 3 bis 13 mm über dem Geräteboden | Lüfter an einer kurzen Seite, Schlitze an der anderen | Lüfter zur Scharnierseite mit Luftkammer und Kanälen, Schlitze zur Front, die ist geschlossen und hat schräge Lüftungsschlitze mit 2 mm Luft dahinter. Kabelöffnung links 34 mm breit |
+| W63 | XT60 und USB-C (hinter einem Schieber) an der langen Seite neben dem Display | Lüfter am Boden, Schlitze an beiden kurzen Seiten | 4 mm Luftspalt unter dem Gerät, Schlitze unten in der linken Wand, Kanäle hinten. Front geschlossen mit schrägen Lüftungsschlitzen, die bis in den Luftspalt reichen. Kabelöffnung links 45 mm breit |
+| HexaCharger Pro | USB-C an der kurzen Seite beim Display, etwa 18 mm über dem Boden | Lüfter am Boden unter dem Display, Auslass an der anderen kurzen Seite | USB-C zur offenen Front. 4 mm Luftspalt nur vorn unter dem Lüfter, gespeist durch fünf Schlitze unter der Front und sieben unten in der linken Wand. Auslass zur Scharnierseite mit Luftkammer und Kanälen |
+
+Die PH2.0-Buchsen an den langen Seiten des W63 sind in der Box verdeckt, die BT2.0-Buchsen oben bleiben frei.
 
 | `akku_typ` | Akku | Länge mit Stecker | Höhe | Dicke | Herkunft |
 |---|---|---|---|---|---|
@@ -68,9 +85,14 @@ Die Front vor dem Ladegerät ist offen, von 7 mm über dem Fachboden bis zur Tre
 | 8 | LAVA 550 | 73,5 | 17 | 7,8 | hochgerechnet |
 
 Hochgerechnet heißt: Herstellermaß plus der Unterschied, der beim 320er gemessen wurde (Länge + 6, Höhe + 2, Dicke + 0,8). Diese Akkus sind nicht nachgemessen.
+
+## Einsatz für den Air65
+
+Außen die Mulden des Air75 minus `druckspiel` je Seite, innen die gemessenen Mulden des Air65. Er steht auf dem Fachboden und endet 0,3 mm unter der Trennfuge, darum 19,7 mm hoch. Wände 1,6 mm, Oberseite 2 mm, Außenrand 8 mm hoch, vorn und hinten je 18 mm offen zum Greifen.
+
 ## Ersatzteilfächer
 
-Jede Box hat ein Fach im Deckel. Air65 mit VIFLY hat ein zweites im Unterteil zwischen Drohne und Scharnierwand, innen 83,3 × 26,9 mm und unter dem Fachdeckel 28 mm tief. Die Drohne rückt dafür 14,5 mm nach vorn. Beide Fachdeckel liegen 0,6 mm unter der Trennfuge, der Muschelgriff steht 3,9 mm darüber und taucht bei geschlossener Box in die andere Hälfte.
+Jede Box hat ein Fach im Deckel. Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und Air75 mit W63 haben ein zweites im Unterteil zwischen Drohne und Scharnierwand (`fach2` in `masse.part.txt`), bei Air65 mit VIFLY innen 83,3 × 26,9 mm und unter dem Fachdeckel 28 mm tief. Die Drohne rückt dafür nach vorn, dort um 14,5 mm. Beide Fachdeckel liegen 0,6 mm unter der Trennfuge, der Muschelgriff steht 3,9 mm darüber und taucht bei geschlossener Box in die andere Hälfte.
 
 ## Formeln
 
@@ -78,7 +100,7 @@ Jede Box hat ein Fach im Deckel. Air65 mit VIFLY hat ein zweites im Unterteil zw
 |---|---|
 | Akkufach entspannt | `akku_dicke − klemmung` |
 | Raster der Akkufächer | `max(12,5; 2 + akku_dicke + 0,4 + feder + 1,5)` |
-| Mitte der Rippen ab Scharnierwand | 32,5 (Air65) oder 38,25 (Air75) |
+| Mitte der Rippen ab Scharnierwand | 32,5 (Air65) oder 38,25 (Air75 und Meteor75) |
 | Ende des Akkueinsatzes ab linker Wand | `1,5 + druckspiel + akku_anzahl × raster + 2 + 0,1 + 0,9 + druckspiel + 2` |
 | Whoop-Mitte ab linker Wand | `max(0,42 + lader_breite + 3,9 + fach/2; einsatz_ende + 1 + canopy_breite/2)` |
 | Whoop-Fach | `fach = mittenabstand + mulde` |
@@ -89,6 +111,6 @@ Jede Box hat ein Fach im Deckel. Air65 mit VIFLY hat ein zweites im Unterteil zw
 | Gehäusemaß ohne Scharniere und Verschluss | `innen + 2 × 4,8 + 2 × 1,5` |
 | Gesamthöhe | `tiefe_unterteil + tiefe_deckel + 2 × 3` |
 
-Die Werte mit „oder“ gelten für Air65 und Air75, jeweils vom größten passenden Akku.
+Die Werte mit „oder“ gelten für Air65 und für Air75 oder Meteor75, jeweils vom größten passenden Akku.
 
 `lader_breite`, `lader_länge` und `lader_tiefe` sind die Fachmaße aus der Tabelle oben.

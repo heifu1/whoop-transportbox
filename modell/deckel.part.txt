@@ -6,8 +6,8 @@ part "Deckel" {
   or made by print(process: "SLS"), material "PA12"
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
-  param whoop_typ: count = 0 in 0..1 "Drohne (0 = Air65, 1 = Air75)"
-  param lader_typ: count = 0 in 0..1 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3)"
+  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
@@ -113,7 +113,7 @@ part "Deckel" {
   // Nut für die Feder am Unterteil, ringsum 0,2 mm breiter und 0,4 mm tiefer
   sketch nut_plan on xy(m.nut_t) {
     ring = rect(m.innen_l + 2 * (m.feder_a + m.feder_b + m.nut_luft), m.innen_b + 2 * (m.feder_a + m.feder_b + m.nut_luft), corner: 3.5 mm + m.feder_a + m.feder_b + m.nut_luft) - rect(m.innen_l + 2 * (m.feder_a - m.nut_luft), m.innen_b + 2 * (m.feder_a - m.nut_luft), corner: 3.5 mm + m.feder_a - m.nut_luft)
-    rille = ring - rect(m.feld_a - m.feld_i + 2 * 2.2 mm, 12 mm, center: [-(m.feld_i + m.feld_a) / 2, m.vorn])
+    rille = ring - rect(m.feld_a - m.feld_i + 2 * 2.2 mm, 12 mm, center: [-(m.feld_i + m.feld_a) / 2, m.vorn - [0 mm, 40 mm][m.front_zu]]) - rect(12 mm, m.seite_b + 2 * 2.2 mm, center: [m.links - [40 mm, 4 mm][m.seite], m.lader_y + m.seite_y])
   }
   nut = cut(nut_plan, depth: m.nut_t)
 
