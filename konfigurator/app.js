@@ -14,17 +14,17 @@
     teile: [['Blue', '#1f6fd6'], ['Orange', '#f07a2a'], ['Yellow', '#f2c12e'], ['Green', '#4c9a4a'], ['White', '#eceeed'], ['Gray', '#8b9498'], ['Black', '#25282a']],
     logo: [['White', '#eceeed'], ['Black', '#25282a'], ['Blue', '#1f6fd6'], ['Orange', '#f07a2a'], ['Yellow', '#f2c12e'], ['Green', '#4c9a4a'], ['Red', '#b3261e']],
   };
-  // Battery sets, following the BETAFPV recommendations. The first one is the default. The Meteor75 Pro II takes the same ones as the Air75
-  const PASST = { air65: ['lava2-320', 'lava2-280', 'lava-260', 'lava-300'], air75: ['lava2-580', 'lava2-480', 'lava2-680', 'lava-450', 'lava-550'] };
-  const SATZ = { air65: 'air65', air75: 'air75', meteor75pro2: 'air75', 'meteor75pro2-o4': 'air75' }, SATZNAME = { air65: 'Air65', air75: 'Air75 and Meteor75' };
-  // The tray holds an Air65 in the larger boxes, so both sets of batteries make sense there
+  // The small batteries fit every drone, the large ones all but the Air65. BETAFPV calls the 680 too long for the Meteor65 Pro II
+  const AKKUS = { klein: ['lava2-320', 'lava2-280', 'lava-260', 'lava-300'], gross: ['lava2-580', 'lava2-480', 'lava2-680', 'lava-450', 'lava-550'] }, FUER = { klein: 'all drones', gross: 'Meteor65, Air75 and Meteor75' };
+  const passt = id => AKKUS.klein.includes(id) || wahl.drohne !== 'air65' && !(id === 'lava2-680' && wahl.drohne.startsWith('meteor65'));
+  // Default battery of each drone, then the last one picked for it. The tray holds an Air65 in the boxes of the Air75 and Meteor75, it starts with the battery of the Air65
+  const zuletzt = { air65: 'lava2-320', tray: 'lava2-320', meteor65pro2: 'lava2-480', 'meteor65pro2-o4': 'lava2-480', air75: 'lava2-580', meteor75pro2: 'lava2-580', 'meteor75pro2-o4': 'lava2-580' };
   let einsatz = false;
-  const mitEinsatz = () => einsatz && wahl.drohne !== 'air65', passtZu = s => s === SATZ[wahl.drohne] || mitEinsatz() && s === 'air65';
+  const mitEinsatz = () => einsatz && /75/.test(wahl.drohne), platz = () => mitEinsatz() ? 'tray' : wahl.drohne;
   const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320', schraube: 'm3x30' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1], logo: FARBEN.logo[0][1] };
   // Own logo on the lid: art is 'relief' (one layer deep) or 'farbe' (second filament), groesse is the share of the largest size that fits
   const logo = { bild: null, name: '', art: 'relief', groesse: .6, umkehren: false }; let praegung = null;
   const zweifarbig = () => logo.bild && logo.art === 'farbe';
-  const zuletzt = Object.fromEntries(Object.entries(PASST).map(([d, l]) => [d, l[0]]));
   // Screws in the order shown. Each one has its own set of hinge and latch blocks.
   // 20 mm makes the latch only half as wide, 40 mm cuts a very long thread and its blocks reach over the edge of the flat wall. Both work, 30 and 35 mm have neither problem
   const SCHRAUBEN = { Recommended: ['m3x30', 'm3x35', 'm4x30', 'm4x35'], Works: ['m3x20', 'm3x40', 'm4x20', 'm4x40'] };
@@ -40,7 +40,7 @@
   function ausAdresse() {
     const p = new URLSearchParams(location.hash.slice(1));
     for (const [k, l] of [['drohne', 'drohnen'], ['ladegeraet', 'ladegeraete'], ['akku', 'akkus'], ['schraube', 'schrauben']]) if (finde(l, p.get(k))) wahl[k] = p.get(k);
-    einsatz = p.get('einsatz') === 'air65'; passend(); const k = Math.min(9999, Math.max(0, p.get('sticker') | 0)); keim = k;
+    einsatz = p.get('einsatz') === 'air65'; if (!finde('akkus', p.get('akku'))) wahl.akku = zuletzt[platz()]; passend(); const k = Math.min(9999, Math.max(0, p.get('sticker') | 0)); keim = k;
   }
   const merken = () => history.replaceState(null, '', '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}), ...(keim ? { sticker: keim } : {}) }));
   // Sticker bomb, just for fun and only in the preview. The number is in the link, so others see the same stickers. 0 is a clean box
@@ -56,14 +56,11 @@
   }
   const neueSticker = warte => { const alt = keim; while (keim === alt) keim = 1 + Math.random() * 9999 | 0; merken(); kleben(warte); };
   // Only batteries that fit the drone; going back to a drone brings its last battery back
-  function passend() {
-    const s = Object.keys(PASST).find(s => PASST[s].includes(wahl.akku));
-    if (passtZu(s)) zuletzt[s] = wahl.akku; else wahl.akku = zuletzt[SATZ[wahl.drohne]];
-  }
+  function passend() { if (passt(wahl.akku)) zuletzt[platz()] = wahl.akku; else wahl.akku = zuletzt[platz()]; }
   // First word slim, the rest bold italic
   const geteilt = n => { const i = n.indexOf(' ') + 1; return [n.slice(0, i), el('b', { textContent: n.slice(i) })]; };
   function auswahl(gruppe, id, ...inhalt) {
-    return el('label', {}, el('input', { type: 'radio', name: gruppe, value: id, onchange() { wahl[gruppe] = id; passend(); merken(); zeige(); } }), ...inhalt);
+    return el('label', {}, el('input', { type: 'radio', name: gruppe, value: id, onchange() { wahl[gruppe] = id; if (gruppe === 'drohne') wahl.akku = zuletzt[platz()]; passend(); merken(); zeige(); } }), ...inhalt);
   }
   // Small picture of a battery: its label, tilted, with a dark edge below
   function akkubild(a) {
@@ -71,17 +68,17 @@
     k.translate(96, 54); k.rotate(-.42); k.fillStyle = '#08090a'; k.fillRect(-b / 2 + 8, -h / 2 + 5, b - 8, h); k.imageSmoothingQuality = 'high'; k.drawImage(e, -b / 2, -h / 2, b, h); return c;
   }
   function aufbauen() {
-    const klein = { air65: '65 mm frame', air75: '75 mm frame', meteor75pro2: 'Analog, 80 mm frame', 'meteor75pro2-o4': 'O4, 80 mm frame', betafpv: '80 × 47 × 20 mm', vifly: '108 × 55 × 30 mm', e625: '108 × 59 × 25 mm', w63: '125 × 61 × 28 mm', hexa: '106 × 56 × 26 mm', none: '6 more batteries' };
-    // Both Meteor versions share a title, the line below tells them apart
+    const klein = { air65: '65 mm frame', air75: '75 mm frame', meteor65pro2: 'Analog, 70 mm frame', 'meteor65pro2-o4': 'O4, 70 mm frame', meteor75pro2: 'Analog, 80 mm frame', 'meteor75pro2-o4': 'O4, 80 mm frame', betafpv: '80 × 47 × 20 mm', vifly: '108 × 55 × 30 mm', e625: '108 × 59 × 25 mm', w63: '125 × 61 × 28 mm', hexa: '106 × 56 × 26 mm', none: '6 more batteries' };
+    // Both versions of a Meteor share a title, the line below tells them apart
     const titel = n => n.replace(/ (Analog|O4)$| WooPower/, '');
     for (const [l, g] of [['drohnen', 'drohne'], ['ladegeraete', 'ladegeraet']]) $(l).append(...daten[l].map(x => auswahl(g, x.id, el('img', { src: BASIS + x.bild, alt: '' }), el('span', { className: 'titel' }, ...geteilt(titel(x.name))), el('small', { textContent: klein[x.id] }))));
-    for (const satz in PASST) {
-      const chips = daten.akkus.filter(a => PASST[satz].includes(a.id)).sort((a, b) => b.reihe.localeCompare(a.reihe) || a.kapazitaet - b.kapazitaet).map(a => {
+    for (const satz in AKKUS) {
+      const chips = daten.akkus.filter(a => AKKUS[satz].includes(a.id)).sort((a, b) => b.reihe.localeCompare(a.reihe) || a.kapazitaet - b.kapazitaet).map(a => {
         const bild = akkubild(a), c = auswahl('akku', a.id, bild, el('b', { textContent: a.kapazitaet }), el('small', { textContent: a.reihe }));
         c.firstChild.setAttribute('aria-label', a.name); return c;
       });
-      const g = el('div', { className: 'gruppe' }, el('h3', { id: 'akkus-' + satz }, el('b', { textContent: SATZNAME[satz] }), ' compatible'), el('div', { className: 'chips' }, ...chips));
-      g.dataset.satz = satz; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'akkus-' + satz); $('akkus').append(g);
+      const g = el('div', { className: 'gruppe' }, el('h3', { id: 'akkus-' + satz }, 'Fits ', el('b', { textContent: FUER[satz] })), el('div', { className: 'chips' }, ...chips));
+      g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'akkus-' + satz); $('akkus').append(g);
     }
     for (const [titel, ids] of Object.entries(SCHRAUBEN)) { const g = el('div', { className: 'gruppe' }, el('h3', { id: 'schrauben-' + titel }, el('b', { textContent: titel })), el('div', { className: 'chips vier' }, ...ids.map(id => {
       const s = finde('schrauben', id), bild = el('canvas', { width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true'); schraubenbilder.push([bild, s]);
@@ -120,14 +117,14 @@
     box = daten.boxen.find(b => b.drohne === wahl.drohne && b.ladegeraet === wahl.ladegeraet); akku = finde('akkus', wahl.akku); schraube = finde('schrauben', wahl.schraube);
     const d = finde('drohnen', box.drohne), l = finde('ladegeraete', box.ladegeraet), a = akku, s = schraube.name.replaceAll(' ', '\u00a0');
     for (const k in wahl) for (const e of document.getElementsByName(k)) e.checked = e.value === wahl[k];
-    for (const g of document.querySelectorAll('#akkus .gruppe')) { const aus = !passtZu(g.dataset.satz); g.classList.toggle('aus', aus); for (const e of g.querySelectorAll('input')) e.disabled = aus; }
+    for (const e of document.getElementsByName('akku')) e.disabled = !passt(e.value);
     $('einsatzwahl').hidden = !box.einsatz; $('einsatz').checked = einsatz;
     $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${box.vorrat ? 'no charger' : l.name}, ${box.plaetze - 1}${box.vorrat ? ' + ' + box.vorrat.anzahl : ''} × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
     $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i], 0), el('small', { textContent: ' mm' })))));
     const hinweise = ['This box has not been test printed yet.'];
     if (a.herkunft !== 'gemessen') hinweise.push(`The ${a.name} size is estimated from manufacturer data. Measure your battery before printing.`);
     if (d.id === 'air75') hinweise.push('Air75 ducts and canopy are assumed. Only the motor spacing comes from the manufacturer.');
-    if (d.id.startsWith('meteor75')) hinweise.push('Meteor75 Pro II frame size comes from the manufacturer, the canopy is estimated from photos. The box is the same for analog and O4.');
+    if (d.id.startsWith('meteor')) hinweise.push(`${d.id.slice(0, 8).replace('m', 'M')} Pro II frame size comes from the manufacturer, the canopy is estimated from photos. The box is the same for analog and O4.`);
     if (l.id === 'vifly') hinweise.push('VIFLY size comes from the manufacturer, port positions are estimated from a photo. Measure before printing: the lowest port should sit at least 8 mm above the bottom.');
     if (l.id === 'e625') hinweise.push('E625 size comes from the manufacturer, the positions of the ports, fan and vents are estimated from photos. XT60 and USB-C sit at the opening in the left wall.');
     if (l.id === 'w63') hinweise.push('W63 size comes from the manufacturer, the positions of the ports, fan and vents are estimated from photos. XT60 and USB-C sit at the opening in the left wall. The PH2.0 sockets on its long sides are covered while it is in the box, the BT2.0 ports on top are free.');
@@ -228,8 +225,8 @@
     speichere(name, [zip([...stl, ['print-settings.txt', new TextEncoder().encode(text)]])], 'application/zip');
     $('zipstatus').textContent = name + ' is ready.';
   };
-  // The Air65 comes with its own battery, switching back brings the Air75 battery back
-  $('einsatz').onchange = e => { einsatz = e.target.checked; wahl.akku = zuletzt[einsatz ? 'air65' : SATZ[wahl.drohne]]; passend(); merken(); zeige(); };
+  // The Air65 comes with its own battery, switching back brings the battery of the larger drone back
+  $('einsatz').onchange = e => { einsatz = e.target.checked; wahl.akku = zuletzt[platz()]; merken(); zeige(); };
   $('klappe').onclick = () => { auf = !auf; $('klappe').textContent = auf ? 'Close lid' : 'Open lid'; betrachter ? betrachter.klappe(auf) : ersatz(); };
   $('inhalt').onchange = e => betrachter && betrachter.inhalt(e.target.checked);
   // The stickers are on top of the lid, so it closes to show them

@@ -4,7 +4,7 @@ part "Maße" {
   use g = part("geraete.part")
 
   // Auswahl
-  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param whoop_typ: count = 0 in 0..5 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4, 4 = Meteor65 Pro II, 5 = Meteor65 Pro II O4)"
   param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
@@ -19,6 +19,7 @@ part "Maße" {
   let abstand = g.whoop_abstand[whoop_typ]
   let mulde = g.whoop_mulde[whoop_typ]
   let uebergang = g.whoop_uebergang[whoop_typ]
+  let uebergang_heck = g.whoop_uebergang_heck[whoop_typ]
   let canopy_b = g.canopy_breite[whoop_typ]
   let canopy_h = g.canopy_hoehe[whoop_typ]
   let lader_b = g.lader_breite[lader_typ]
@@ -72,8 +73,8 @@ part "Maße" {
   let rippen_h = 13 mm
   let rippen_y = g.halter_mitte[whoop_typ]
   let fach_h = max(akku_h, g.fach_hoehe[whoop_typ])
-  // why: über dem Akkufach hängen die Akkus im Deckel. Bei den hohen Akkus von Air75 und Meteor75 liegt sein Fachdeckel 2 mm tiefer, damit der Griff frei bleibt
-  let akku_senk = [0 mm, 2 mm, 2 mm, 2 mm][whoop_typ]
+  // why: über dem Akkufach hängen die Akkus im Deckel. Bei den hohen Akkus von Air75, Meteor75 und Meteor65 liegt sein Fachdeckel 2 mm tiefer, damit der Griff frei bleibt
+  let akku_senk = [0 mm, 2 mm, 2 mm, 2 mm, 2 mm, 2 mm][whoop_typ]
   // Fachboden des Ladegeräts und Boden des Luftspalts darunter. Das Akkufach ist so tief wie die höchsten Akkus mit 3 mm Luft, dazu 3 mm für den Fachdeckel
   // why: die Schräge unter der Federseite des Fachdeckels steht 3 mm vor, die Akkus passen erst darunter nebeneinander
   let lader_h = [g.lader_hoehe[lader_typ], fach_h + 6 mm + akku_senk][akkufach]
@@ -100,9 +101,9 @@ part "Maße" {
   let lader_l = [lader_l0, innen_b][akkufach]
   let lader_y = [lader_l / 2 + 2 mm - innen_b / 2, 0 mm][akkufach]
 
-  // Zweites Ersatzteilfach unten zwischen Drohne und Scharnierwand. Platz dafür ist nur bei Air65 mit einem langen Ladegerät und bei Air75 mit dem W63, dann rückt die Drohne ganz nach vorn
+  // Zweites Ersatzteilfach unten zwischen Drohne und Scharnierwand. Platz dafür ist nur bei Air65 mit einem langen Ladegerät und bei Air75 und Meteor65 mit dem W63, dann rückt die Drohne ganz nach vorn
   // why: die Nummer ist 1 mit Fach und 0 ohne, Listen wählen damit die Maße
-  let fach2 = [0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0][6 * whoop_typ + lader_typ]
+  let fach2 = [0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0][6 * whoop_typ + lader_typ]
   // Welcher Fachdeckel im Unterteil liegt: 0 keiner, 1 auf dem zweiten Ersatzteilfach, 2 auf dem Akkufach
   let unten_nr = fach2 + 2 * akkufach
   let whoop_y = -fach2 * (innen_b / 2 - fach / 2 - rand)

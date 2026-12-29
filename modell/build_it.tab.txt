@@ -125,7 +125,7 @@
   },
   {
    "title": "Zweiten Fachdeckel einsetzen",
-   "note": "Das untere Fach gibt es bei Air65 mit VIFLY, E625 oder W63 und bei Air75 mit W63. Bei den anderen Boxen ist dieser Fachdeckel ein Ersatz für oben, du musst ihn nicht drucken.\nHäng die sechs Nasen auf der Seite der Drohne ein.\nDrück dann die Seite am Scharnier herunter, bis die zwei Blattfedern einrasten.",
+   "note": "Das untere Fach gibt es bei Air65 mit jedem Ladegerät außer dem kleinen BETAFPV und bei Air75 und Meteor65 mit W63. Bei den anderen Boxen ist dieser Fachdeckel ein Ersatz für oben, du musst ihn nicht drucken.\nHäng die sechs Nasen auf der Seite der Drohne ein.\nDrück dann die Seite am Scharnier herunter, bis die zwei Blattfedern einrasten.",
    "moves": [
     {
      "on": "unterteil",

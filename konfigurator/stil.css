@@ -65,8 +65,7 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .gruppe .vier canvas { width: 56px; height: 56px; }
 .vier b { margin: 0 0 2px; font-size: 14px; white-space: nowrap; }
-.aus .chips { opacity: .38; }
-.aus .chips label { cursor: not-allowed; box-shadow: none; }
+.chips label:has(:disabled) { opacity: .38; cursor: not-allowed; box-shadow: none; }
 
 .farbzeile + .farbzeile, .sticker { margin-top: 14px; }
 .sticker { gap: 12px; white-space: nowrap; }

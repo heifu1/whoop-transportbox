@@ -1,11 +1,11 @@
 partdown 3
-// rough: Vorschau nach Produktfotos von Air65, Air75 und Meteor75 Pro II (analog und O4). Gemessen sind beim Air65 nur Mulden, Canopybreite und Canopyhöhe, beim Air75 der Radstand
+// rough: Vorschau nach Produktfotos von Air65, Air75, Meteor75 Pro II und Meteor65 Pro II (je analog und O4). Gemessen sind beim Air65 nur Mulden, Canopybreite und Canopyhöhe, beim Air75 der Radstand
 part "Drohne" {
   color "#7cc0ee"
   bought
   designation ""
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
-  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param whoop_typ: count = 0 in 0..5 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4, 4 = Meteor65 Pro II, 5 = Meteor65 Pro II O4)"
   param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
@@ -26,10 +26,10 @@ part "Drohne" {
   let zu = -g.whoop_tiefe[typ]
   let rd = (g.whoop_mulde[typ] - 1 mm) / 2
   let rp = rd - 2.2 mm
-  // Meteor75 Pro II: Rahmen 16,2 mm hoch, die Bögen zwischen den Ringen reichen weiter nach außen
-  let met = [0, 0, 1, 1][typ]
-  let rz = [8 mm, 11.4 mm][met]
-  let rh = [7 mm, 4.8 mm][met]
+  // Meteor75 Pro II: Rahmen 16,2 mm hoch, die Bögen zwischen den Ringen reichen weiter nach außen. Meteor65 Pro II: gleiche Bauart, 15,4 mm hoch
+  let met = [0, 0, 1, 1, 1, 1][typ]
+  let rz = [8 mm, 8 mm, 11.4 mm, 11.4 mm, 10.9 mm, 10.9 mm][typ]
+  let rh = [7 mm, 7 mm, 4.8 mm, 4.8 mm, 4.5 mm, 4.5 mm][typ]
   let punkte = [[wx + a, a], [wx - a, a], [wx - a, -a], [wx + a, -a]]
 
   // Rahmen: vier Ringe mit Lippe, sieben geschwungene Speichen je Motor, Bögen zwischen den Ringen
@@ -80,8 +80,8 @@ part "Drohne" {
 
   // Propeller aus klarem Kunststoff: Air75 zweiblättrig, die anderen dreiblättrig
   let blatt = formula(w, is: polygon([[1.4 mm * cos(w - 90 deg), 1.4 mm * sin(w - 90 deg)], [0.3 * rp * cos(w - 32 deg), 0.3 * rp * sin(w - 32 deg)], [0.62 * rp * cos(w - 20 deg), 0.62 * rp * sin(w - 20 deg)], [0.9 * rp * cos(w - 9 deg), 0.9 * rp * sin(w - 9 deg)], [rp * cos(w + 2 deg), rp * sin(w + 2 deg)], [0.95 * rp * cos(w + 11 deg), 0.95 * rp * sin(w + 11 deg)], [0.62 * rp * cos(w + 12 deg), 0.62 * rp * sin(w + 12 deg)], [0.3 * rp * cos(w + 16 deg), 0.3 * rp * sin(w + 16 deg)], [1.4 mm * cos(w + 90 deg), 1.4 mm * sin(w + 90 deg)]], corner: [0, 1 mm, 2 mm, 1.5 mm, 1 mm, 1 mm, 2 mm, 1 mm, 0]))
-  let w2 = [150 deg, 210 deg, 150 deg, 150 deg][typ]
-  let w3 = [270 deg, 210 deg, 270 deg, 270 deg][typ]
+  let w2 = [150 deg, 210 deg, 150 deg, 150 deg, 150 deg, 150 deg][typ]
+  let w3 = [270 deg, 210 deg, 270 deg, 270 deg, 270 deg, 270 deg][typ]
   sketch prop_plan on xy(zu + 12.8 mm) { props = repeat(blatt(30 deg) + blatt(w2) + blatt(w3) + circle(r: 2.4 mm), at: punkte) }
   props = extrude(prop_plan, 0.9 mm)
   color props "#e9f1f5"
@@ -112,13 +112,13 @@ part "Drohne" {
 
   // Hauben: es gibt keine Bedingungen, darum schrumpft jede nicht gewählte Haube auf ein Fünfzigstel und verschwindet in der Kamera
   // Kamera: vorderes Ende, Höhe der Mitte und Radius
-  let ky = [14.6 mm, 14.6 mm, 19 mm, 35 mm][typ]
-  let kz = zu + [27.4 mm, 27.4 mm, 30.5 mm, 33.5 mm][typ]
-  let kr = [5.6 mm, 5.6 mm, 5.4 mm, 8 mm][typ]
+  let ky = [14.6 mm, 14.6 mm, 19 mm, 35 mm, 19 mm, 35 mm][typ]
+  let kz = zu + [27.4 mm, 27.4 mm, 30.5 mm, 33.5 mm, 30.5 mm, 33.5 mm][typ]
+  let kr = [5.6 mm, 5.6 mm, 5.4 mm, 8 mm, 5.4 mm, 8 mm][typ]
   let hy = ky - 5 mm
-  let ka = [1, 1, 0.02, 0.02][typ]
-  let km = [0.02, 0.02, 1, 0.02][typ]
-  let kd = [0.02, 0.02, 0.02, 1][typ]
+  let ka = [1, 1, 0.02, 0.02, 0.02, 0.02][typ]
+  let km = [0.02, 0.02, 1, 0.02, 1, 0.02][typ]
+  let kd = [0.02, 0.02, 0.02, 1, 0.02, 1][typ]
   let zc = zu + 11.4 mm
   let zo = zu + 35 mm
   let kl = zo - 7.6 mm
@@ -142,7 +142,7 @@ part "Drohne" {
   sketch spitze_plan on place(origin: [wx, hy + ka * ((-3 mm) - hy), kz + ka * ((zo - 6 mm) - kz)], z: [0, -0.94, 0.34]) { spitze = circle(r: ka * 0.45 mm) }
   spitze = extrude(spitze_plan, ka * 18 mm)
   color spitze "#dfe5e9"
-  // Meteor75 Pro II analog: weiße Schalenhaube mit seitlichen Fenstern, Maße aus dem Seitenfoto des Herstellers
+  // Meteor75 und Meteor65 Pro II analog: weiße Schalenhaube mit seitlichen Fenstern, Maße aus dem Seitenfoto des Herstellers
   sketch m_dach_plan on place(origin: [wx + km * (-11 mm), hy - km * hy, kz + km * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { m_dach = stroke([[km * 18 mm, km * 19 mm], [km * 18.4 mm, km * 29 mm], [km * 15 mm, km * 34.6 mm], [km * 9 mm, km * 37.4 mm], [km * 1 mm, km * 36.9 mm], [km * -8 mm, km * 32.4 mm], [km * -15 mm, km * 24.6 mm], [km * -19 mm, km * 16.8 mm]], width: km * 1.5 mm) }
   m_dach = extrude(m_dach_plan, km * 22 mm)
   color m_dach "#f1f3f4"
@@ -164,7 +164,7 @@ part "Drohne" {
   sketch m_spitze_plan on place(origin: [wx, hy + km * ((-13 mm) - hy), kz + km * ((zu + 27 mm) - kz)], z: [0, -0.9, 0.436]) { m_spitze = circle(r: km * 1.2 mm) }
   m_spitze = extrude(m_spitze_plan, km * 21 mm)
   color m_spitze "#17191b"
-  // Meteor75 Pro II O4: blaue Haube weit nach vorn, seitliche Ohren auf Gummikugeln, Maße aus Seiten- und Draufsicht des Herstellers
+  // Meteor75 und Meteor65 Pro II O4: blaue Haube weit nach vorn, seitliche Ohren auf Gummikugeln, Maße aus Seiten- und Draufsicht des Herstellers
   sketch d_kopf_plan on place(origin: [wx + kd * (-9.25 mm), hy - kd * hy, kz + kd * (zu - kz)], z: [1, 0, 0], x: [0, 1, 0]) { d_kopf = polygon([[kd * 33 mm, kd * 21.7 mm], [kd * 34 mm, kd * 34.6 mm], [kd * 25.8 mm, kd * 44.7 mm], [kd * 15.5 mm, kd * 44.7 mm], [kd * 9 mm, kd * 40.5 mm], [kd * 10.3 mm, kd * 32.6 mm], [kd * 14.7 mm, kd * 28.7 mm], [kd * 19.4 mm, kd * 21.7 mm]], corner: [kd * 2 mm, kd * 3 mm, kd * 4 mm, kd * 3 mm, 0, 0, kd * 3 mm, kd * 1 mm]) }
   d_kopf = extrude(d_kopf_plan, kd * 18.5 mm)
   color d_kopf "#1fb1e6"

@@ -3,15 +3,18 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { spawn } = require('child_process');
 const S = __dirname, OUT = process.argv[2], src = path.join(S, 'cad-e15f', 'project'), W = path.join(S, 'web-build');
-const drohnen = [['air65', 'BETAFPV Air65'], ['air75', 'BETAFPV Air75'], ['meteor75pro2', 'BETAFPV Meteor75 Pro II Analog'], ['meteor75pro2-o4', 'BETAFPV Meteor75 Pro II O4']];
+const drohnen = [['air65', 'BETAFPV Air65'], ['air75', 'BETAFPV Air75'], ['meteor75pro2', 'BETAFPV Meteor75 Pro II Analog'], ['meteor75pro2-o4', 'BETAFPV Meteor75 Pro II O4'], ['meteor65pro2', 'BETAFPV Meteor65 Pro II Analog'], ['meteor65pro2-o4', 'BETAFPV Meteor65 Pro II O4']];
+// Reihenfolge auf der Webseite: klein nach gross, die zwei Versionen eines Meteor nebeneinander
+const REIHE = ['air65', 'air75', 'meteor65pro2', 'meteor65pro2-o4', 'meteor75pro2', 'meteor75pro2-o4'];
 const lader = [['betafpv', 'BETAFPV Charger'], ['vifly', 'VIFLY WhoopStor 3'], ['e625', 'ISDT E625'], ['w63', 'GEPRC WooPower W63'], ['hexa', 'BETAFPV HexaCharger Pro'], ['none', 'No charger']];
 // Ohne Ladegeraet liegt dort ein Akkufach mit Deckel. Der Koerper ladegeraet zeigt dann die sechs Akkus darin
 const AKKUFACH = 5, VORRAT = 6;
 const akkus = [['lava2-580', 'LAVA II 580 mAh'], ['lava2-280', 'LAVA II 280 mAh'], ['lava2-320', 'LAVA II 320 mAh'], ['lava2-480', 'LAVA II 480 mAh'], ['lava2-680', 'LAVA II 680 mAh'], ['lava-260', 'LAVA 260 mAh'], ['lava-300', 'LAVA 300 mAh'], ['lava-450', 'LAVA 450 mAh'], ['lava-550', 'LAVA 550 mAh']];
 // Welche Akkus zu welcher Drohne gehoeren, der erste ist der Standard. Gleiche Liste wie PASST in konfigurator/app.js
-const passt = [[2, 1, 5, 6], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8]];
-// Der Meteor75 Pro II O4 (3) faehrt in der Box der analogen Version (2) mit, nur die Drohne selbst ist eine andere
-const GLEICH = { 3: 2 };
+// Die kleinen Akkus fuer Air75 und Meteor75 kommen mit den Bauten fuer den Einsatz dazu (siehe unten), im selben Deckel und Halter
+const passt = [[2, 1, 5, 6], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8], [3, 0, 7, 8, 2, 1, 5, 6], [3, 0, 7, 8, 2, 1, 5, 6]];
+// Die O4-Versionen (3, 5) fahren in der Box der analogen Version (2, 4) mit, nur die Drohne selbst ist eine andere
+const GLEICH = { 3: 2, 5: 4 };
 const schrauben = [['m3x30', 'M3 × 30'], ['m3x20', 'M3 × 20'], ['m4x20', 'M4 × 20'], ['m4x30', 'M4 × 30'], ['m3x35', 'M3 × 35'], ['m4x35', 'M4 × 35'], ['m3x40', 'M3 × 40'], ['m4x40', 'M4 × 40']];
 const mk = d => fs.mkdirSync(d, { recursive: true });
 
@@ -107,7 +110,7 @@ function trennen(dir) {
 
 // ---------- Varianten bauen ----------
 const jobs = [];
-for (let d = 0; d < 4; d++) for (let l = 0; l < lader.length; l++) { const a0 = passt[d][0]; if (d in GLEICH) { jobs.push({ d, l, a: a0, s: 0 }, { d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); continue; } for (let s = 0; s < schrauben.length; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
+for (let d = 0; d < drohnen.length; d++) for (let l = 0; l < lader.length; l++) { const a0 = passt[d][0]; if (d in GLEICH) { jobs.push({ d, l, a: a0, s: 0 }, { d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); continue; } for (let s = 0; s < schrauben.length; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
 // Air65 im Einsatz der Boxen von Air75 und Meteor75, dazu alle Akkus des Air65 in deren Deckel. Jede Box hat ihren Einsatz: Koerper im Modell, Datei, aufrecht gedruckt
 const einsaetze = { 1: ['whoopeinsatz', 'einsatz/air65.glb', false], 2: ['meteoreinsatz', 'einsatz/air65-meteor75pro2.glb', true] };
 for (let l = 0; l < lader.length; l++) for (const a of passt[0]) for (const d in einsaetze) jobs.push({ d: +d, l, a, s: 0, einsatz: 1 });
@@ -125,7 +128,7 @@ const build = j => new Promise((ok, no) => {
   c.on('close', () => { const e = o.split(/\r?\n/).filter(l => /^ERROR|Fault found/.test(l)); if (!fs.existsSync(f) || e.length) return no(new Error(j.id + ' ' + (e[0] || o.slice(-400)))); ok(f); });
 });
 // Das untere Fach mit eigenem Fachdeckel gibt es nur, wo Platz ist, sonst liegt dieser Deckel als Ersatz neben der Box. Gleiche Tabelle wie fach2 in masse.part.txt
-const fach2 = j => j.d === 0 && j.l > 0 || j.d === 1 && j.l === 3 || j.l === AKKUFACH;
+const fach2 = j => j.d === 0 && j.l > 0 || (j.d === 1 || j.d >= 4) && j.l === 3 || j.l === AKKUFACH;
 const teile = ['unterteil', 'unterteil_bloecke', 'deckel', 'deckel_bloecke', 'verschluss', 'akkueinsatz', 'fachdeckel'], schr = ['schraube_links', 'schraube_rechts', 'schraube_vorn'], geraete = ['whoop', 'ladegeraet', 'akkus'];
 const daten = { hinweis: 'Alle Maße in mm. GLB in Millimetern, Z oben, Lage der geschlossenen Box. Aufbau siehe PARAMETER.md', drohnen: [], ladegeraete: [], akkus: [], schrauben: [], boxen: [], druck: {} }, fehler = [], bekannt = new Map(), saetze = schrauben.map(() => new Map());
 const put = (rel, b) => { const f = path.join(OUT, rel); mk(path.dirname(f)); fs.writeFileSync(f, b); return rel; }, r3 = v => v.map(x => +x.toFixed(4));
@@ -141,7 +144,7 @@ const faecher = b => { const g = box(tris(body(b, 'akkueinsatz'), true)).size[0]
 const halterdatei = (a, n) => `halter/akku-${dicke(a)}mm${n > 6 ? '-' + n : ''}.glb`, akkudatei = (id, n) => `akkus/${id}${n > 6 ? '-' + (n - 1) : ''}.glb`;
 function auswerten(j, f) {
   const b = JSON.parse(fs.readFileSync(f));
-  if (j.d === 3) for (const x of [...b.bodies, ...Object.values(b.shapes).flatMap(s => s.faces)]) if (x.color) x.color = O4(x.color);
+  if (j.d in GLEICH) for (const x of [...b.bodies, ...Object.values(b.shapes).flatMap(s => s.faces)]) if (x.color) x.color = O4(x.color);
   const D = drohnen[j.d][0], L = lader[j.l][0], A = akkus[j.a][0], v = `${D}-${L}`, alles = (...l) => l.flat().flatMap(n => tris(body(b, n), true)), a0 = j.a === passt[j.d][0], alleTeile = fach2(j) ? [...teile, 'fachdeckel_unten'] : teile;
   if (j.einsatz) {
     const e = daten.boxen.find(x => x.id === v), halter = versetzt(halterdatei(daten.akkus[j.a], faecher(b)), body(b, 'akkueinsatz')); if (halter.join() !== e.platz.akkueinsatz.join()) throw new Error('Halter sitzt anders');
@@ -191,6 +194,7 @@ const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.spli
   await Promise.all([0, 1, 2, 3, 4].map(async () => { while (i < jobs.length) { const j = jobs[i++]; try { res.set(j, await build(j)); } catch (e) { fehler.push(e.message); } } }));
   for (const j of jobs) if (res.has(j)) try { auswerten(j, res.get(j)); } catch (e) { fehler.push(j.id + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
   schrauben.forEach(([id], k) => put(`schrauben/${id}.glb`, glb([...saetze[k].values()])));
+  daten.drohnen.sort((a, b) => REIHE.indexOf(a.id) - REIHE.indexOf(b.id));
   fs.writeFileSync(path.join(OUT, 'daten.json'), JSON.stringify(daten, null, 1));
   let gr = 0, nr = 0; const lauf = d => { for (const x of fs.readdirSync(d, { withFileTypes: true })) x.isDirectory() ? lauf(path.join(d, x.name)) : (nr++, gr += fs.statSync(path.join(d, x.name)).size); }; lauf(OUT);
   console.log('gebaut', res.size, 'von', jobs.length, 'Dateien', nr, (gr / 1e6).toFixed(1) + ' MB'); console.log(fehler.join('\n') || 'keine Fehler');

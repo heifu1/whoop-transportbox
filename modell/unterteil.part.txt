@@ -6,7 +6,7 @@ part "Unterteil" {
   or made by print(process: "SLS"), material "PA12"
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
-  param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
+  param whoop_typ: count = 0 in 0..5 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4, 4 = Meteor65 Pro II, 5 = Meteor65 Pro II O4)"
   param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
@@ -17,6 +17,7 @@ part "Unterteil" {
   param schraube_typ: count = 0 in 0..7 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30, 4 = M3 x 35, 5 = M4 x 35, 6 = M3 x 40, 7 = M4 x 40)"
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
   use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
+  use g = part("geraete.part")
 
   let unten = -(m.tiefe_u + m.boden)
   let wx = m.links + m.whoop_x
@@ -72,14 +73,21 @@ part "Unterteil" {
   let p2 = a + f * hh
   let q = a + r * sqrt(0.5)
   let e = a + hh - m.uebergang
+  // Übergang am Heck mit eigenem Radius, sonst gleich gerechnet
+  let hg = sqrt((r + m.uebergang_heck) * (r + m.uebergang_heck) - a * a)
+  let g_ = r / (r + m.uebergang_heck)
+  let h1_ = a - g_ * a
+  let h2_ = a + g_ * hg
+  let eh = a + hg - m.uebergang_heck
   sketch mulden on xy {
-    vier = path([wx + p2, wy + p1], arc([wx + p1, wy + p2], through: [wx + q, wy + q]), arc([wx - p1, wy + p2], through: [wx, wy + e]), arc([wx - p2, wy + p1], through: [wx - q, wy + q]), arc([wx - p2, wy - p1], through: [wx - e, wy]), arc([wx - p1, wy - p2], through: [wx - q, wy - q]), arc([wx + p1, wy - p2], through: [wx, wy - e]), arc([wx + p2, wy - p1], through: [wx + q, wy - q]), arc([wx + p2, wy + p1], through: [wx + e, wy]))
+    vier = path([wx + p2, wy + p1], arc([wx + h1_, wy + h2_], through: [wx + q, wy + q]), arc([wx - h1_, wy + h2_], through: [wx, wy + eh]), arc([wx - p2, wy + p1], through: [wx - q, wy + q]), arc([wx - p2, wy - p1], through: [wx - e, wy]), arc([wx - p1, wy - p2], through: [wx - q, wy - q]), arc([wx + p1, wy - p2], through: [wx, wy - e]), arc([wx + p2, wy - p1], through: [wx + q, wy - q]), arc([wx + p2, wy + p1], through: [wx + e, wy]))
   }
   whoop_fach = cut(mulden, depth: m.whoop_t)
   // Flugrichtung zur Verschlussseite: kleiner Pfeil auf der Fläche vor der Drohne, bleibt auch mit Drohne sichtbar
-  let py = (wy - e + m.vorn) / 2
+  let ps = g.whoop_pfeil[whoop_typ]
+  let py = (wy - e + m.vorn) / 2 + (1 - ps) * 6 mm
   sketch pfeil_plan on xy {
-    pfeil = polygon([[wx - 1.7 mm, py + 5 mm], [wx - 1.7 mm, py + 0.4 mm], [wx - 5 mm, py + 0.4 mm], [wx, py - 5 mm], [wx + 5 mm, py + 0.4 mm], [wx + 1.7 mm, py + 0.4 mm], [wx + 1.7 mm, py + 5 mm]], corner: [0.8 mm, 0.6 mm, 0.8 mm, 1 mm, 0.8 mm, 0.6 mm, 0.8 mm])
+    pfeil = polygon([[wx - ps * 1.7 mm, py + ps * 5 mm], [wx - ps * 1.7 mm, py + ps * 0.4 mm], [wx - ps * 5 mm, py + ps * 0.4 mm], [wx, py - ps * 5 mm], [wx + ps * 5 mm, py + ps * 0.4 mm], [wx + ps * 1.7 mm, py + ps * 0.4 mm], [wx + ps * 1.7 mm, py + ps * 5 mm]], corner: [ps * 0.8 mm, ps * 0.6 mm, ps * 0.8 mm, ps * 1 mm, ps * 0.8 mm, ps * 0.6 mm, ps * 0.8 mm])
   }
   pfeil = cut(pfeil_plan, depth: 0.8 mm)
 

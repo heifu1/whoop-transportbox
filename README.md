@@ -12,7 +12,7 @@ Free, no account, nothing to install.
 
 | Feature | What you get |
 |---|---|
-| **Fits your gear** | 4 drones, 5 chargers or none, 9 batteries and 8 screw sizes make 912 combinations. You only get batteries that match your drone. |
+| **Fits your gear** | 6 drones, 5 chargers or none, 9 batteries and 8 screw sizes make 2256 combinations. You only get batteries that fit your drone. |
 | **One box, two drones** | A tray for the Air75 and Meteor75 Pro II boxes holds an Air65 as well. |
 | **No charger? More batteries** | Leave the charger out and its place becomes a closed box for six more batteries. |
 | **Live 3D preview** | Rotate, zoom, open and close the lid, and show or hide the contents. |
@@ -32,26 +32,27 @@ Free, no account, nothing to install.
 
 Your image never leaves your device. The lid is put together in your browser.
 
-## Fifteen boxes
+## Twenty boxes
 
 ![Four open and filled boxes: Air65 with the BETAFPV charger, Air75 with the VIFLY WhoopStor 3, Meteor75 Pro II analog with the ISDT E625 and Meteor75 Pro II O4 with the GEPRC W63](bilder/boxen.jpg)
 
 | Drone | Batteries |
 |---|---|
 | BETAFPV Air65 | LAVA II 280, 320 · LAVA 260, 300 |
-| BETAFPV Air75 | LAVA II 480, 580, 680 · LAVA 450, 550 |
-| BETAFPV Meteor75 Pro II, analog or O4 | LAVA II 480, 580, 680 · LAVA 450, 550 |
+| BETAFPV Meteor65 Pro II, analog or O4 | LAVA II 280, 320, 480, 580 · LAVA 260, 300, 450, 550 |
+| BETAFPV Air75 | All nine: LAVA II 280, 320, 480, 580, 680 · LAVA 260, 300, 450, 550 |
+| BETAFPV Meteor75 Pro II, analog or O4 | All nine: LAVA II 280, 320, 480, 580, 680 · LAVA 260, 300, 450, 550 |
 
 Every drone goes with every charger, or without one. Outside sizes with M3 × 30 screws, click one to open it:
 
-| | Air65 | Air75 | Meteor75 Pro II, analog or O4 |
-|---|---|---|---|
-| **BETAFPV Charger** | [148 × 121 × 46 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30) | [165 × 138 × 49 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=betafpv&akku=lava2-580&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=betafpv&akku=lava2-580&schraube=m3x30) |
-| **VIFLY WhoopStor 3** | [157 × 150 × 57 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=vifly&akku=lava2-320&schraube=m3x30) | [174 × 150 × 60 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=vifly&akku=lava2-580&schraube=m3x30) | [184 × 150 × 60 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=vifly&akku=lava2-580&schraube=m3x30) |
-| **ISDT E625** | [161 × 150 × 52 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=e625&akku=lava2-320&schraube=m3x30) | [178 × 150 × 55 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=e625&akku=lava2-580&schraube=m3x30) | [187 × 150 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=e625&akku=lava2-580&schraube=m3x30) |
-| **GEPRC WooPower W63** | [163 × 167 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=w63&akku=lava2-320&schraube=m3x30) | [180 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=w63&akku=lava2-580&schraube=m3x30) | [190 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=w63&akku=lava2-580&schraube=m3x30) |
-| **BETAFPV HexaCharger Pro** | [158 × 148 × 57 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=hexa&akku=lava2-320&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=hexa&akku=lava2-580&schraube=m3x30) | [185 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=hexa&akku=lava2-580&schraube=m3x30) |
-| **No charger, battery box instead** | [148 × 121 × 46 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=none&akku=lava2-320&schraube=m3x30) | [165 × 138 × 54 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=none&akku=lava2-580&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=none&akku=lava2-580&schraube=m3x30) |
+| | Air65 | Meteor65 Pro II, analog or O4 | Air75 | Meteor75 Pro II, analog or O4 |
+|---|---|---|---|---|
+| **BETAFPV Charger** | [148 × 121 × 46 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30) | [158 × 131 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor65pro2&ladegeraet=betafpv&akku=lava2-480&schraube=m3x30) | [165 × 138 × 49 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=betafpv&akku=lava2-580&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=betafpv&akku=lava2-580&schraube=m3x30) |
+| **VIFLY WhoopStor 3** | [157 × 150 × 57 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=vifly&akku=lava2-320&schraube=m3x30) | [167 × 150 × 60 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor65pro2&ladegeraet=vifly&akku=lava2-480&schraube=m3x30) | [174 × 150 × 60 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=vifly&akku=lava2-580&schraube=m3x30) | [184 × 150 × 60 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=vifly&akku=lava2-580&schraube=m3x30) |
+| **ISDT E625** | [161 × 150 × 52 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=e625&akku=lava2-320&schraube=m3x30) | [170 × 150 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor65pro2&ladegeraet=e625&akku=lava2-480&schraube=m3x30) | [178 × 150 × 55 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=e625&akku=lava2-580&schraube=m3x30) | [187 × 150 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=e625&akku=lava2-580&schraube=m3x30) |
+| **GEPRC WooPower W63** | [163 × 167 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=w63&akku=lava2-320&schraube=m3x30) | [173 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor65pro2&ladegeraet=w63&akku=lava2-480&schraube=m3x30) | [180 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=w63&akku=lava2-580&schraube=m3x30) | [190 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=w63&akku=lava2-580&schraube=m3x30) |
+| **BETAFPV HexaCharger Pro** | [158 × 148 × 57 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=hexa&akku=lava2-320&schraube=m3x30) | [168 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor65pro2&ladegeraet=hexa&akku=lava2-480&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=hexa&akku=lava2-580&schraube=m3x30) | [185 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=hexa&akku=lava2-580&schraube=m3x30) |
+| **No charger, battery box instead** | [148 × 121 × 46 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=none&akku=lava2-320&schraube=m3x30) | [158 × 131 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor65pro2&ladegeraet=none&akku=lava2-480&schraube=m3x30) | [165 × 138 × 54 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=none&akku=lava2-580&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=none&akku=lava2-580&schraube=m3x30) |
 
 **Inside every box**
 
@@ -59,8 +60,8 @@ Every drone goes with every charger, or without one. Outside sizes with M3 × 30
 - Without a charger: a compartment with its own lid for six batteries standing side by side, on top of the five or six in the lid
 - With a charger: four clips that hold it, and an opening where its ports are: in the front for the BETAFPV, VIFLY and HexaCharger Pro, in the left wall for the E625 and W63
 - Vents where a charger has its fan and air slots
-- A removable battery holder for five or six batteries. It always has one more slot, so you can sort out the empty ones. Six batteries fit where the box is wide enough: Air65 with E625 or W63, Air75 and Meteor75 Pro II with every charger except the small BETAFPV. Without a charger there is one box size per drone and the holder takes five
-- A spare parts compartment in the lid. Where the drone leaves enough room, there is a second one behind it: Air65 with every charger except the small BETAFPV, and Air75 with W63. To open a compartment, hook a finger under the edge of the handle, slide the lid towards the springs and lift
+- A removable battery holder for five or six batteries. It always has one more slot, so you can sort out the empty ones. Six batteries fit where the box is wide enough: Air65 and Meteor65 Pro II with E625 or W63, Air75 and Meteor75 Pro II with every charger except the small BETAFPV. Without a charger there is one box size per drone and the holder takes five
+- A spare parts compartment in the lid. Where the drone leaves enough room, there is a second one behind it: Air65 with every charger except the small BETAFPV, and Air75 and Meteor65 Pro II with W63. To open a compartment, hook a finger under the edge of the handle, slide the lid towards the springs and lift
 
 ## Air65 in a bigger box
 
@@ -81,7 +82,7 @@ The hinge and latch blocks sit 1 mm deep in the wall (1.6 mm with 40 mm screws).
 > [!IMPORTANT]
 > No complete box has been printed yet, only a small test piece for the screw holes and the battery holder. Strength and collisions are calculated, not tested. If you print one, please [tell me how it went](https://github.com/heifu1/whoop-transportbox/issues).
 
-- Measure your gear before you print. Only the Air65 and the LAVA II 320 were measured by hand. Everything else is based on manufacturer data, photos or assumptions: the other batteries, the Air75 ducts and canopy, the Meteor75 Pro II canopies and the VIFLY, E625, W63 and HexaCharger Pro chargers, including where their ports and fans sit.
+- Measure your gear before you print. Only the Air65 and the LAVA II 320 were measured by hand. Everything else is based on manufacturer data, photos or assumptions: the other batteries, the Air75 ducts and canopy, the canopies of the Meteor65 Pro II and Meteor75 Pro II and the VIFLY, E625, W63 and HexaCharger Pro chargers, including where their ports and fans sit.
 - The W63 has battery sockets on its long sides. They are covered while it sits in the box, the BT2.0 ports on top stay free.
 - Check your print bed. The largest box is about 190 × 167 mm, so it does not fit a 180 mm printer.
 - Never charge batteries inside the closed box.
