@@ -13,7 +13,7 @@ Free, no account, nothing to install.
 | Feature | What you get |
 |---|---|
 | **Fits your gear** | 4 drones, 5 chargers, 9 batteries and 4 screw sizes make 380 combinations. You only get batteries that match your drone. |
-| **One box, two drones** | A tray for the Air75 box holds an Air65 as well. |
+| **One box, two drones** | A tray for the Air75 and Meteor75 Pro II boxes holds an Air65 as well. |
 | **Live 3D preview** | Rotate, zoom, open and close the lid, and show or hide the contents. |
 | **Your logo on the lid** | Upload an SVG, PNG or JPG, set its size and invert it if you like. |
 | **Your colors** | See the box and its accent pieces in different filament colors before you print. |
@@ -58,11 +58,11 @@ Every drone goes with every charger. Outside sizes with M3 × 30 screws, click o
 - A removable battery holder with six slots for five batteries. The free slot lets you sort out the empty ones
 - A spare parts compartment in the lid. Where the drone leaves enough room, there is a second one behind it: Air65 with every charger except the small BETAFPV, and Air75 with W63. To open it, put a finger under the handle, slide towards the springs and lift
 
-## Air65 in the Air75 box
+## Air65 in a bigger box
 
 ![An open Air75 box with an orange tray that holds an Air65](bilder/einsatz.jpg)
 
-Pick the Air75 and switch on *Tray for Air65*. The tray drops into the big recess, so the same box carries either drone. It works with all five chargers and with the batteries of both drones. To take it out, reach under its front and back edge. [Open](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65)
+Pick the Air75 or the Meteor75 Pro II and switch on *Tray for Air65*. Each of the two has its own tray, the one for the Meteor75 Pro II has a raised floor because its recess is deeper. The tray drops into the big recess, so the same box carries either drone. Both trays work with all five chargers and with the batteries of both drones. To take it out, reach under its front and back edge. [Open with the Air75](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65) · [Open with the Meteor75 Pro II](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65)
 
 ## From browser to box
 

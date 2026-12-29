@@ -15,9 +15,9 @@
   // Battery sets, following the BETAFPV recommendations. The first one is the default. The Meteor75 Pro II takes the same ones as the Air75
   const PASST = { air65: ['lava2-320', 'lava2-280', 'lava-260', 'lava-300'], air75: ['lava2-580', 'lava2-480', 'lava2-680', 'lava-450', 'lava-550'] };
   const SATZ = { air65: 'air65', air75: 'air75', meteor75pro2: 'air75', 'meteor75pro2-o4': 'air75' }, SATZNAME = { air65: 'Air65', air75: 'Air75 and Meteor75' };
-  // The tray holds an Air65 in the Air75 box, so both sets of batteries make sense there
+  // The tray holds an Air65 in the larger boxes, so both sets of batteries make sense there
   let einsatz = false;
-  const mitEinsatz = () => einsatz && wahl.drohne === 'air75', passtZu = s => s === SATZ[wahl.drohne] || mitEinsatz() && s === 'air65';
+  const mitEinsatz = () => einsatz && wahl.drohne !== 'air65', passtZu = s => s === SATZ[wahl.drohne] || mitEinsatz() && s === 'air65';
   const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320', schraube: 'm3x30' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1], logo: FARBEN.logo[0][1] };
   // Own logo on the lid: art is 'relief' (one layer deep) or 'farbe' (second filament), groesse is the share of the largest size that fits
   const logo = { bild: null, name: '', art: 'relief', groesse: .6, umkehren: false }; let praegung = null;

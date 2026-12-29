@@ -1,5 +1,5 @@
 partdown 3
-// Einsatz für die Air75-Box: außen die Mulden des Air75, innen die des Air65. Passt in beide Air75-Boxen
+// Einsatz für die Air75-Box: außen die Mulden des Air75, innen die des Air65. Passt in alle Air75-Boxen
 part "Whoop-Einsatz" {
   material "PETG"
   color "#e8793a"

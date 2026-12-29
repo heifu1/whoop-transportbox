@@ -1411,6 +1411,26 @@
       -77.355,
       -18.345,
       3.4
+     ],
+     "lava2-320": [
+      -77.355,
+      -14.845,
+      8.4
+     ],
+     "lava2-280": [
+      -77.355,
+      -4.845,
+      8.4
+     ],
+     "lava-260": [
+      -77.355,
+      -5.345,
+      8.4
+     ],
+     "lava-300": [
+      -77.355,
+      -14.845,
+      8.4
      ]
     },
     "whoop": [
@@ -1430,7 +1450,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-betafpv/offen.png",
-   "bild_zu": "boxen/meteor75pro2-betafpv/zu.png"
+   "bild_zu": "boxen/meteor75pro2-betafpv/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -28.7349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -15.28,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-vifly",
@@ -1497,6 +1531,26 @@
       -81.855,
       -17,
       3.4
+     ],
+     "lava2-320": [
+      -81.855,
+      -13.5,
+      8.4
+     ],
+     "lava2-280": [
+      -81.855,
+      -3.5,
+      8.4
+     ],
+     "lava-260": [
+      -81.855,
+      -4,
+      8.4
+     ],
+     "lava-300": [
+      -81.855,
+      -13.5,
+      8.4
      ]
     },
     "whoop": [
@@ -1516,7 +1570,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-vifly/offen.png",
-   "bild_zu": "boxen/meteor75pro2-vifly/zu.png"
+   "bild_zu": "boxen/meteor75pro2-vifly/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -24.2349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -10.78,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-e625",
@@ -1583,6 +1651,26 @@
       -83.605,
       -17,
       3.4
+     ],
+     "lava2-320": [
+      -83.605,
+      -13.5,
+      8.4
+     ],
+     "lava2-280": [
+      -83.605,
+      -3.5,
+      8.4
+     ],
+     "lava-260": [
+      -83.605,
+      -4,
+      8.4
+     ],
+     "lava-300": [
+      -83.605,
+      -13.5,
+      8.4
      ]
     },
     "whoop": [
@@ -1602,7 +1690,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-e625/offen.png",
-   "bild_zu": "boxen/meteor75pro2-e625/zu.png"
+   "bild_zu": "boxen/meteor75pro2-e625/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -22.4849,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -9.03,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-w63",
@@ -1669,6 +1771,26 @@
       -84.855,
       -8.5,
       3.4
+     ],
+     "lava2-320": [
+      -84.855,
+      -5,
+      8.4
+     ],
+     "lava2-280": [
+      -84.855,
+      5,
+      8.4
+     ],
+     "lava-260": [
+      -84.855,
+      4.5,
+      8.4
+     ],
+     "lava-300": [
+      -84.855,
+      -5,
+      8.4
      ]
     },
     "whoop": [
@@ -1688,7 +1810,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-w63/offen.png",
-   "bild_zu": "boxen/meteor75pro2-w63/zu.png"
+   "bild_zu": "boxen/meteor75pro2-w63/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -21.2349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -7.78,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-hexa",
@@ -1755,6 +1891,26 @@
       -82.355,
       -18,
       3.4
+     ],
+     "lava2-320": [
+      -82.355,
+      -14.5,
+      8.4
+     ],
+     "lava2-280": [
+      -82.355,
+      -4.5,
+      8.4
+     ],
+     "lava-260": [
+      -82.355,
+      -5,
+      8.4
+     ],
+     "lava-300": [
+      -82.355,
+      -14.5,
+      8.4
      ]
     },
     "whoop": [
@@ -1774,7 +1930,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-hexa/offen.png",
-   "bild_zu": "boxen/meteor75pro2-hexa/zu.png"
+   "bild_zu": "boxen/meteor75pro2-hexa/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -23.7349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -10.28,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-o4-betafpv",
@@ -1841,6 +2011,26 @@
       -77.355,
       -18.345,
       3.4
+     ],
+     "lava2-320": [
+      -77.355,
+      -14.845,
+      8.4
+     ],
+     "lava2-280": [
+      -77.355,
+      -4.845,
+      8.4
+     ],
+     "lava-260": [
+      -77.355,
+      -5.345,
+      8.4
+     ],
+     "lava-300": [
+      -77.355,
+      -14.845,
+      8.4
      ]
     },
     "whoop": [
@@ -1860,7 +2050,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-betafpv/offen.png",
-   "bild_zu": "boxen/meteor75pro2-betafpv/zu.png"
+   "bild_zu": "boxen/meteor75pro2-betafpv/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -28.7349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -15.28,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-o4-vifly",
@@ -1927,6 +2131,26 @@
       -81.855,
       -17,
       3.4
+     ],
+     "lava2-320": [
+      -81.855,
+      -13.5,
+      8.4
+     ],
+     "lava2-280": [
+      -81.855,
+      -3.5,
+      8.4
+     ],
+     "lava-260": [
+      -81.855,
+      -4,
+      8.4
+     ],
+     "lava-300": [
+      -81.855,
+      -13.5,
+      8.4
      ]
     },
     "whoop": [
@@ -1946,7 +2170,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-vifly/offen.png",
-   "bild_zu": "boxen/meteor75pro2-vifly/zu.png"
+   "bild_zu": "boxen/meteor75pro2-vifly/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -24.2349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -10.78,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-o4-e625",
@@ -2013,6 +2251,26 @@
       -83.605,
       -17,
       3.4
+     ],
+     "lava2-320": [
+      -83.605,
+      -13.5,
+      8.4
+     ],
+     "lava2-280": [
+      -83.605,
+      -3.5,
+      8.4
+     ],
+     "lava-260": [
+      -83.605,
+      -4,
+      8.4
+     ],
+     "lava-300": [
+      -83.605,
+      -13.5,
+      8.4
      ]
     },
     "whoop": [
@@ -2032,7 +2290,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-e625/offen.png",
-   "bild_zu": "boxen/meteor75pro2-e625/zu.png"
+   "bild_zu": "boxen/meteor75pro2-e625/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -22.4849,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -9.03,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-o4-w63",
@@ -2099,6 +2371,26 @@
       -84.855,
       -8.5,
       3.4
+     ],
+     "lava2-320": [
+      -84.855,
+      -5,
+      8.4
+     ],
+     "lava2-280": [
+      -84.855,
+      5,
+      8.4
+     ],
+     "lava-260": [
+      -84.855,
+      4.5,
+      8.4
+     ],
+     "lava-300": [
+      -84.855,
+      -5,
+      8.4
      ]
     },
     "whoop": [
@@ -2118,7 +2410,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-w63/offen.png",
-   "bild_zu": "boxen/meteor75pro2-w63/zu.png"
+   "bild_zu": "boxen/meteor75pro2-w63/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -21.2349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -7.78,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   },
   {
    "id": "meteor75pro2-o4-hexa",
@@ -2185,6 +2491,26 @@
       -82.355,
       -18,
       3.4
+     ],
+     "lava2-320": [
+      -82.355,
+      -14.5,
+      8.4
+     ],
+     "lava2-280": [
+      -82.355,
+      -4.5,
+      8.4
+     ],
+     "lava-260": [
+      -82.355,
+      -5,
+      8.4
+     ],
+     "lava-300": [
+      -82.355,
+      -14.5,
+      8.4
      ]
     },
     "whoop": [
@@ -2204,7 +2530,21 @@
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-hexa/offen.png",
-   "bild_zu": "boxen/meteor75pro2-hexa/zu.png"
+   "bild_zu": "boxen/meteor75pro2-hexa/zu.png",
+   "einsatz": {
+    "teil": "einsatz/air65-meteor75pro2.glb",
+    "platz": [
+     -23.7349,
+     -54.5849,
+     -30
+    ],
+    "drohne": [
+     -10.28,
+     -41.13,
+     -19.9
+    ],
+    "aufrecht": true
+   }
   }
  ],
  "druck": {

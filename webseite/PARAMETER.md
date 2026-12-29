@@ -9,14 +9,14 @@ Alle Maße in mm. Die Webseite setzt jede Box aus Bausteinen zusammen, sowohl di
 | `boxen/<box>/` | Unterteil und Deckel ohne Scharnier- und Verschlussblöcke, Fachdeckel, bei Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und bei Air75 mit W63 auch `fachdeckel_unten`, zwei Bilder. Beim Meteor75 Pro II O4 nur ein Bild, die Box ist die der analogen Version |
 | `schrauben/` | je Schraube eine Datei mit Verschluss, Schrauben und allen Blöcken |
 | `halter/` | Akkueinsatz je Akkudicke |
-| `einsatz/` | Einsatz, der den Air65 in der Air75-Box hält, für alle Ladegeräte gleich |
+| `einsatz/` | Einsätze, die den Air65 in der Box von Air75 oder Meteor75 Pro II halten, für alle Ladegeräte gleich |
 | `drohnen/`, `ladegeraete/`, `akkus/` | Vorschau der Geräte, Bilder nur bei Drohnen und Ladegeräten. Den Aufdruck der Akkus zeichnet `Etikett` in `konfigurator/betrachter.js` |
 
 GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` steht je Box:
 - `anker`: Mitte des linken Scharniers (x) und hintere Wand (y). Scharnierstücke werden dorthin geschoben und für rechts an x = 0 gespiegelt, Verschlussstücke kommen an die vordere Wand (−y).
 - `tief`, `hoch`: Höhe von Unterteil und Deckel, wählt das passende Stück, etwa `unterteil-hinten-23`.
 - `platz`: Lage von Geräten und Akkueinsatz, deren Nullpunkt in der unteren Ecke liegt.
-- `einsatz`: nur bei den Air75-Boxen, Datei und Lage des Einsatzes und Lage des Air65 darin.
+- `einsatz`: nur bei den Boxen von Air75 und Meteor75, Datei und Lage des Einsatzes und Lage des Air65 darin. `aufrecht` heißt, er druckt so, wie er in der Box steht, sonst kopfüber.
 - `aussen`: Außenmaß der geschlossenen Box je Schraube.
 
 ## Auswahl auf der Webseite
@@ -24,7 +24,7 @@ GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` s
 | Auswahl | Parameter | Werte |
 |---|---|---|
 | Drohne | `whoop_typ` | 0 = Air65, 1 = Air75, 2 = Meteor75 Pro II analog, 3 = Meteor75 Pro II O4 |
-| Einsatz für Air65 | `mit_einsatz` | 0 = ohne, 1 = mit, wirkt nur beim Air75 |
+| Einsatz für Air65 | `mit_einsatz` | 0 = ohne, 1 = mit, wirkt bei Air75 und Meteor75 |
 | Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC WooPower W63, 4 = BETAFPV HexaCharger Pro |
 | Akku | `akku_typ` | 0 bis 8, siehe Akkuliste |
 | Schraube | `schraube_typ` | 0 = M3 × 30, 1 = M3 × 20, 2 = M4 × 20, 3 = M4 × 30 |
@@ -88,7 +88,9 @@ Hochgerechnet heißt: Herstellermaß plus der Unterschied, der beim 320er gemess
 
 ## Einsatz für den Air65
 
-Außen die Mulden des Air75 minus `druckspiel` je Seite, innen die gemessenen Mulden des Air65. Er steht auf dem Fachboden und endet 0,3 mm unter der Trennfuge, darum 19,7 mm hoch. Wände 1,6 mm, Oberseite 2 mm, Außenrand 8 mm hoch, vorn und hinten je 18 mm offen zum Greifen.
+**Air75-Box:** Außen die Mulden des Air75 minus `druckspiel` je Seite, innen die gemessenen Mulden des Air65. Er steht auf dem Fachboden und endet 0,3 mm unter der Trennfuge, darum 19,7 mm hoch. Wände 1,6 mm, Oberseite 2 mm, Außenrand 8 mm hoch, vorn und hinten je 18 mm offen zum Greifen.
+
+**Meteor75-Box:** Außen die Mulden des Meteor minus `druckspiel` je Seite, innen dieselben Mulden des Air65 mit Boden 20 mm unter der Trennfuge. 29,7 mm hoch, darunter ein Sockel. Er läuft außen schräg auf die große Mulde aus und druckt aufrecht ohne Stützen. Griffausschnitte vorn und hinten 18 mm breit.
 
 ## Ersatzteilfächer
 

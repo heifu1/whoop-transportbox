@@ -22,7 +22,8 @@
     "akkueinsatz.part",
     "verschluss.part",
     "fachdeckel.part",
-    "whoopeinsatz.part"
+    "whoopeinsatz.part",
+    "meteoreinsatz.part"
    ],
    "note": "Etwa {parts.mass as mass}, für: {parts}. Es geht auch alles in einer Farbe.",
    "inputs": [
@@ -139,7 +140,7 @@
   },
   {
    "title": "Einsatz für den Air65 einlegen",
-   "note": "Den brauchst du nur, wenn in der Air75-Box ein Air65 mitfahren soll. Sonst musst du ihn nicht drucken.\nLeg ihn mit der geschlossenen Seite nach oben in die große Mulde, die offenen Seiten zeigen nach vorn und hinten.\nZum Herausnehmen vorn und hinten unter die Oberseite greifen.",
+   "note": "Den brauchst du nur, wenn in der Box von Air75 oder Meteor75 Pro II ein Air65 mitfahren soll. Druck dann nur den Einsatz für deine Box, der mit Boden gehört zum Meteor.\nLeg ihn mit der geschlossenen Seite nach oben in die große Mulde, die offenen Seiten zeigen nach vorn und hinten.\nZum Herausnehmen vorn und hinten unter die Oberseite greifen.",
    "moves": [
     {
      "on": "unterteil",
@@ -147,6 +148,11 @@
     },
     {
      "add": "whoopeinsatz",
+     "on": "unterteil",
+     "from": "+z"
+    },
+    {
+     "add": "meteoreinsatz",
      "on": "unterteil",
      "from": "+z"
     }

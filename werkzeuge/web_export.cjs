@@ -106,8 +106,9 @@ function trennen(dir) {
 // ---------- Varianten bauen ----------
 const jobs = [];
 for (let d = 0; d < 4; d++) for (let l = 0; l < lader.length; l++) { const a0 = passt[d][0]; if (d in GLEICH) { jobs.push({ d, l, a: a0, s: 0 }, { d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); continue; } for (let s = 0; s < 4; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
-// Air65 im Einsatz der Air75-Box, dazu alle Akkus des Air65 im Deckel des Air75
-for (let l = 0; l < lader.length; l++) for (const a of passt[0]) jobs.push({ d: 1, l, a, s: 0, einsatz: 1 });
+// Air65 im Einsatz der Boxen von Air75 und Meteor75, dazu alle Akkus des Air65 in deren Deckel. Jede Box hat ihren Einsatz: Koerper im Modell, Datei, aufrecht gedruckt
+const einsaetze = { 1: ['whoopeinsatz', 'einsatz/air65.glb', false], 2: ['meteoreinsatz', 'einsatz/air65-meteor75pro2.glb', true] };
+for (let l = 0; l < lader.length; l++) for (const a of passt[0]) for (const d in einsaetze) jobs.push({ d: +d, l, a, s: 0, einsatz: 1 });
 for (const j of jobs) j.id = '' + j.d + j.l + j.a + j.s + (j.pose ? 'offen' : '') + (j.einsatz ? 'einsatz' : '');
 // --ohne-bau nimmt alle vorhandenen Bauten, --nur-neue baut nur, was noch fehlt. Beides nur, wenn sich am Modell nichts daran geaendert hat
 const fertig = process.argv.includes('--ohne-bau'), nurNeue = process.argv.includes('--nur-neue');
@@ -139,8 +140,12 @@ function auswerten(j, f) {
   const D = drohnen[j.d][0], L = lader[j.l][0], A = akkus[j.a][0], v = `${D}-${L}`, alles = (...l) => l.flat().flatMap(n => tris(body(b, n), true)), a0 = j.a === passt[j.d][0], alleTeile = fach2(j) ? [...teile, 'fachdeckel_unten'] : teile;
   if (j.einsatz) {
     const e = daten.boxen.find(x => x.id === v), halter = versetzt(`halter/akku-${dicke(daten.akkus[j.a])}mm.glb`, body(b, 'akkueinsatz')); if (halter.join() !== e.platz.akkueinsatz.join()) throw new Error('Halter sitzt anders');
-    e.einsatz = { teil: 'einsatz/air65.glb', platz: versetzt('einsatz/air65.glb', body(b, 'whoopeinsatz')), drohne: versetzt(`drohnen/${drohnen[0][0]}.glb`, body(b, 'whoop')) };
-    e.platz.akkus[A] = versetzt(`akkus/${A}.glb`, body(b, 'akkus')); daten.druck.whoopeinsatz = b.bodies.find(x => x.id.split('#')[1] === 'whoopeinsatz').print || {}; return;
+const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.split('#')[1] === teil);
+    e.einsatz = { teil: datei, platz: versetzt(datei, body(b, teil)), drohne: versetzt(`drohnen/${drohnen[0][0]}.glb`, body(b, 'whoop')), ...(aufrecht ? { aufrecht } : {}) };
+    e.platz.akkus[A] = versetzt(`akkus/${A}.glb`, body(b, 'akkus')); daten.druck.whoopeinsatz = q.print || {};
+    // Boxen, die sich zwei Drohnen teilen, haben denselben Einsatz
+    for (const z in GLEICH) if (GLEICH[z] === j.d) { const o = daten.boxen.find(x => x.id === `${drohnen[z][0]}-${L}`); o.einsatz = e.einsatz; o.platz.akkus[A] = e.platz.akkus[A]; }
+    return;
   }
   if (j.pose) { put(`boxen/${v}/offen.png`, render(alles(alleTeile, geraete, schr), 28, 38, 1200, 900)); return; }
   if (j.d in GLEICH) {

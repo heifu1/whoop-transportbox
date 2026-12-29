@@ -1,0 +1,63 @@
+partdown 3
+// Einsatz für die Box des Meteor75 Pro II, analog und O4: außen die Mulden des Meteor, innen die des Air65, mit erhöhtem Boden
+// why: die Meteor-Mulde ist 10 mm tiefer. Ohne Boden säße der Air65 zu tief zum Greifen und hätte zu viel Luft bis zum Deckel
+part "Whoop-Einsatz Meteor" {
+  material "PETG"
+  color "#e8793a"
+  made by print(walls: 3, infill: 15, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 3, infill: 20), material "ABS"
+  param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
+  param wand = 1.6 mm in 1.2..2.4 mm "Wandstärke"
+  param rand_h = 3 mm in 2..5 mm "Höhe des Außenrands"
+  param griff_b = 18 mm in 14..18 mm "Breite der Griffausschnitte"
+  use g = part("geraete.part")
+
+  // Oberseite bei z = 0, sie liegt 0,3 mm unter der Trennfuge. Der Air65 steht so tief wie in seiner eigenen Box
+  let tief = 0.3 mm
+  let hoehe = g.whoop_tiefe[2] - tief
+  let fach = g.whoop_tiefe[0] - tief
+
+  // Umriss aus vier Mulden wie im Unterteil. s ist Muldenradius plus Übergangsradius und bleibt bei jedem Versatz gleich
+  let kontur = formula(a, r, s, h, is: path([a + r / s * h, a - r / s * a], arc([a - r / s * a, a + r / s * h], through: [a + r * sqrt(0.5), a + r * sqrt(0.5)]), arc([r / s * a - a, a + r / s * h], through: [0, a + h - s + r]), arc([-a - r / s * h, a - r / s * a], through: [-a - r * sqrt(0.5), a + r * sqrt(0.5)]), arc([-a - r / s * h, r / s * a - a], through: [s - r - a - h, 0]), arc([r / s * a - a, -a - r / s * h], through: [-a - r * sqrt(0.5), -a - r * sqrt(0.5)]), arc([a - r / s * a, -a - r / s * h], through: [0, s - r - a - h]), arc([a + r / s * h, r / s * a - a], through: [a + r * sqrt(0.5), -a - r * sqrt(0.5)]), arc([a + r / s * h, a - r / s * a], through: [a + h - s + r, 0])))
+  // Innen Air65, außen Meteor75 Pro II minus Druckspiel
+  let ai = g.whoop_abstand[0] / 2
+  let ri = g.whoop_mulde[0] / 2
+  let si = ri + g.whoop_uebergang[0]
+  let hi = sqrt(si * si - ai * ai)
+  let aa = g.whoop_abstand[2] / 2
+  let ra = g.whoop_mulde[2] / 2 - druckspiel
+  let sa = g.whoop_mulde[2] / 2 + g.whoop_uebergang[2]
+  let ha = sqrt(sa * sa - aa * aa)
+
+  // Sockel mit Boden, er steht beim Drucken auf dem Bett und in der Box auf dem Fachboden
+  sketch sockel_plan on xy(-hoehe) { sockel = kontur(ai, ri + wand, si, hi) }
+  sockel = extrude(sockel_plan, hoehe)
+  // Nach oben läuft er schräg auf die große Mulde aus
+  // why: die Schräge bleibt überall steiler als 45 Grad und druckt aufrecht ohne Stützen, die Oberseite ist geschlossen
+  sketch kragen_unten on xy(-fach + 0.6 mm) { innen = kontur(ai, ri + wand, si, hi) }
+  sketch kragen_oben on xy(-rand_h) { aussen = kontur(aa, ra, sa, ha) }
+  kragen = loft([kragen_unten, kragen_oben])
+  // Kurzer Außenrand, er zentriert den Einsatz in der großen Mulde
+  aussenrand = extrude(kragen_oben, rand_h)
+  // Fach für den Air65
+  sketch fach_plan on xy { mulden = kontur(ai, ri, si, hi) }
+  drohnenfach = cut(fach_plan, depth: fach)
+  // Vorn und hinten offen: Finger unter die Oberseite haken und den Einsatz herausheben. Das Dach hat 45-Grad-Schrägen und in der Mitte eine kurze Brücke
+  let gb = griff_b / 2
+  sketch griff_plan on xz(aa + ra + 5 mm) { griff = polygon([[-gb, -fach + 2 mm], [gb, -fach + 2 mm], [gb, -9 mm], [gb - 5 mm, -4 mm], [5 mm - gb, -4 mm], [-gb, -9 mm]], corner: [2 mm, 2 mm, 0, 0, 0, 0]) }
+  griffe = cut(griff_plan, depth: 2 * (aa + ra) + 10 mm)
+
+  // Einlauf für die Drohne oben innen
+  einlauf = chamfer(edges(aussenrand.end, drohnenfach), 0.8 mm)
+  // Kleine Fase außen oben und unten am Druckbett
+  aussenfase = chamfer(edges(aussenrand.end, aussenrand.sides), 0.5 mm)
+  bettfase = chamfer(edges(sockel.start, sockel.sides), 0.4 mm)
+  // Flache Aussparung im Rand für den Griff des oberen Fachdeckels, er taucht bei geschlossener Box 3,6 mm tief und bis 33,3 mm neben die Mitte
+  // why: auf beiden Seiten gleich, dann passt der Einsatz auch um 180 Grad gedreht
+  sketch griffplatz_plan on xy { plaetze = repeat(rect(12 mm, 29.6 mm, corner: 3 mm), at: [[29 mm, 0], [-29 mm, 0]]) }
+  griffplatz = cut(griffplatz_plan, depth: 4.6 mm)
+
+  frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(sockel.start, at: [0, 0])
+}

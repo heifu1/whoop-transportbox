@@ -32,7 +32,7 @@
   // Binaere STL, mittig ueber dem Nullpunkt und mit der Unterseite auf z = 0
   const bett = (netz, lage) => { const a = lage(netz.min), b = lage(netz.max); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2])]; };
   function stl(netz, art) {
-    const lage = LAGE[art] || (v => v), n = netz.teile.reduce((a, t) => a + t.I.length / 3, 0), dv = new DataView(new ArrayBuffer(84 + n * 50));
+    const lage = !netz.aufrecht && LAGE[art] || (v => v), n = netz.teile.reduce((a, t) => a + t.I.length / 3, 0), dv = new DataView(new ArrayBuffer(84 + n * 50));
     const weg = bett(netz, lage); dv.setUint32(80, n, true); let o = 84;
     for (const t of netz.teile) for (let i = 0; i < t.I.length; i += 3) {
       const [p, q, r] = [0, 1, 2].map(k => { const e = t.I[i + k] * 3; return lage([netz.P[e], netz.P[e + 1], netz.P[e + 2]]).map((x, m) => Math.fround(x - weg[m])); });
@@ -71,7 +71,7 @@
   }
 
   // Alle Netze einer Box in geschlossener Lage: { unterteil, deckel, ..., schraube }
-  // mitEinsatz legt den Einsatz in die grosse Mulde und den Air65 hinein
+  // mitEinsatz legt den Einsatz in die grosse Mulde und den Air65 hinein. Der fuer den Meteor hat einen Boden und druckt aufrecht
   // praegung(Netz des Deckels) setzt ein eigenes Logo ein und liefert { deckel, einlage }, siehe logo.js
   async function box(basis, b, s, akku, halter, mitEinsatz, praegung) {
     const holen = async (datei, name) => { const m = await lade(basis + datei); return name ? m.get(name) : m.values().next().value; };
@@ -81,7 +81,7 @@
       unterteil: setze([[k[0]], ...paar('unterteil-hinten-' + b.tief), [satz.get('unterteil-vorn-' + b.tief), vorn]]),
       deckel: setze([[p ? p.deckel : k[1]], ...paar('deckel-hinten-' + b.hoch), [satz.get('deckel-vorn'), vorn]]),
       verschluss: setze([[satz.get('verschluss'), vorn]]), akkueinsatz: setze([[einsatz, b.platz.akkueinsatz]]), fachdeckel: k[2], ...(k[3] ? { fachdeckel_unten: k[3] } : {}),
-      ...(tray ? { whoopeinsatz: setze([[tray, b.einsatz.platz]]) } : {}),
+      ...(tray ? { whoopeinsatz: { ...setze([[tray, b.einsatz.platz]]), aufrecht: b.einsatz.aufrecht } } : {}),
       whoop: setze([[whoop, tray ? b.einsatz.drohne : b.platz.whoop]]), ladegeraet: setze([[lader, b.platz.ladegeraet]]), akkus: setze([[zellen, b.platz.akkus[akku]]]),
       schrauben: setze([...paar('schraube-hinten'), [satz.get('schraube-vorn'), vorn]]), ...(p && p.einlage ? { logo: p.einlage } : {}),
     };
