@@ -69,7 +69,9 @@
     }));
     $('farbe-logo').addEventListener('change', logobild);
   }
-  function speichere(name, teile, art) { const url = URL.createObjectURL(new Blob(teile, { type: art })), link = el('a', { href: url, download: name }); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+  function speichere(name, teile, art) {
+    Statistik.melde('box_download', { part: name.slice(kennung().length + 1), drone: wahl.drohne, charger: wahl.ladegeraet, battery: wahl.akku, screws: wahl.schraube, logo: !logo.bild ? 'none' : zweifarbig() ? 'multicolor' : 'recessed' });
+    const url = URL.createObjectURL(new Blob(teile, { type: art })), link = el('a', { href: url, download: name }); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
   // A lid with a logo in a second color needs a 3MF, because an STL cannot hold two filaments
   const alsDreimf = art => art === 'deckel' && netze.logo;
   const druckdatei = art => alsDreimf(art) ? ['.3mf', zip(Bausteine.dreimf([['Lid', netze.deckel, 1], ['Logo', netze.logo, 2]], 'deckel', daten.druck.deckel))] : ['.stl', Bausteine.stl(netze[art], art)];

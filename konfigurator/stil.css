@@ -170,6 +170,22 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
   h1 { top: 12px; left: 14px; font-size: min(24px, 3vw); }
   .kofi { top: 8px; right: calc(var(--platz) + 8px); bottom: auto; width: 40px; height: 40px; }
 }
+/* Statistics prompt, only shown once a Google Analytics ID is set. Both answers look the same on purpose */
+.privat { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline; cursor: pointer; }
+.lizenz .privat { display: block; min-height: 44px; margin: 0 auto; padding: 0 16px; }
+.zustimmung { position: fixed; left: 28px; bottom: 100px; z-index: 5; width: 350px; padding: 18px; border-radius: 22px; background: var(--tafel-voll); box-shadow: 0 0 0 1px var(--linie), 0 12px 48px #000c; font-size: 15px; }
+.zustimmung p { margin: 0 0 14px; }
+.zustimmung div, .datenschutz div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+[data-statistik] { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: #ffffff26; color: var(--text); font-size: 15px; cursor: pointer; }
+[data-statistik]:hover { background: #ffffff3d; }
+.datenschutz { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 26px; overflow-y: auto; border: 0; border-radius: 24px; background: var(--tafel-voll); color: var(--text); box-shadow: 0 0 0 1px var(--linie); font-size: 15px; }
+.datenschutz::backdrop { background: #000a; }
+.datenschutz h3 { margin: 18px 0 4px; font-size: 16px; }
+.datenschutz p { margin: 0; color: var(--leise); }
+.datenschutz h2 + p { margin-top: 8px; }
+.datenschutz a { color: var(--link); }
+.datenschutz div { margin-top: 22px; }
+@media (max-width: 860px), (orientation: landscape) and (max-height: 500px) { .zustimmung { left: 12px; right: 12px; bottom: 12px; width: auto; max-width: 420px; padding: 14px; font-size: 14px; } }
 /* Analog look: film grain and scan lines over everything. app.js draws the noise tile.
    Only transforms are animated, so the layer costs next to nothing while they run */
 .rauschen { position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; background: repeating-linear-gradient(#ffffff04 0 2px, #00000014 2px 4px); }

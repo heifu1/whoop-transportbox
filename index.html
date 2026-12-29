@@ -86,15 +86,33 @@
         <li id="schraubentext"></li>
         <li>Never charge batteries inside the closed box.</li>
       </ul>
-      <p class="klein lizenz">© 2026 heifu1 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a><br>Print and remix it with credit, but don’t sell it.</p>
+      <p class="klein lizenz">© 2026 heifu1 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a><br>Print and remix it with credit, but don’t sell it.<button class="privat" type="button" hidden>Privacy</button></p>
     </section>
   </form>
 </main>
+<section class="zustimmung" id="zustimmung" aria-label="Statistics" hidden>
+  <p>May I count visits and downloads with Google Analytics? It sets cookies and sends data to Google. <button class="privat" type="button">Details</button></p>
+  <div><button type="button" data-statistik="nein">Decline</button><button type="button" data-statistik="ja">Accept</button></div>
+</section>
+<dialog class="datenschutz" id="datenschutz" aria-labelledby="ds-titel">
+  <h2 id="ds-titel"><b>Privacy</b></h2>
+  <p>This page is run by heifu1. You can reach me through <a href="https://github.com/heifu1/whoop-transportbox/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+  <h3>Statistics</h3>
+  <p>Google Analytics only loads if you accept. It then shows me how many people visit and which boxes they download. Google Ireland Limited receives your page views, clicks and downloads, the box you picked, the page you came from, your rough location and details about your device and browser. The data may be processed in the USA. The cookies start with _ga and last up to 6 months. The legal basis is your consent, Art. 6(1)(a) GDPR. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>.</p>
+  <h3>Your logo</h3>
+  <p>It stays on your device. Neither the image nor its name is sent anywhere.</p>
+  <h3>Hosting</h3>
+  <p>The page is hosted on GitHub Pages. GitHub logs IP addresses of visitors for security. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s privacy statement</a>.</p>
+  <h3>Your choice</h3>
+  <p>Your choice is stored in this browser. You can change it here at any time. You can also ask for access to your data or its deletion, and complain to a data protection authority.</p>
+  <div><button type="button" data-statistik="nein">Decline statistics</button><button type="button" data-statistik="ja">Accept statistics</button></div>
+</dialog>
 <div class="rauschen" aria-hidden="true"><i class="korn"></i></div>
 <noscript>This page needs JavaScript.</noscript>
 <script src="konfigurator/bausteine.js"></script>
 <script src="konfigurator/logo.js"></script>
 <script src="konfigurator/betrachter.js"></script>
+<script src="konfigurator/statistik.js"></script>
 <script src="konfigurator/app.js"></script>
 </body>
 </html>
