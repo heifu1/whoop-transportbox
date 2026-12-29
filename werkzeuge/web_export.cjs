@@ -4,7 +4,9 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { spawn } = require('child_process');
 const S = __dirname, OUT = process.argv[2], src = path.join(S, 'cad-e15f', 'project'), W = path.join(S, 'web-build');
 const drohnen = [['air65', 'BETAFPV Air65'], ['air75', 'BETAFPV Air75'], ['meteor75pro2', 'BETAFPV Meteor75 Pro II Analog'], ['meteor75pro2-o4', 'BETAFPV Meteor75 Pro II O4']];
-const lader = [['betafpv', 'BETAFPV Charger'], ['vifly', 'VIFLY WhoopStor 3'], ['e625', 'ISDT E625'], ['w63', 'GEPRC WooPower W63'], ['hexa', 'BETAFPV HexaCharger Pro']];
+const lader = [['betafpv', 'BETAFPV Charger'], ['vifly', 'VIFLY WhoopStor 3'], ['e625', 'ISDT E625'], ['w63', 'GEPRC WooPower W63'], ['hexa', 'BETAFPV HexaCharger Pro'], ['none', 'No charger']];
+// Ohne Ladegeraet liegt dort ein Akkufach mit Deckel. Der Koerper ladegeraet zeigt dann die sechs Akkus darin
+const AKKUFACH = 5, VORRAT = 6;
 const akkus = [['lava2-580', 'LAVA II 580 mAh'], ['lava2-280', 'LAVA II 280 mAh'], ['lava2-320', 'LAVA II 320 mAh'], ['lava2-480', 'LAVA II 480 mAh'], ['lava2-680', 'LAVA II 680 mAh'], ['lava-260', 'LAVA 260 mAh'], ['lava-300', 'LAVA 300 mAh'], ['lava-450', 'LAVA 450 mAh'], ['lava-550', 'LAVA 550 mAh']];
 // Welche Akkus zu welcher Drohne gehoeren, der erste ist der Standard. Gleiche Liste wie PASST in konfigurator/app.js
 const passt = [[2, 1, 5, 6], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8]];
@@ -123,7 +125,7 @@ const build = j => new Promise((ok, no) => {
   c.on('close', () => { const e = o.split(/\r?\n/).filter(l => /^ERROR|Fault found/.test(l)); if (!fs.existsSync(f) || e.length) return no(new Error(j.id + ' ' + (e[0] || o.slice(-400)))); ok(f); });
 });
 // Das untere Fach mit eigenem Fachdeckel gibt es nur, wo Platz ist, sonst liegt dieser Deckel als Ersatz neben der Box. Gleiche Tabelle wie fach2 in masse.part.txt
-const fach2 = j => j.d === 0 && j.l > 0 || j.d === 1 && j.l === 3;
+const fach2 = j => j.d === 0 && j.l > 0 || j.d === 1 && j.l === 3 || j.l === AKKUFACH;
 const teile = ['unterteil', 'unterteil_bloecke', 'deckel', 'deckel_bloecke', 'verschluss', 'akkueinsatz', 'fachdeckel'], schr = ['schraube_links', 'schraube_rechts', 'schraube_vorn'], geraete = ['whoop', 'ladegeraet', 'akkus'];
 const daten = { hinweis: 'Alle Maße in mm. GLB in Millimetern, Z oben, Lage der geschlossenen Box. Aufbau siehe PARAMETER.md', drohnen: [], ladegeraete: [], akkus: [], schrauben: [], boxen: [], druck: {} }, fehler = [], bekannt = new Map(), saetze = schrauben.map(() => new Map());
 const put = (rel, b) => { const f = path.join(OUT, rel); mk(path.dirname(f)); fs.writeFileSync(f, b); return rel; }, r3 = v => v.map(x => +x.toFixed(4));
@@ -134,15 +136,18 @@ function einmal(m, s) { const a = m.get(s.name); if (!a) { m.set(s.name, s); ret
 function versetzt(rel, b, welt = true) { const roh = stueck(b, 'netz', { welt }), s = stueck(b, 'netz', { welt, anker: roh.lo }); s.name = rel; if (einmal(bekannt, s)) { const name = rel.split('/').pop(); put(rel, glb([{ ...s, name }])); } return r3(roh.lo); }
 function geraet(ordner, id, name, extra, ts, az, el) { return { id, name, ...extra, masse_modell: box(ts).size, ...(az === undefined ? {} : { bild: put(`${ordner}/${id}.png`, render(ts, az, el)) }) }; }
 const dicke = a => a.masse_modell[2].toFixed(1).replace('.', '-');
+// Faecher im Halter: mindestens 6, mehr wo die Box breit genug ist (plaetze in masse.part.txt). Zahl aus der Breite des Halters: 12,5 mm je Fach, dazu Rippe und zwei Schwalbenschwaenze. Ein Fach bleibt frei
+const faecher = b => { const g = box(tris(body(b, 'akkueinsatz'), true)).size[0], n = Math.round((g - 4) / 12.5); if (Math.abs(g - 4 - n * 12.5) > .1) throw new Error('Halter unerwartet breit: ' + g); return n; };
+const halterdatei = (a, n) => `halter/akku-${dicke(a)}mm${n > 6 ? '-' + n : ''}.glb`, akkudatei = (id, n) => `akkus/${id}${n > 6 ? '-' + (n - 1) : ''}.glb`;
 function auswerten(j, f) {
   const b = JSON.parse(fs.readFileSync(f));
   if (j.d === 3) for (const x of [...b.bodies, ...Object.values(b.shapes).flatMap(s => s.faces)]) if (x.color) x.color = O4(x.color);
   const D = drohnen[j.d][0], L = lader[j.l][0], A = akkus[j.a][0], v = `${D}-${L}`, alles = (...l) => l.flat().flatMap(n => tris(body(b, n), true)), a0 = j.a === passt[j.d][0], alleTeile = fach2(j) ? [...teile, 'fachdeckel_unten'] : teile;
   if (j.einsatz) {
-    const e = daten.boxen.find(x => x.id === v), halter = versetzt(`halter/akku-${dicke(daten.akkus[j.a])}mm.glb`, body(b, 'akkueinsatz')); if (halter.join() !== e.platz.akkueinsatz.join()) throw new Error('Halter sitzt anders');
+    const e = daten.boxen.find(x => x.id === v), halter = versetzt(halterdatei(daten.akkus[j.a], faecher(b)), body(b, 'akkueinsatz')); if (halter.join() !== e.platz.akkueinsatz.join()) throw new Error('Halter sitzt anders');
 const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.split('#')[1] === teil);
     e.einsatz = { teil: datei, platz: versetzt(datei, body(b, teil)), drohne: versetzt(`drohnen/${drohnen[0][0]}.glb`, body(b, 'whoop')), ...(aufrecht ? { aufrecht } : {}) };
-    e.platz.akkus[A] = versetzt(`akkus/${A}.glb`, body(b, 'akkus')); daten.druck.whoopeinsatz = q.print || {};
+    e.platz.akkus[A] = versetzt(akkudatei(A, faecher(b)), body(b, 'akkus')); daten.druck.whoopeinsatz = q.print || {};
     // Boxen, die sich zwei Drohnen teilen, haben denselben Einsatz
     for (const z in GLEICH) if (GLEICH[z] === j.d) { const o = daten.boxen.find(x => x.id === `${drohnen[z][0]}-${L}`); o.einsatz = e.einsatz; o.platz.akkus[A] = e.platz.akkus[A]; }
     return;
@@ -161,14 +166,16 @@ const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.spli
   const u = stueck(body(b, 'unterteil'), 'unterteil', { dunkel: ([x, y, z]) => z < -.05 && z > -.95 && Math.abs(x - px) < 6 && y < py + 9 && y > py - 4 }), d = stueck(body(b, 'deckel'), 'deckel');
   if (!e) {
     // Anker: Mitte des linken Scharniers und hintere Wand. Rand steht 1,5 mm vor, das Fenster beginnt 15 mm neben der Ecke und ist 35,3 mm breit
-    e = { id: v, drohne: D, ladegeraet: L, whoop_typ: j.d, lader_typ: j.l, anker: r3([-(u.hi[0] - 1.5) + 15 + 17.65, u.hi[1] - 1.5]), tief: +(-u.lo[2]).toFixed(1), hoch: +d.hi[2].toFixed(1), aussen: {}, teile: {}, platz: { akkus: {} }, bild_offen: `boxen/${v}/offen.png`, bild_zu: `boxen/${v}/zu.png` }; daten.boxen.push(e);
+    e = { id: v, drohne: D, ladegeraet: L, whoop_typ: j.d, lader_typ: j.l, anker: r3([-(u.hi[0] - 1.5) + 15 + 17.65, u.hi[1] - 1.5]), tief: +(-u.lo[2]).toFixed(1), hoch: +d.hi[2].toFixed(1), plaetze: faecher(b), aussen: {}, teile: {}, platz: { akkus: {} }, bild_offen: `boxen/${v}/offen.png`, bild_zu: `boxen/${v}/zu.png` }; daten.boxen.push(e);
     put(e.bild_zu, render(alles(teile, schr), 35, 30, 1200, 900));
   }
   // Koerper und Fachdeckel haengen nur an der Box
   for (const s of [u, d, ...['fachdeckel', 'fachdeckel_unten'].filter(n => alleTeile.includes(n)).map(n => stueck(body(b, n), n))]) { const n = s.name; s.name = `boxen/${v}/${n}.glb`; if (einmal(bekannt, s)) e.teile[n] = put(s.name, glb([{ ...s, name: n }])); }
   const AK = daten.akkus[j.a];
-  e.platz.whoop = versetzt(`drohnen/${D}.glb`, body(b, 'whoop')); e.platz.ladegeraet = versetzt(`ladegeraete/${L}.glb`, body(b, 'ladegeraet'));
-  e.platz.akkus[A] = versetzt(`akkus/${A}.glb`, body(b, 'akkus')); e.platz.akkueinsatz = versetzt(`halter/akku-${dicke(AK)}mm.glb`, body(b, 'akkueinsatz'));
+  e.platz.whoop = versetzt(`drohnen/${D}.glb`, body(b, 'whoop')); if (j.l !== AKKUFACH) e.platz.ladegeraet = versetzt(`ladegeraete/${L}.glb`, body(b, 'ladegeraet'));
+  // Mitte und Boden des Akkufachs, dazu die linke Innenwand. Die Akkus darin setzt die Webseite aus dem Netz des gewaehlten Akkus zusammen
+  else if (!e.vorrat) { const g = box(tris(body(b, 'ladegeraet'), true)); e.vorrat = { anzahl: VORRAT, ort: r3([(g.lo[0] + g.hi[0]) / 2, (g.lo[1] + g.hi[1]) / 2, g.lo[2]]), wand: +(u.lo[0] + 6.3).toFixed(2) }; }
+  e.platz.akkus[A] = versetzt(akkudatei(A, faecher(b)), body(b, 'akkus')); e.platz.akkueinsatz = versetzt(halterdatei(AK, e.plaetze), body(b, 'akkueinsatz'));
   // Der Schraubensatz: linkes Scharnier zum Anker, Verschluss zur vorderen Wand. Das rechte Scharnier spiegelt die Webseite
   if (a0) {
     e.aussen[schrauben[j.s][0]] = box(alles(teile, schr)).size;

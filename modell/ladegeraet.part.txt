@@ -6,9 +6,9 @@ part "Ladegerät" {
   designation ""
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
   param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
-  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
+  param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
-  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
@@ -19,18 +19,21 @@ part "Ladegerät" {
   mass m.lader_g
   let lx = m.lader_x
   let ly = m.lader_y
-  let bx = m.lader_b - 1 mm
-  let by = m.lader_l - 1 mm
-  let hz = m.lader_h - 1 mm
+  // Ohne Ladegerät zeigt dieses Teil die sechs Akkus im Akkufach
+  let af = m.akkufach
+  let teilung = m.akku_d + 0.2 mm
+  let bx = [m.lader_b - 1 mm, 6 * teilung][af]
+  let by = [m.lader_l - 1 mm, m.akku_l][af]
+  let hz = [m.lader_h - 1 mm, m.akku_h][af]
   let zu = -m.lader_h + 0.1 mm
   let zo = zu + hz
   // why: es gibt keine Bedingungen, darum rückt das nicht gewählte Gerät seine Details 5 mm ins Gehäuse
-  let nb = [0 mm, 5 mm, 5 mm, 5 mm, 5 mm][lader_typ]
-  let nv = [5 mm, 0 mm, 5 mm, 5 mm, 5 mm][lader_typ]
+  let nb = [0 mm, 5 mm, 5 mm, 5 mm, 5 mm, 5 mm][lader_typ]
+  let nv = [5 mm, 0 mm, 5 mm, 5 mm, 5 mm, 9.2 mm][lader_typ]
   // Farbige Geräte (E625, W63, HexaCharger Pro) bekommen eine eigene Hülle, das helle Gehäuse liegt dann 1,5 mm darunter
-  let nd = [0 mm, 0 mm, 1.5 mm, 1.5 mm, 1.5 mm][lader_typ]
+  let nd = [0 mm, 0 mm, 1.5 mm, 1.5 mm, 1.5 mm, 1.5 mm][lader_typ]
   // Der HexaCharger Pro steht auf 2 mm hohen Füßen
-  let fuss = [0 mm, 0 mm, 0 mm, 0 mm, 2 mm][lader_typ]
+  let fuss = [0 mm, 0 mm, 0 mm, 0 mm, 2 mm, 0 mm][lader_typ]
   sketch plan on xy(zu + nd / 3 + fuss) { umriss = rect(bx - 2 * nd, by - 2 * nd, center: [lx, ly], corner: 7 mm - nd) }
   gehaeuse = extrude(plan, hz - nd - fuss)
   kante = fillet(edges(gehaeuse.top), 1.2 mm)
@@ -63,17 +66,20 @@ part "Ladegerät" {
   v_buchsen = extrude(v_buchsen_plan, 0.5 mm)
   color v_buchsen "#e6e0cb"
   // Anschlüsse vorn: DC, XT60 und USB-C, seitlich Lüftungsschlitze
+  let dz = [14 mm - nv, 6 mm][af]
+  let xz_ = [13 mm - nv, 6 mm][af]
   sketch v_dc_plan on xz(by / 2 - ly + 0.3 mm - 3 * nv) {
-    dc = rect(10.5 mm, 10.5 mm, center: [lx - 15 mm + 2 * nv, zu + 14 mm - nv]) - circle(r: 3.4 mm, center: [lx - 15 mm + 2 * nv, zu + 14 mm - nv])
+    dc = rect(10.5 mm, 10.5 mm, center: [lx - 15 mm + 2 * nv, zu + dz]) - circle(r: 3.4 mm, center: [lx - 15 mm + 2 * nv, zu + dz])
   }
   v_dc = extrude(v_dc_plan, 1 mm, down: true)
   color v_dc "#17191b"
   sketch v_xt_plan on xz(by / 2 - ly + 0.3 mm - 3 * nv) {
-    xt = rect(16 mm, 9 mm, center: [lx - 1.5 mm, zu + 13 mm - nv], corner: 1 mm) - repeat(circle(r: 1.9 mm), at: [[lx - 5.1 mm, zu + 13 mm - nv], [lx + 2.1 mm, zu + 13 mm - nv]])
+    xt = rect(16 mm, 9 mm, center: [lx - 1.5 mm, zu + xz_], corner: 1 mm) - repeat(circle(r: 1.9 mm), at: [[lx - 5.1 mm, zu + xz_], [lx + 2.1 mm, zu + xz_]])
   }
   v_xt = extrude(v_xt_plan, 1 mm, down: true)
   color v_xt "#e9b41c"
-  sketch usb_plan on xz(by / 2 - ly + 0.2 mm - 3 * nd) { usb = rect(9.2 mm, 3.2 mm, center: [lx - 3 mm + 0.6 * nv, zu + 23 mm - 2.4 * nv], corner: 1.5 mm) }
+  let uz = [23 mm - 2.4 * nv, 6 mm][af]
+  sketch usb_plan on xz(by / 2 - ly + 0.2 mm - 3 * nd) { usb = rect(9.2 mm, 3.2 mm, center: [lx - 3 mm + 0.6 * nv, zu + uz], corner: 1.5 mm) }
   usb = extrude(usb_plan, 1 mm, down: true)
   color usb "#2a2e31"
   sketch v_luft_plan on yz(lx - bx / 2 - 0.2 mm + nv) {
@@ -86,7 +92,8 @@ part "Ladegerät" {
   // Lüfter hinten: Ring mit sechs Stegen, nach Produktfoto
   let lz = zu + 15 mm - 1.1 * nv
   let ra = 11.5 mm * s
-  let speiche = formula(c, q, is: polygon([[lx + 12 mm * c - 0.9 mm * q, lz + 12 mm * q + 0.9 mm * c], [lx - 12 mm * c - 0.9 mm * q, lz - 12 mm * q + 0.9 mm * c], [lx - 12 mm * c + 0.9 mm * q, lz - 12 mm * q - 0.9 mm * c], [lx + 12 mm * c + 0.9 mm * q, lz + 12 mm * q - 0.9 mm * c]]))
+  let sb = [0.9 mm, 0.05 mm][af]
+  let speiche = formula(c, q, is: polygon([[lx + 12 mm * c - sb * q, lz + 12 mm * q + sb * c], [lx - 12 mm * c - sb * q, lz - 12 mm * q + sb * c], [lx - 12 mm * c + sb * q, lz - 12 mm * q - sb * c], [lx + 12 mm * c + sb * q, lz + 12 mm * q - sb * c]]))
   sketch v_luefter_plan on xz(-ly - by / 2 - 0.2 mm + 3 * nv) { luefter = circle(r: ra, center: [lx, lz]) - circle(r: ra * 0.64, center: [lx, lz]) - speiche(1, 0) - speiche(0.5, 0.866) - speiche(0.5, -0.866) }
   v_luefter = extrude(v_luefter_plan, 1 mm)
   color v_luefter "#17191b"
@@ -98,7 +105,8 @@ part "Ladegerät" {
   sketch b_linie_plan on xy(zo - nb - 0.1 mm) { linie = rect(24 mm, 0.7 mm, center: [lx, ly - 13 mm]) }
   b_linie = extrude(b_linie_plan, 0.2 mm)
   color b_linie "#a9adb1"
-  sketch b_seite_plan on yz(lx + bx / 2 - 0.8 mm - nb) { buchsen = repeat(rect(7.4 mm, 4.4 mm, corner: 0.4 mm), at: [[ly - 4 mm, zu + 13.6 mm], [ly + 11 mm, zu + 13.6 mm], [ly + 26 mm, zu + 13.6 mm]]) }
+  let bz = [13.6 mm, 6 mm][af]
+  sketch b_seite_plan on yz(lx + bx / 2 - 0.8 mm - nb) { buchsen = repeat(rect(7.4 mm, 4.4 mm, corner: 0.4 mm), at: [[ly - 4 mm, zu + bz], [ly + 11 mm, zu + bz], [ly + 26 mm, zu + bz]]) }
   b_seite = extrude(b_seite_plan, 1 mm)
   color b_seite "#c79a3a"
   sketch b_schalter_plan on yz(lx + bx / 2 - 0.8 mm - nb) { schalter = rect(9 mm, 4.6 mm, center: [ly - 23 mm, zu + 6.5 mm], corner: 0.6 mm) }
@@ -112,8 +120,16 @@ part "Ladegerät" {
   color b_fuge "#b8bdc1"
   // ISDT E625, GEPRC W63 und BETAFPV HexaCharger Pro nach Produktfotos. Nicht gewählt schrumpfen sie auf ein Fünfzigstel und verschwinden im Gehäuse
   let zm = zu + hz / 2
-  let ke = [0.02, 0.02, 1, 0.02, 0.02][lader_typ]
-  let kg = [0.02, 0.02, 0.02, 1, 0.02][lader_typ]
+  // Sechs Akkus nebeneinander, hochkant, Stecker zum Verschluss. Mit Ladegerät schrumpfen sie ins Gehäuse
+  let kz = [0.02, 1][af]
+  sketch a_zellen_plan on place(origin: [lx, ly, zm - kz * hz / 2], z: [0, 0, 1], x: [1, 0, 0]) { a_zellen = repeat(rect(kz * m.akku_d, kz * by, corner: kz * 0.8 mm), at: row(from: [-kz * 2.5 * teilung, 0], to: [kz * 2.5 * teilung, 0], count: 6)) }
+  a_zellen = extrude(a_zellen_plan, kz * hz)
+  color a_zellen "#202325"
+  sketch a_band_plan on place(origin: [lx, ly, zm + kz * (hz / 2 - 0.1 mm)], z: [0, 0, 1], x: [1, 0, 0]) { a_band = repeat(rect(kz * (m.akku_d - 2.4 mm), kz * (by - 16 mm), center: [0, kz * 6 mm]), at: row(from: [-kz * 2.5 * teilung, 0], to: [kz * 2.5 * teilung, 0], count: 6)) }
+  a_band = extrude(a_band_plan, kz * 0.2 mm)
+  color a_band "#b4e01e"
+  let ke = [0.02, 0.02, 1, 0.02, 0.02, 0.02][lader_typ]
+  let kg = [0.02, 0.02, 0.02, 1, 0.02, 0.02][lader_typ]
   sketch e_huelle_plan on place(origin: [lx, ly, zm + ke * (0 mm - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { e_huelle = rect(ke * (by + 0.1 mm), ke * (bx + 0.1 mm), corner: ke * 7 mm) }
   e_huelle = extrude(e_huelle_plan, ke * (hz - 0.9 mm))
   color e_huelle "#58585d"
@@ -216,7 +232,7 @@ part "Ladegerät" {
   sketch g_luft_h_plan on place(origin: [lx, ly + kg * (by / 2 + 0.2 mm - 1 mm), zm - kg * hz / 2], z: [0, 1, 0], x: [-1, 0, 0]) { g_luft_h = repeat(rect(kg * 8 mm, kg * 1.6 mm, corner: kg * 0.7 mm), at: [[kg * -18 mm, kg * 6 mm], [kg * -18 mm, kg * 9.4 mm], [kg * -18 mm, kg * 12.8 mm], [kg * -18 mm, kg * 16.2 mm], [kg * -18 mm, kg * 19.6 mm], [kg * -9 mm, kg * 6 mm], [kg * -9 mm, kg * 9.4 mm], [kg * -9 mm, kg * 12.8 mm], [kg * -9 mm, kg * 16.2 mm], [kg * -9 mm, kg * 19.6 mm], [kg * 0 mm, kg * 6 mm], [kg * 0 mm, kg * 9.4 mm], [kg * 0 mm, kg * 12.8 mm], [kg * 0 mm, kg * 16.2 mm], [kg * 0 mm, kg * 19.6 mm], [kg * 9 mm, kg * 6 mm], [kg * 9 mm, kg * 9.4 mm], [kg * 9 mm, kg * 12.8 mm], [kg * 9 mm, kg * 16.2 mm], [kg * 9 mm, kg * 19.6 mm], [kg * 18 mm, kg * 6 mm], [kg * 18 mm, kg * 9.4 mm], [kg * 18 mm, kg * 12.8 mm], [kg * 18 mm, kg * 16.2 mm], [kg * 18 mm, kg * 19.6 mm]]) }
   g_luft_h = extrude(g_luft_h_plan, kg * 1 mm)
   color g_luft_h "#050606"
-  let kh = [0.02, 0.02, 0.02, 0.02, 1][lader_typ]
+  let kh = [0.02, 0.02, 0.02, 0.02, 1, 0.02][lader_typ]
   sketch h_huelle_plan on place(origin: [lx, ly, zm + kh * ((2 mm) - hz / 2)], z: [0, 0, 1], x: [0, 1, 0]) { h_huelle = rect(kh * (by + 0.1 mm), kh * (bx + 0.1 mm), corner: kh * 7 mm) }
   h_huelle = extrude(h_huelle_plan, kh * (hz - 2.9 mm))
   color h_huelle "#ea6d2c"

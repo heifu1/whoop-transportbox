@@ -16,33 +16,35 @@ part "Gerätedaten" {
   // Ladegeräte, Fachmaße mit 1 mm Spiel: 0 = BETAFPV (Fach selbst gemessen), 1 = VIFLY WhoopStor 3 (108 x 55 x 30 laut Hersteller)
   // 2 = ISDT E625 (108 x 58,5 x 25,2 laut Handel), 3 = GEPRC WooPower W63 (125 x 61 x 28 laut Hersteller). Lage der Anschlüsse aus Fotos
   // 4 = BETAFPV HexaCharger Pro (106 x 56 x 25,5 mit Füßen laut Hersteller), USB-C an der kurzen Seite beim Display, Lüfter unten unter dem Display, Luftauslass an der anderen kurzen Seite
-  let lader_breite = [47 mm, 56 mm, 59.5 mm, 62 mm, 57 mm]
-  let lader_laenge = [80 mm, 109 mm, 109 mm, 126 mm, 107 mm]
-  let lader_hoehe = [20 mm, 31 mm, 26.2 mm, 29 mm, 26.5 mm]
-  let lader_masse = [100 g, 140 g, 95 g, 160 g, 115 g]
+  // 5 = kein Ladegerät, dort liegt ein geschlossenes Akkufach. Es geht über die ganze Boxtiefe, seine Höhe folgt aus den Akkus (masse.part)
+  // why: 48,22 mm, dann ist die Box so breit wie mit dem kleinen BETAFPV und sechs Akkus stehen nebeneinander
+  let lader_breite = [47 mm, 56 mm, 59.5 mm, 62 mm, 57 mm, 48.22 mm]
+  let lader_laenge = [80 mm, 109 mm, 109 mm, 126 mm, 107 mm, 80 mm]
+  let lader_hoehe = [20 mm, 31 mm, 26.2 mm, 29 mm, 26.5 mm, 0 mm]
+  let lader_masse = [100 g, 140 g, 95 g, 160 g, 115 g, 60 g]
   // Schlitze in der Trennwand und in der linken Außenwand
-  let schlitze = [10, 16, 16, 16, 16]
-  let schlitze_aussen = [10, 16, 10, 22, 7]
+  let schlitze = [10, 16, 16, 16, 16, 10]
+  let schlitze_aussen = [10, 16, 10, 22, 7, 7]
   // Lüfter oder Luftauslass an der hinteren kurzen Seite: dahinter Luftkammer und Kanäle
-  let luft_hinten = [0, 1, 1, 1, 1]
+  let luft_hinten = [0, 1, 1, 1, 1, 0]
   // W63 und HexaCharger Pro saugen unten an, darum liegen sie über einem Luftspalt
-  let luft_unten = [0 mm, 0 mm, 0 mm, 4 mm, 4 mm]
+  let luft_unten = [0 mm, 0 mm, 0 mm, 4 mm, 4 mm, 0 mm]
   // Mitte und Länge des Luftspalts ab Gerätemitte. Beim HexaCharger Pro nur vorn unter dem Lüfter
   // why: hinten bläst er die warme Luft aus, sie soll nicht unter dem Gerät zurück zum Lüfter
-  let spalt_y = [0 mm, 0 mm, 0 mm, 0 mm, -22 mm]
-  let spalt_l = [46 mm, 75 mm, 75 mm, 92 mm, 34 mm]
+  let spalt_y = [0 mm, 0 mm, 0 mm, 0 mm, -22 mm, 0 mm]
+  let spalt_l = [46 mm, 75 mm, 75 mm, 92 mm, 34 mm, 46 mm]
   // Kabelöffnung in der linken Wand für Geräte mit Anschlüssen an der langen Seite: vorhanden, Breite, Mitte ab Gerätemitte, Unterkante über dem Geräteboden
   // E625: XT60 und USB-C mittig und tief. W63: XT60 und USB-C neben dem Display, das zur Scharnierseite zeigt
-  let seite = [0, 0, 1, 1, 0]
-  let seite_b = [34 mm, 34 mm, 34 mm, 45 mm, 34 mm]
-  let seite_y = [0 mm, 0 mm, 0 mm, 32.5 mm, 0 mm]
-  let seite_z = [5 mm, 5 mm, 1 mm, 5 mm, 5 mm]
+  let seite = [0, 0, 1, 1, 0, 0]
+  let seite_b = [34 mm, 34 mm, 34 mm, 45 mm, 34 mm, 34 mm]
+  let seite_y = [0 mm, 0 mm, 0 mm, 32.5 mm, 0 mm, 0 mm]
+  let seite_z = [5 mm, 5 mm, 1 mm, 5 mm, 5 mm, 5 mm]
   // Front vor dem Ladegerät: 0 = offen, weil dort die Anschlüsse sitzen, 1 = zu mit Lüftungsschlitzen
   // why: der Nutzer will die Front zu haben, wo die Anschlüsse seitlich sind
-  let front_zu = [0, 0, 1, 1, 0]
+  let front_zu = [0, 0, 1, 1, 0, 1]
   // Linke Clips: Mitte ab Gerätemitte und halber Abstand der Spitzen, neben Schlitzen und Kabelöffnung
-  let clip_mitte = [0 mm, 4.5 mm, 0 mm, -26 mm, 0 mm]
-  let clip_halb = [11 mm, 5.5 mm, 20 mm, 5.5 mm, 11 mm]
+  let clip_mitte = [0 mm, 4.5 mm, 0 mm, -26 mm, 0 mm, 0 mm]
+  let clip_halb = [11 mm, 5.5 mm, 20 mm, 5.5 mm, 11 mm, 11 mm]
 
   // Akkus mit Stecker. Der LAVA II 320 ist selbst gemessen: 70 x 12 x 6,8 statt 64 x 10 x 6 laut Hersteller
   // rough: die anderen sind Herstellermaß plus derselbe Unterschied (Länge + 6, Höhe + 2, Dicke + 0,8), nicht nachgemessen

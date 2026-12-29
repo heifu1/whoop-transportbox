@@ -7,9 +7,9 @@ part "Unterteil" {
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
   param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
-  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
+  param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
-  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
@@ -86,6 +86,11 @@ part "Unterteil" {
   // Ladegerät-Fach
   // why: das zweite Fach steckt mit in dieser Skizze. Ohne Platz dafür liegt es unsichtbar im Ladegerät-Fach
   let f2 = m.fach2
+  // Ohne Ladegerät entstehen Fach, Clips und Fingermulde hier nur klein mitten im Akkufach. Weiter unten füllt ein Block sie auf und das Akkufach wird frisch geschnitten
+  // why: es gibt keine Bedingungen, so bleiben Trennwand und Außenwand des Akkufachs heil
+  let af = m.akkufach
+  let lb = [m.lader_b, 24 mm][af]
+  let ll = [m.lader_l, 60 mm][af]
   // Luftkammer: 3 mm Abstand zwischen Lüfter und Rückwand, damit die Luft zu den Kanälen kommt. Seitlich davon liegt das Ladegerät weiter an
   let lt = m.luft_hinten
   let ke = [ly + 5 mm, m.innen_b / 2 + 1 mm][lt]
@@ -93,15 +98,15 @@ part "Unterteil" {
   let vz = m.front_zu
   let kv = [ly - m.lader_l / 2 + 2 mm, -m.innen_b / 2][vz]
   sketch lader_plan on xy {
-    luftkammer_vorn = rect(m.lader_b - 22 mm, ly - kv, center: [lx, (kv + ly) / 2])
+    luftkammer_vorn = rect(lb - 22 mm, ly - kv, center: [lx, (kv + ly) / 2])
     luftkammer = rect([20 mm, 34 mm][lt], ke - ly, center: [m.scharnier_m, (ke + ly) / 2], corner: 2 mm)
-    fach = rect(m.lader_b, m.lader_l, center: [lx, ly], corner: 6.5 mm)
+    fach = rect(lb, ll, center: [lx, ly], corner: 6.5 mm)
     fach_2 = rect([20 mm, m.fach][f2], [20 mm, m.f2_b][f2], center: [[lx, m.f2_x][f2], [ly, m.f2_y + m.f2_b / 2][f2]], corner: 2.5 mm)
   }
   lader_fach = cut(lader_plan, depth: m.lader_h)
   // Luftspalt unter W63 und HexaCharger Pro, ihre Lüfter saugen unten an. Rundum bleibt eine Auflage, die Ecken mit den Gummifüßen liegen voll auf
   // why: ohne Luftspalt endet der Schnitt am Fachboden und ändert nichts
-  sketch spalt_unten_plan on xy { spalt = rect(m.lader_b - 12 mm, m.spalt_l, center: [lx, ly + m.spalt_y], corner: 4 mm) }
+  sketch spalt_unten_plan on xy { spalt = rect(lb - 12 mm, m.spalt_l, center: [lx, ly + m.spalt_y], corner: 4 mm) }
   spalt_unten = cut(spalt_unten_plan, depth: m.lader_t)
   // Front vor dem Ladegerät offen, wenn dort die Anschlüsse sitzen (BETAFPV, VIFLY, HexaCharger Pro), von 7 mm über dem Fachboden bis zur Trennfuge, die Buchsen beginnen erst darüber. Die unteren Ecken sind so rund wie die Felder
   // why: links und rechts bleiben mindestens 3 mm Wand vor dem Ladegerät stehen, damit es nicht herausrutscht
@@ -114,15 +119,15 @@ part "Unterteil" {
   frontoeffnung = cut(front_plan, depth: [m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2, 1.5 mm][vz])
   // Geschlossene Front: schräge Lüftungsschlitze wie an der linken Wand, bis kurz unter den oberen Rand des Felds. Bei offener Front bleibt der Schnitt vor der Box
   // Beim W63 beginnen sie im Luftspalt und laufen als Rinnen unter dem Gerät bis dorthin
-  let vs0 = [2 mm, 2 mm, 2 mm, 1.2 mm, 1.2 mm][lader_typ] - m.lader_t
+  let vs0 = [2 mm, 2 mm, 2 mm, 1.2 mm, 1.2 mm, 2 mm][lader_typ] - m.lader_t
   let vs1 = -9 mm
   let vv = (vs1 - vs0) * 0.2875
   let vn = floor((or_ - ol - 2 * vv - 4 mm) / 4.67 mm)
   sketch luft_vorn_plan on xz(m.aussen_b / 2 + 4 mm) { schlitze = repeat(polygon([[-1 mm - vv, vs0], [1 mm - vv, vs0], [1 mm + vv, vs1], [-1 mm + vv, vs1]]), at: row(from: [(ol + or_) / 2 - 2.335 mm * vn, 0], to: [(ol + or_) / 2 + 2.335 mm * vn, 0], count: vn + 1)) }
-  lueftung_vorn = cut(luft_vorn_plan, depth: [1.5 mm, 1.5 mm, m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2, m.aussen_b / 2 + 22 mm + ly - m.lader_l / 2, 1.5 mm][lader_typ])
+  lueftung_vorn = cut(luft_vorn_plan, depth: [1.5 mm, 1.5 mm, m.aussen_b / 2 + 6 mm + ly - m.lader_l / 2, m.aussen_b / 2 + 22 mm + ly - m.lader_l / 2, 1.5 mm, 1.5 mm][lader_typ])
   // HexaCharger Pro: fünf Schlitze unter der offenen Front führen zwischen den Gummifüßen in den Luftspalt vor dem Lüfter. Bei den anderen bleibt der Schnitt vor der Box
   sketch luft_unten_plan on xz(m.aussen_b / 2 + 4 mm) { schlitze = repeat(rect(4.5 mm, 4.3 mm, center: [lx, 0.35 mm - m.lader_h - 2 mm], corner: 0.5 mm), at: row(from: [-13.6 mm, 0], to: [13.6 mm, 0], count: 5)) }
-  lueftung_unten = cut(luft_unten_plan, depth: [1.5 mm, 1.5 mm, 1.5 mm, 1.5 mm, m.aussen_b / 2 + 4 mm + ly + m.spalt_y - m.spalt_l / 2 + 3 mm][lader_typ])
+  lueftung_unten = cut(luft_unten_plan, depth: [1.5 mm, 1.5 mm, 1.5 mm, 1.5 mm, m.aussen_b / 2 + 4 mm + ly + m.spalt_y - m.spalt_l / 2 + 3 mm, 1.5 mm][lader_typ])
   // Kabelöffnung links für Ladegeräte mit Anschlüssen an der langen Seite, bis zur Trennfuge offen wie vorn. Bei den anderen bleibt der Schnitt in der Luft im Fach
   let so = m.lader_h - m.seite_z
   sketch seite_plan on yz(lx) { oeffnung = rect(m.seite_b, so + 6 mm, center: [ly + m.seite_y, 6 mm - (so + 6 mm) / 2], corner: 4.5 mm) }
@@ -137,12 +142,12 @@ part "Unterteil" {
   let sa = m.schlitze_aussen - 1
   let reihe = row(from: [-2.335 mm * sa, 0], to: [2.335 mm * sa, 0], count: m.schlitze_aussen)
   sketch luft_innen_plan on yz(sx) { schlitze = repeat(schlitzform(-mt), at: row(from: [wy - 2.335 mm * si, 0], to: [wy + 2.335 mm * si, 0], count: si + 1)) }
-  lueftung_innen = cut(luft_innen_plan, depth: sx - lx)
+  lueftung_innen = cut(luft_innen_plan, depth: [sx - lx, 0.5 mm][af])
   // Außen reichen sie beim VIFLY bis kurz unter den oberen Rand des Felds, gleiche Neigung
   // why: der VIFLY hat hinten einen Lüfter und braucht mehr Luft. Beim flachen BETAFPV enden sie schon fast dort
   // Bei W63 und HexaCharger Pro liegen sie tief und führen in den Luftspalt. Der E625 hat links keine Schlitze, dort sitzt die Kabelöffnung
-  let s0 = [2 mm, 2 mm, 2 mm, 1.2 mm, 1.2 mm][lader_typ] - m.lader_t
-  let s1 = [10 mm - m.lader_t, -9 mm, 10 mm - m.lader_t, 1.5 mm - m.lader_h + 1.5 mm, 3 mm - m.lader_h][lader_typ]
+  let s0 = [2 mm, 2 mm, 2 mm, 1.2 mm, 1.2 mm, 2 mm][lader_typ] - m.lader_t
+  let s1 = [10 mm - m.lader_t, -9 mm, 10 mm - m.lader_t, 1.5 mm - m.lader_h + 1.5 mm, 3 mm - m.lader_h, 10 mm - m.lader_t][lader_typ]
   let sv = (s1 - s0) * 0.2875
   let la = ly + m.spalt_y
   sketch luft_aussen_plan on yz(lx) { schlitze = repeat(polygon([[la - 1 mm - sv, s0], [la + 1 mm - sv, s0], [la + 1 mm + sv, s1], [la - 1 mm + sv, s1]]), at: reihe) }
@@ -152,10 +157,10 @@ part "Unterteil" {
   let h1 = [10 mm - m.lader_h, -9 mm][lt]
   sketch luft_hinten_plan on xz(-ly) { schlitze = repeat(rect(2.2 mm, h1 - h0, center: [m.scharnier_m, (h0 + h1) / 2]), at: row(from: [-7.2 mm, 0], to: [7.2 mm, 0], count: 5)) }
   lueftung_hinten = cut(luft_hinten_plan, depth: [5 mm, m.aussen_b / 2 + 6 mm - ly][lt])
-  lueftung_aussen = cut(luft_aussen_plan, depth: [lx - m.links + 12 mm, lx - m.links + 12 mm, 5 mm, lx - m.links + 12 mm, lx - m.links + 12 mm][lader_typ])
+  lueftung_aussen = cut(luft_aussen_plan, depth: [lx - m.links + 12 mm, lx - m.links + 12 mm, 5 mm, lx - m.links + 12 mm, lx - m.links + 12 mm, 5 mm][lader_typ])
   // Fingermulde in der Trennwand, dort wo sie zwischen den Rotoren am dicksten ist
-  let xl = lx - m.lader_b / 2
-  let xi = lx + m.lader_b / 2
+  let xl = lx - lb / 2
+  let xi = lx + lb / 2
   sketch griffmulde_plan on xy { mulde = circle(r: 10 mm, center: [xi - 1 mm, wy]) }
   griffmulde = cut(griffmulde_plan, depth: mt)
   muldenrand = fillet(edges(near: [xi + 9 mm, wy, 0]), 1 mm)
@@ -218,35 +223,53 @@ part "Unterteil" {
   nase_rechts_vorn = extrude(nase_c, m.finger_b)
   sketch nase_d on xz(-cr[1] - m.finger_b) { profil = nase(xi, -1) }
   nase_rechts_hinten = extrude(nase_d, m.finger_b)
-  // Auflagen und Taschen des zweiten Fachs, gleich wie oben im Deckel. Nasen zur Drohne, Federn zur Scharnierwand
-  // why: ohne zweites Fach schrumpfen sie auf ein Zwanzigstel und verschwinden im Boden (Auflagen) oder in der Luft im Ladegerät-Fach (Taschen)
-  let s = [0.05, 1][f2]
-  let gh = m.fach_tief
-  let hl = [2 mm, m.fach / 2][f2]
-  let an = [0 mm, m.f2_y][f2]
-  let as = [2 mm, m.innen_b / 2][f2]
-  let am = [0 mm, m.f2_x][f2]
-  let az = [unten + 2 mm, 0 mm][f2]
-  sketch fach2_laengs_plan on yz(am - hl - s * 0.5 mm) {
-    nasenseite = polygon([[an - s * 1 mm, az - s * (gh + 3.1 mm)], [an + s * 1.3 mm, az - s * (gh + 3.1 mm)], [an, az - s * (gh + 4.4 mm)], [an - s * 1 mm, az - s * (gh + 4.4 mm)]])
-    federseite = polygon([[as + s * 1 mm, az - s * (gh + 3.1 mm)], [as - s * 6.5 mm, az - s * (gh + 3.1 mm)], [as, az - s * (gh + 9.6 mm)], [as + s * 1 mm, az - s * (gh + 9.6 mm)]])
+  // Akkufach: der Block füllt alles auf, was oben für ein Ladegerät entstanden ist, dann kommt das Fach
+  // why: mit Ladegerät ist der Block ein Krümel im Boden und der Schnitt liegt in der Luft im Ladegerät-Fach
+  sketch block_plan on xy([unten + 2 mm, 0 mm][af]) { block = rect([1 mm, m.lader_b - 1 mm][af], [1 mm, m.innen_b - 1 mm][af], center: [lx, ly]) }
+  block = extrude(block_plan, [0.5 mm, max(m.finger_tief, m.lader_h) + 0.5 mm][af], down: true)
+  sketch akkufach_plan on xy([-5 mm, 0 mm][af]) { fach = rect([4 mm, m.lader_b][af], [4 mm, m.innen_b][af], center: [lx, ly], corner: [0.5 mm, 2.5 mm][af]) }
+  akkufach = cut(akkufach_plan, depth: [1 mm, m.lader_h][af])
+
+  // Auflagen und Taschen für den Fachdeckel im Unterteil, gleich wie oben im Deckel. Beim zweiten Ersatzteilfach zeigen die Nasen zur Drohne und die Federn zur Scharnierwand, beim Akkufach zeigen die Nasen zur Trennwand und die Federn zur linken Wand
+  // why: ohne Fach schrumpfen sie auf ein Zwanzigstel und verschwinden im Boden (Auflagen) oder in der Luft im Ladegerät-Fach (Taschen)
+  let nr = m.unten_nr
+  let s = [0.05, 1, 1][nr]
+  let gh = m.unten_tief
+  let hl = [2 mm, m.fach / 2, m.innen_b / 2][nr]
+  // Richtung der Nasenreihe (u) und Richtung von den Nasen zu den Federn (v)
+  let ux = [1, 1, 0][nr]
+  let uy = [0, 0, 1][nr]
+  let vx = [0, 0, -1][nr]
+  let vy = [1, 1, 0][nr]
+  // Mitte der Nasenwand und Breite bis zur Federwand, für die Auflagen (a) und die Taschen (t)
+  let ax = [0 mm, m.f2_x, lx + m.lader_b / 2][nr]
+  let ay = [0 mm, m.f2_y, 0 mm][nr]
+  let az = [unten + 2 mm, 0 mm, 0 mm][nr]
+  let ab = [2 mm, m.f2_b, m.lader_b][nr]
+  let tx = [lx, m.f2_x, lx + m.lader_b / 2][nr]
+  let ty = [ly, m.f2_y, 0 mm][nr]
+  let tz = [-m.tiefe_u / 2, 0 mm, 0 mm][nr]
+  let tb = [5 mm, m.f2_b, m.lader_b][nr]
+  let u0 = hl + s * 0.5 mm
+  // Breite der Auflage an der Federseite, im Akkufach schmal, damit sechs Akkus nebeneinander passen
+  let af_b = [6.5 mm, 6.5 mm, 3 mm][nr]
+  sketch fach2_laengs_plan on place(origin: [ax - ux * u0, ay - uy * u0, az], z: [ux, uy, 0], x: [vx, vy, 0]) {
+    nasenseite = polygon([[-s * 1 mm, -s * (gh + 3.1 mm)], [s * 1.3 mm, -s * (gh + 3.1 mm)], [0, -s * (gh + 4.4 mm)], [-s * 1 mm, -s * (gh + 4.4 mm)]])
+    federseite = polygon([[ab + s * 1 mm, -s * (gh + 3.1 mm)], [ab - s * af_b, -s * (gh + 3.1 mm)], [ab, -s * (gh + 3.1 mm + af_b)], [ab + s * 1 mm, -s * (gh + 3.1 mm + af_b)]])
   }
-  fach2_laengs = extrude(fach2_laengs_plan, 2 * hl + s * 1 mm)
-  sketch fach2_quer_plan on xz(-as) {
-    links = polygon([[am - hl - s * 1 mm, az - s * (gh + 3.1 mm)], [am - hl + s * 1.5 mm, az - s * (gh + 3.1 mm)], [am - hl, az - s * (gh + 4.6 mm)], [am - hl - s * 1 mm, az - s * (gh + 4.6 mm)]])
-    rechts = polygon([[am + hl + s * 1 mm, az - s * (gh + 3.1 mm)], [am + hl - s * 1.5 mm, az - s * (gh + 3.1 mm)], [am + hl, az - s * (gh + 4.6 mm)], [am + hl + s * 1 mm, az - s * (gh + 4.6 mm)]])
+  fach2_laengs = extrude(fach2_laengs_plan, 2 * u0)
+  sketch fach2_quer_plan on place(origin: [ax + vx * ab, ay + vy * ab, az], z: [-vx, -vy, 0], x: [ux, uy, 0]) {
+    links = polygon([[-hl - s * 1 mm, -s * (gh + 3.1 mm)], [-hl + s * 1.5 mm, -s * (gh + 3.1 mm)], [-hl, -s * (gh + 4.6 mm)], [-hl - s * 1 mm, -s * (gh + 4.6 mm)]])
+    rechts = polygon([[hl + s * 1 mm, -s * (gh + 3.1 mm)], [hl - s * 1.5 mm, -s * (gh + 3.1 mm)], [hl, -s * (gh + 4.6 mm)], [hl + s * 1 mm, -s * (gh + 4.6 mm)]])
   }
-  fach2_quer = extrude(fach2_quer_plan, as - an)
-  let tn = [ly, m.f2_y][f2]
-  let ts = [ly + 5 mm, m.innen_b / 2][f2]
-  let tm = [lx, m.f2_x][f2]
-  let tz = [-m.tiefe_u / 2, 0 mm][f2]
-  sketch fach2_taschen_plan on xy(tz - s * (gh + 1.7 mm)) { taschen = repeat(rect(s * 6.6 mm, s * 2.2 mm, center: [tm, tn - s * 0.1 mm]), at: row(from: [-s * 32.5 mm, 0], to: [s * 32.5 mm, 0], count: 6)) }
+  fach2_quer = extrude(fach2_quer_plan, ab)
+  sketch fach2_taschen_plan on place(origin: [tx, ty, tz - s * (gh + 1.7 mm)], z: [0, 0, 1], x: [ux, uy, 0]) { taschen = repeat(rect(s * 6.6 mm, s * 2.2 mm, center: [0, -s * 0.1 mm]), at: row(from: [-s * 32.5 mm, 0], to: [s * 32.5 mm, 0], count: 6)) }
   fach2_taschen = cut(fach2_taschen_plan, depth: s * 1.4 mm)
-  sketch fach2_haken_plan on xy(tz - s * (gh + 1.6 mm)) { taschen = repeat(rect(s * 5.4 mm, s * 1.8 mm), at: [[tm - hl + s * 7.05 mm, ts - s * 0.1 mm], [tm + hl - s * 7.05 mm, ts - s * 0.1 mm]]) }
+  sketch fach2_haken_plan on place(origin: [tx, ty, tz - s * (gh + 1.6 mm)], z: [0, 0, 1], x: [ux, uy, 0]) { taschen = repeat(rect(s * 5.4 mm, s * 1.8 mm), at: [[-hl + s * 7.05 mm, tb - s * 0.1 mm], [hl - s * 7.05 mm, tb - s * 0.1 mm]]) }
   fach2_haken = cut(fach2_haken_plan, depth: s * 1.5 mm)
-  sketch fach2_einfuehr_plan on yz(tm + hl - s * 3.6 mm) { schraege = polygon([[ts - s * 0.5 mm, tz + s * 0.5 mm], [ts + s * 1.3 mm, tz + s * 0.5 mm], [ts - s * 0.5 mm, tz - s * 1.3 mm]]) }
-  fach2_einfuehr = cut(fach2_einfuehr_plan, depth: 2 * hl - s * 7.2 mm)
+  let e0 = hl - s * 3.6 mm
+  sketch fach2_einfuehr_plan on place(origin: [tx + ux * e0, ty + uy * e0, tz], z: [ux, uy, 0], x: [vx, vy, 0]) { schraege = polygon([[tb - s * 0.5 mm, s * 0.5 mm], [tb + s * 1.3 mm, s * 0.5 mm], [tb - s * 0.5 mm, -s * 1.3 mm]]) }
+  fach2_einfuehr = cut(fach2_einfuehr_plan, depth: 2 * e0)
 
   // Feder ringsum auf der Trennfuge, sie greift in die Nut im Deckel. Vor einer offenen Front und der Kabelöffnung links setzt sie aus
   sketch feder_plan on xy(-0.4 mm) {
@@ -294,7 +317,7 @@ part "Unterteil" {
 
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
   // Platz des zweiten Fachdeckels: im Fach oder, wenn es keins gibt, als Ersatz neben der Box
-  frame fach2 = place(origin: [[m.aussen_l / 2 + 125 mm, m.f2_x][f2], [-20 mm, m.f2_y][f2], [unten + gh + 3 mm, 0 mm][f2]], z: [0, 0, -1], x: [0, 1, 0])
+  frame fach2 = place(origin: [[m.aussen_l / 2 + 125 mm, tx, tx][nr], [-20 mm, ty, ty][nr], [unten + gh + 3 mm, 0 mm, 0 mm][nr]], z: [0, 0, -1], x: [vx, vy, 0])
   frame scharnier = place(origin: [0, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
   frame riegel_achse = place(origin: [m.riegel_x, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
   frame schraube_links = place(origin: [xs + m.kopf_t, ya, 0], z: [1, 0, 0], x: [0, 1, 0])

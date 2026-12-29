@@ -39,7 +39,7 @@
  ],
  "inputs": [
   "0 <= main.whoop_typ <= 3",
-  "0 <= main.lader_typ <= 4",
+  "0 <= main.lader_typ <= 5",
   "0 <= main.mit_einsatz <= 1",
   "0 <= main.akku_typ <= 8",
   "4 <= main.akku_anzahl <= 10",
@@ -108,7 +108,7 @@
   },
   {
    "title": "Fachdeckel einsetzen",
-   "note": "Häng die sechs festen Nasen schräg in die Taschen der Trennwand ein.\nDrück dann die Seite an der Außenwand herunter, bis die zwei Blattfedern einrasten.\nZum Öffnen einen Finger unter die Haube des Muschelgriffs legen, zur Außenwand schieben und anheben.\nLeg dann ein paar kleine Schrauben ins Fach und schüttle den Deckel ohne Akkus kräftig.\nGeht der Fachdeckel auf oder fällt etwas heraus, benutz das Fach nicht mit Akkus im Deckel.",
+   "note": "Häng die sechs festen Nasen schräg in die Taschen der Trennwand ein.\nDrück dann die Seite an der Außenwand herunter, bis die zwei Blattfedern einrasten.\nZum Öffnen einen Finger unter den überstehenden Rand des Griffs legen, zur Außenwand schieben und anheben.\nLeg dann ein paar kleine Schrauben ins Fach und schüttle den Deckel ohne Akkus kräftig.\nGeht der Fachdeckel auf oder fällt etwas heraus, benutz das Fach nicht mit Akkus im Deckel.",
    "moves": [
     {
      "add": "fachdeckel",
@@ -160,7 +160,7 @@
   },
   {
    "title": "Geräte zur Probe einlegen",
-   "note": "Drück das Ladegerät in sein Fach, bis die vier Finger über seiner Oberkante einrasten. Heraus geht es über die Fingermulde.\nBeim E625 und W63 zeigen XT60 und USB-C zur Öffnung in der linken Wand.\nLeg den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung zum Verschluss.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
+   "note": "Drück das Ladegerät in sein Fach, bis die vier Finger über seiner Oberkante einrasten. Heraus geht es über die Fingermulde.\nBei der Box ohne Ladegerät stehen dort sechs Akkus nebeneinander unter einem eigenen Fachdeckel.\nBeim E625 und W63 zeigen XT60 und USB-C zur Öffnung in der linken Wand.\nLeg den Whoop in die Mulden, der Pfeil zeigt die Flugrichtung zum Verschluss.\nSchieb die Akkus in die Fächer, bis sie an der Scharnierseite anliegen.\nZum Herausnehmen am Akkukörper hebeln, nie an Kabel oder Stecker ziehen.\nKlemmt etwas, prüf es jetzt, bevor du die Hälften verschraubst.",
    "moves": [
     {
      "on": "unterteil",

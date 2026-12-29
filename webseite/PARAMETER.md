@@ -8,13 +8,15 @@ Alle Maße in mm. Die Webseite setzt jede Box aus Bausteinen zusammen, sowohl di
 |---|---|
 | `boxen/<box>/` | Unterteil und Deckel ohne Scharnier- und Verschlussblöcke, Fachdeckel, bei Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und bei Air75 mit W63 auch `fachdeckel_unten`, zwei Bilder. Beim Meteor75 Pro II O4 nur ein Bild, die Box ist die der analogen Version |
 | `schrauben/` | je Schraube eine Datei mit Verschluss, Schrauben und allen Blöcken |
-| `halter/` | Akkueinsatz je Akkudicke |
+| `halter/` | Akkueinsatz je Akkudicke, `-7` am Ende heißt sieben statt sechs Fächer |
 | `einsatz/` | Einsätze, die den Air65 in der Box von Air75 oder Meteor75 Pro II halten, für alle Ladegeräte gleich |
-| `drohnen/`, `ladegeraete/`, `akkus/` | Vorschau der Geräte, Bilder nur bei Drohnen und Ladegeräten. Den Aufdruck der Akkus zeichnet `Etikett` in `konfigurator/betrachter.js` |
+| `drohnen/`, `ladegeraete/`, `akkus/` | Vorschau der Geräte, Bilder nur bei Drohnen und Ladegeräten. Akkus im Fünferpack, `-6` am Ende sind sechs. Den Aufdruck der Akkus zeichnet `Etikett` in `konfigurator/betrachter.js` |
 
 GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` steht je Box:
 - `anker`: Mitte des linken Scharniers (x) und hintere Wand (y). Scharnierstücke werden dorthin geschoben und für rechts an x = 0 gespiegelt, Verschlussstücke kommen an die vordere Wand (−y).
 - `tief`, `hoch`: Höhe von Unterteil und Deckel, wählt das passende Stück, etwa `unterteil-hinten-23`.
+- `vorrat`: nur bei den Boxen ohne Ladegerät. Anzahl der Akkus im Akkufach, `ort` ist ihre Mitte und der Fachboden, `wand` die linke Innenwand. `fachdeckel_unten` ist dort der Deckel des Akkufachs.
+- `plaetze`: Akkufächer im Halter, eines bleibt frei.
 - `platz`: Lage von Geräten und Akkueinsatz, deren Nullpunkt in der unteren Ecke liegt.
 - `einsatz`: nur bei den Boxen von Air75 und Meteor75, Datei und Lage des Einsatzes und Lage des Air65 darin. `aufrecht` heißt, er druckt so, wie er in der Box steht, sonst kopfüber.
 - `aussen`: Außenmaß der geschlossenen Box je Schraube.
@@ -25,17 +27,17 @@ GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` s
 |---|---|---|
 | Drohne | `whoop_typ` | 0 = Air65, 1 = Air75, 2 = Meteor75 Pro II analog, 3 = Meteor75 Pro II O4 |
 | Einsatz für Air65 | `mit_einsatz` | 0 = ohne, 1 = mit, wirkt bei Air75 und Meteor75 |
-| Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC WooPower W63, 4 = BETAFPV HexaCharger Pro |
+| Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC WooPower W63, 4 = BETAFPV HexaCharger Pro, 5 = ohne Ladegerät mit Akkufach |
 | Akku | `akku_typ` | 0 bis 8, siehe Akkuliste |
 | Schraube | `schraube_typ` | 0 = M3 × 30, 1 = M3 × 20, 2 = M4 × 20, 3 = M4 × 30 |
 
-Drohne und Ladegerät ergeben 15 Boxversionen, Meteor75 Pro II analog und O4 teilen sich eine. Der Akku ändert nur den Akkueinsatz, jede Box hat einen Deckel für alle passenden Akkus. Die Schraube ändert Scharniere und Verschluss.
+Drohne und Ladegerät (oder keins) ergeben 18 Boxversionen, Meteor75 Pro II analog und O4 teilen sich eine. Der Akku ändert nur den Akkueinsatz, jede Box hat einen Deckel für alle passenden Akkus. Die Schraube ändert Scharniere und Verschluss.
 
 ## Eingaben
 
 | Parameter | Bedeutung | Standard | Bereich |
 |---|---|---|---|
-| `akku_anzahl` | Anzahl Akkufächer, eines bleibt frei (5 Akkus) | 6 | 4 bis 10 |
+| `akku_anzahl` | Akkufächer mindestens, eines bleibt frei (5 Akkus) | 6 | 4 bis 10 |
 | `ersatz_breite` | Ersatzteilfach, Mindestbreite | 31 | 22 bis 60 |
 | `druckspiel` | Druckspiel je Seite | 0,2 | 0,1 bis 0,4 |
 | `klemmung` | Akkufach enger als der Akku | 0,6 | 0 bis 1 |
@@ -59,6 +61,7 @@ Die Bausteine gelten für die Standardwerte. Andere Werte brauchen einen neuen E
 | ISDT E625 | 109 × 59,5 × 26,2 | Gerät 108 × 58,5 × 25,2 laut Handel |
 | GEPRC WooPower W63 | 126 × 62 × 29, dazu 4 Luftspalt darunter | Gerät 125 × 61 × 28 laut Hersteller |
 | BETAFPV HexaCharger Pro | 107 × 57 × 26,5, dazu vorn 4 Luftspalt darunter | Gerät 106 × 56 × 25,5 laut Hersteller |
+| keins, Akkufach | 84 / 100,8 / 110,3 × 48,2 × 18 / 25,5 / 25,5 (Air65 / Air75 / Meteor75) | sechs Akkus nebeneinander, unter dem Fachdeckel 15 oder 20,5 hoch |
 
 Bei BETAFPV, VIFLY und HexaCharger Pro ist die Front vor dem Ladegerät offen, von 7 mm über dem Fachboden bis zur Trennfuge. Die Buchsen beginnen beim VIFLY bei etwa 8,5 mm (aus dem Produktfoto geschätzt). An beiden Seiten bleiben mindestens 3 mm Wand vor dem Ladegerät stehen.
 
@@ -94,16 +97,17 @@ Hochgerechnet heißt: Herstellermaß plus der Unterschied, der beim 320er gemess
 
 ## Ersatzteilfächer
 
-Jede Box hat ein Fach im Deckel. Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und Air75 mit W63 haben ein zweites im Unterteil zwischen Drohne und Scharnierwand (`fach2` in `masse.part.txt`), bei Air65 mit VIFLY innen 83,3 × 26,9 mm und unter dem Fachdeckel 28 mm tief. Die Drohne rückt dafür nach vorn, dort um 14,5 mm. Beide Fachdeckel liegen 0,6 mm unter der Trennfuge, der Muschelgriff steht 3,9 mm darüber und taucht bei geschlossener Box in die andere Hälfte.
+Jede Box hat ein Fach im Deckel. Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und Air75 mit W63 haben ein zweites im Unterteil zwischen Drohne und Scharnierwand (`fach2` in `masse.part.txt`), bei Air65 mit VIFLY innen 83,3 × 26,9 mm und unter dem Fachdeckel 28 mm tief. Die Drohne rückt dafür nach vorn, dort um 14,5 mm. Beide Fachdeckel liegen 0,6 mm unter der Trennfuge, der Griff steht 3,9 mm darüber und taucht bei geschlossener Box in die andere Hälfte.
 
 ## Formeln
 
 | Maß | Formel |
 |---|---|
 | Akkufach entspannt | `akku_dicke − klemmung` |
+| Akkufächer `plaetze` | so viele, wie bis 1 mm vor die Haube der Drohne passen, ohne dass die Box wächst, mindestens `akku_anzahl`. Sieben bei Air65 mit E625 und W63 und bei Air75 und Meteor75 mit allen Ladegeräten außer BETAFPV, sonst sechs |
 | Raster der Akkufächer | `max(12,5; 2 + akku_dicke + 0,4 + feder + 1,5)` |
 | Mitte der Rippen ab Scharnierwand | 32,5 (Air65) oder 38,25 (Air75 und Meteor75) |
-| Ende des Akkueinsatzes ab linker Wand | `1,5 + druckspiel + akku_anzahl × raster + 2 + 0,1 + 0,9 + druckspiel + 2` |
+| Ende des Akkueinsatzes ab linker Wand | `1,5 + druckspiel + plaetze × raster + 2 + 0,1 + 0,9 + druckspiel + 2` |
 | Whoop-Mitte ab linker Wand | `max(0,42 + lader_breite + 3,9 + fach/2; einsatz_ende + 1 + canopy_breite/2)` |
 | Whoop-Fach | `fach = mittenabstand + mulde` |
 | Innenlänge | `max(whoop_mitte + fach/2 + 0,42; whoop_mitte + canopy_breite/2 + 1 + ersatz_breite)` |
@@ -112,6 +116,8 @@ Jede Box hat ein Fach im Deckel. Air65 mit VIFLY, E625, W63 oder HexaCharger Pro
 | Tiefe Deckel | `max(20; canopy_höhe + 3; 12 oder 17,5 + 5)` |
 | Gehäusemaß ohne Scharniere und Verschluss | `innen + 2 × 4,8 + 2 × 1,5` |
 | Gesamthöhe | `tiefe_unterteil + tiefe_deckel + 2 × 3` |
+
+Tiefe des Akkufachs: `12 oder 17,5 + 6`, bei Air75 und Meteor75 noch 2 mehr, um die sein Deckel tiefer liegt.
 
 Die Werte mit „oder“ gelten für Air65 und für Air75 oder Meteor75, jeweils vom größten passenden Akku.
 

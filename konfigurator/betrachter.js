@@ -29,11 +29,18 @@ void main(){ on = n; op = p; vec4 w = modell * vec4(p, 1.); wn = mat3(modell) * 
   const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 wn, wp, on, op; in vec4 lp; out vec4 aus;
-uniform sampler2D etikett; uniform vec4 feld; uniform float druck, deckung;
+uniform sampler2D etikett, sticker; uniform vec4 feld, klebe; uniform float druck, deckung;
 uniform vec3 farbe, auge, sonne; uniform sampler2DShadow schatten; uniform float boden;
 float frei(){ vec3 q = lp.xyz / lp.w * .5 + .5; q.z -= .0008; float s = 0.; for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) s += texture(schatten, q + vec3(vec2(x, y) * .0009, 0.)); return s / 25.; }
 // Linien im Abstand s Millimeter, w Pixel breit; zu dichte Linien blenden aus statt zu flimmern
 float raster(float s, float w){ vec2 q = wp.xy / s, f = abs(fract(q - .5) - .5), d = max(fwidth(q), 1e-5), l = (1. - smoothstep(d * (w - .5), d * (w + .5), f)) * (1. - smoothstep(.18, .5, d)); return max(l.x, l.y); }
+// Sticker oben auf dem Deckel und einer innen. klebe: z der Oberseite, Mitte des Stickers innen, 1 = beklebt. Aufteilung des Bildes siehe sticker.js
+vec4 aufkleber(){
+  float t = klebe.x - op.z, oben = normalize(on).z; vec2 dx = dFdx(op.xy) / 256., dy = dFdy(op.xy) / 256., q = op.xy - klebe.yz;
+  if (oben > .95 && t < 1.) return textureGrad(sticker, vec2(op.x, -op.y) / 256. + .5, dx, dy);
+  if (oben < -.95 && t > 2. && t < 4.5 && abs(q.y) < 23.5 && abs(q.x) < 60.) return textureGrad(sticker, (q + vec2(0., 104.)) / 256. + .5, dx, dy);
+  return vec4(0.);
+}
 void main(){
   // Boden als Blaupause im Akzentblau #1f6fd6, abgedunkelt: 10-mm- und 50-mm-Raster, laeuft nach aussen ins Schwarze aus
   if (boden > 0.) {
@@ -46,12 +53,13 @@ void main(){
   vec3 himmel = mix(vec3(.30, .31, .32), vec3(.62, .66, .68), n.z * .5 + .5) + .14 * max(dot(n, v), 0.);
   // Aufdruck auf den breiten Seiten der Akkus, feld ist Anfang und Groesse in y und z
   vec3 grund = farbe; if (druck > 0. && abs(on.x) > .9) { vec2 q = (op.yz - feld.xy) / feld.zw; if (on.x > 0.) q.y = 1. - q.y; grund = texture(etikett, q).rgb; }
-  vec3 c = grund * (himmel + d * vec3(.95, .92, .86)) + vec3(.05) * pow(max(dot(n, h), 0.), 28.) * d + vec3(.03) * pow(1. - max(dot(n, v), 0.), 4.);
+  float glanz = .05; if (klebe.w > 0.) { vec4 k = aufkleber(); grund = mix(grund, k.rgb, k.a); glanz += .1 * k.a; }
+  vec3 c = grund * (himmel + d * vec3(.95, .92, .86)) + vec3(glanz) * pow(max(dot(n, h), 0.), 28.) * d + vec3(.03) * pow(1. - max(dot(n, v), 0.), 4.);
   aus = vec4(mix(12.92 * c, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.) * deckung;
 }`;
-  const DECKEL = ['deckel', 'logo', 'akkueinsatz', 'akkus', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus'];
+  const DECKEL = ['deckel', 'logo', 'akkueinsatz', 'akkus', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus', 'vorrat'], AKKUS = ['akkus', 'vorrat'];
   const BOX = ['unterteil', 'deckel'], TEILE = ['verschluss', 'akkueinsatz', 'fachdeckel', 'fachdeckel_unten', 'whoopeinsatz'];
-  const FOV = .5, AUF = 1.88, RIEGEL_AUF = 1.75, BODEN = 330;
+  const FOV = .5, AUF = 1.88, RIEGEL_AUF = 1.75, FACH_AUF = 1.9, BODEN = 330;
 
   function programm(gl, vs, fs) {
     const shader = (t, q) => { const s = gl.createShader(t); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -78,13 +86,13 @@ void main(){
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
     if (!gl) return null;
     const prog = programm(gl, VS, FS);
-    gl.useProgram(prog); const u = {}; for (const n of ['kamera', 'modell', 'licht', 'farbe', 'auge', 'sonne', 'schatten', 'boden', 'etikett', 'feld', 'druck', 'deckung']) u[n] = gl.getUniformLocation(prog, n);
+    gl.useProgram(prog); const u = {}; for (const n of ['kamera', 'modell', 'licht', 'farbe', 'auge', 'sonne', 'schatten', 'boden', 'etikett', 'feld', 'druck', 'deckung', 'sticker', 'klebe']) u[n] = gl.getUniformLocation(prog, n);
     const SM = 2048, karte = gl.createTexture(), leer = gl.createTexture(), fb = gl.createFramebuffer();
     for (const [t, g] of [[karte, SM], [leer, 1]]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, g, g, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); for (const [k, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, w); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, karte, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    const druckbild = gl.createTexture(), scharf = gl.getExtension('EXT_texture_filter_anisotropic'); let bedruckt = false; gl.uniform1i(u.etikett, 1); gl.uniform1f(u.deckung, 1);
+    const druckbild = gl.createTexture(), scharf = gl.getExtension('EXT_texture_filter_anisotropic'), stickerbild = gl.createTexture(); let bedruckt = false, beklebt = null; gl.uniform1i(u.etikett, 1); gl.uniform1i(u.sticker, 2); gl.uniform1f(u.deckung, 1);
     const netze = new WeakMap();
     const bodenVao = gl.createVertexArray(); gl.bindVertexArray(bodenVao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); gl.vertexAttrib3f(1, 0, 0, 1);
@@ -96,7 +104,9 @@ void main(){
     const weich = t => t * t * (3 - 2 * t), stufe = (a, b) => weich(Math.min(1, Math.max(0, (offen - a) / (b - a))));
     function lagen(s) {
       const d = drehung(s.achsen.scharnier, AUF * stufe(.25, 1)), r = drehung(s.achsen.riegel, RIEGEL_AUF * stufe(0, .4)), i = I();
-      return n => DECKEL.includes(n) ? d : n === 'verschluss' ? r : i;
+      // Zeigt die Box ihren Inhalt, klappt der Deckel des Akkufachs nach aussen, sonst liegen die Akkus verdeckt darunter
+      const f = s.achsen.fach && inhalt ? drehung(s.achsen.fach, FACH_AUF * stufe(.7, 1)) : i;
+      return n => DECKEL.includes(n) ? d : n === 'verschluss' ? r : n === 'fachdeckel_unten' ? f : i;
     }
     // Abstand so waehlen, dass die Box in geschlossener und offener Lage ins Bild passt
     function rahmen(s, seite, frei, breit, rechts, hoch, hinten, auf) {
@@ -120,11 +130,11 @@ void main(){
       const abstand = mische(a0, a1, t) / kam.zoom / (schmal ? 1.2 : 1), mitte = m0.map((x, i) => mische(x, m1[i], t) - hoch[i] * abstand * Math.tan(FOV / 2) * (unten - oben) + rechts[i] * abstand * Math.tan(FOV / 2) * b / h * (1 - breit)), auge = mitte.map((x, i) => x + hinten[i] * abstand);
       const kamera = mal(perspektive(FOV, b / h, Math.max(5, abstand - 400), abstand + 900), blick(auge, mitte)), sonne = norm([-.45, -.5, 1]);
       const licht = mal(parallel(190, 10, 900), blick([0, 1, 2].map(i => sonne[i] * 450 + (i === 2 ? 30 : 0)), [0, 0, 30])), lage = lagen(szene);
-      const alle = (mat, farbig, klar = false) => { gl.uniformMatrix4fv(u.kamera, false, mat); for (const [n, g] of Object.entries(szene.koerper)) { if (!inhalt && INHALT.includes(n)) continue; gl.uniformMatrix4fv(u.modell, false, lage(n)); const aufdruck = farbig && bedruckt && n === 'akkus'; gl.uniform1f(u.druck, aufdruck ? 1 : 0); if (aufdruck) gl.uniform4f(u.feld, g.min[1], g.min[2], g.max[1] - g.min[1], g.max[2] - g.min[2]); const f = BOX.includes(n) ? linear(farben.box) : TEILE.includes(n) ? linear(farben.teile) : n === 'logo' ? linear(farben.logo) : null; for (const s of g.stuecke) { if (s.deckung < 1 !== klar) continue; gl.uniform1f(u.deckung, s.deckung); if (farbig) gl.uniform3fv(u.farbe, f ? (BOX.includes(n) && !Math.max(...s.farbe) ? f.map(x => x * .22) : f) : s.farbe); gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, s.anzahl, s.typ, 0); } } };
+      const alle = (mat, farbig, klar = false) => { gl.uniformMatrix4fv(u.kamera, false, mat); for (const [n, g] of Object.entries(szene.koerper)) { if (!inhalt && INHALT.includes(n)) continue; gl.uniformMatrix4fv(u.modell, false, lage(n)); const aufdruck = farbig && bedruckt && AKKUS.includes(n); gl.uniform1f(u.druck, aufdruck ? 1 : 0); if (aufdruck) gl.uniform4f(u.feld, g.min[1], g.min[2], g.max[1] - g.min[1], g.max[2] - g.min[2]); gl.uniform4f(u.klebe, ...(farbig && beklebt && n === 'deckel' ? [g.max[2], ...beklebt, 1] : [0, 0, 0, 0])); const f = BOX.includes(n) ? linear(farben.box) : TEILE.includes(n) ? linear(farben.teile) : n === 'logo' ? linear(farben.logo) : null; for (const s of g.stuecke) { if (s.deckung < 1 !== klar) continue; gl.uniform1f(u.deckung, s.deckung); if (farbig) gl.uniform3fv(u.farbe, f ? (BOX.includes(n) && !Math.max(...s.farbe) ? f.map(x => x * .22) : f) : s.farbe); gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, s.anzahl, s.typ, 0); } } };
       gl.uniformMatrix4fv(u.licht, false, licht); gl.uniform3fv(u.sonne, sonne); gl.uniform3fv(u.auge, auge); gl.uniform1f(u.boden, 0);
       gl.bindTexture(gl.TEXTURE_2D, leer); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); alle(licht, false); gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, karte); gl.viewport(0, 0, b, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); alle(kamera, true);
-      const z = szene.koerper.unterteil.min[2] - .1; gl.uniformMatrix4fv(u.modell, false, [BODEN, 0, 0, 0, 0, BODEN, 0, 0, 0, 0, 1, 0, 0, 0, z, 1]); gl.uniform1f(u.boden, BODEN); gl.enable(gl.BLEND); gl.bindVertexArray(bodenVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const z = szene.koerper.unterteil.min[2] - .1; gl.uniformMatrix4fv(u.modell, false, [BODEN, 0, 0, 0, 0, BODEN, 0, 0, 0, 0, 1, 0, 0, 0, z, 1]); gl.uniform1f(u.boden, BODEN); gl.uniform4f(u.klebe, 0, 0, 0, 0); gl.enable(gl.BLEND); gl.bindVertexArray(bodenVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       // Klarer Kunststoff zuletzt, damit alles dahinter durchscheint
       gl.uniform1f(u.boden, 0); gl.depthMask(false); alle(kamera, true, true); gl.depthMask(true); gl.uniform1f(u.deckung, 1); gl.disable(gl.BLEND); gl.bindVertexArray(null);
       if (offen !== ziel) neu(); else zuletzt = 0;
@@ -143,13 +153,16 @@ void main(){
     canvas.addEventListener('keydown', e => { const t = { ArrowLeft: ['gier', .12], ArrowRight: ['gier', -.12], ArrowUp: ['nick', .1], ArrowDown: ['nick', -.1] }[e.key]; if (t) kam[t[0]] += t[1]; else if (e.key === '+') kam.zoom *= 1.15; else if (e.key === '-') kam.zoom /= 1.15; else return; e.preventDefault(); grenze(); });
     new ResizeObserver(neu).observe(canvas);
 
+    function lade(einheit, ziel, bild) {
+      gl.activeTexture(gl.TEXTURE0 + einheit); gl.bindTexture(gl.TEXTURE_2D, ziel); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, bild); gl.generateMipmap(gl.TEXTURE_2D);
+      for (const [k, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, w);
+      if (scharf) gl.texParameterf(gl.TEXTURE_2D, scharf.TEXTURE_MAX_ANISOTROPY_EXT, 8); gl.activeTexture(gl.TEXTURE0);
+    }
     return {
       zeige(koerper, achsen) { szene = { achsen, koerper: Object.fromEntries(Object.entries(koerper).map(([n, g]) => [n, hoch(gl, netze, g)])) }; neu(); },
-      etikett(bild) {
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, druckbild); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, bild); gl.generateMipmap(gl.TEXTURE_2D);
-        for (const [k, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, w);
-        if (scharf) gl.texParameterf(gl.TEXTURE_2D, scharf.TEXTURE_MAX_ANISOTROPY_EXT, 8); gl.activeTexture(gl.TEXTURE0); bedruckt = true; neu();
-      },
+      etikett(bild) { lade(1, druckbild, bild); bedruckt = true; neu(); },
+      // Bild aus sticker.js und Mitte des Stickers innen, ohne Bild ist der Deckel wieder blank
+      sticker(bild, mitte) { if (bild) lade(2, stickerbild, bild); beklebt = bild ? mitte : null; neu(); },
       klappe(auf) { ziel = auf ? 1 : 0; neu(); },
       inhalt(an) { inhalt = an; neu(); },
       farben(f) { farben = f; neu(); },

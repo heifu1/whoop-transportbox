@@ -8,6 +8,7 @@ const sizes = {
   air65_e625: { lader_typ: 2 }, air65_w63: { lader_typ: 3 }, air75_e625: { whoop_typ: 1, lader_typ: 2 }, air75_w63: { whoop_typ: 1, lader_typ: 3 },
   meteor_beta: { whoop_typ: 2, lader_typ: 0, akku_typ: 4 }, meteor_vifly: { whoop_typ: 2, lader_typ: 1, akku_typ: 4 }, meteor_e625: { whoop_typ: 2, lader_typ: 2, akku_typ: 4 }, meteor_w63: { whoop_typ: 2, lader_typ: 3, akku_typ: 4 }, meteor_o4_beta: { whoop_typ: 3, lader_typ: 0, akku_typ: 4 }, meteor_o4_vifly: { whoop_typ: 3, lader_typ: 1, akku_typ: 4 }, meteor_o4_e625: { whoop_typ: 3, lader_typ: 2, akku_typ: 4 }, meteor_o4_w63: { whoop_typ: 3, lader_typ: 3, akku_typ: 4 },
  air65_hexa: { lader_typ: 4 }, air75_hexa: { whoop_typ: 1, lader_typ: 4 }, meteor_hexa: { whoop_typ: 2, lader_typ: 4, akku_typ: 4 }, meteor_o4_hexa: { whoop_typ: 3, lader_typ: 4, akku_typ: 4 },
+ air65_ohne: { lader_typ: 5 }, air75_ohne: { whoop_typ: 1, lader_typ: 5, akku_typ: 3 }, meteor_ohne: { whoop_typ: 2, lader_typ: 5, akku_typ: 8 },
  meteor_einsatz: { whoop_typ: 2, mit_einsatz: 1, akku_typ: 4 },
  klein: { akku_anzahl: 4, akku_typ: 1 }, gross: { akku_anzahl: 10, whoop_typ: 1, lader_typ: 1, akku_typ: 4 }, akku3: { akku_typ: 3 }, akku0: { akku_typ: 0 }, akku4: { akku_typ: 4 }, akku8: { akku_typ: 8, whoop_typ: 1 }
 };

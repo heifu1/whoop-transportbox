@@ -1,6 +1,6 @@
 # Whoop-box-configurator
 
-**Build a 3D-printable case for your Tiny Whoop, right in the browser.** Pick your drone, charger and batteries, look at the box in 3D, put your own logo on the lid and download the files for your printer.
+**Build a 3D-printable case for your Tiny Whoop, right in the browser.** Pick your drone, charger and batteries, or leave the charger out and take more batteries, look at the box in 3D, put your own logo on the lid and download the files for your printer.
 
 ### [▶ Open the configurator](https://heifu1.github.io/whoop-transportbox/)
 
@@ -12,13 +12,15 @@ Free, no account, nothing to install.
 
 | Feature | What you get |
 |---|---|
-| **Fits your gear** | 4 drones, 5 chargers, 9 batteries and 4 screw sizes make 380 combinations. You only get batteries that match your drone. |
+| **Fits your gear** | 4 drones, 5 chargers or none, 9 batteries and 4 screw sizes make 456 combinations. You only get batteries that match your drone. |
 | **One box, two drones** | A tray for the Air75 and Meteor75 Pro II boxes holds an Air65 as well. |
+| **No charger? More batteries** | Leave the charger out and its place becomes a closed box for six more batteries. |
 | **Live 3D preview** | Rotate, zoom, open and close the lid, and show or hide the contents. |
 | **Your logo on the lid** | Upload an SVG, PNG or JPG, set its size and invert it if you like. |
 | **Your colors** | See the box and its accent pieces in different filament colors before you print. |
+| **Sticker bomb** | Just for fun: put big random stickers on the lid in the preview and shuffle until you like it. The print files stay clean. |
 | **Files ready to print** | Get everything as one ZIP or each part on its own, already turned the right way up for the print bed. |
-| **Shareable setup** | Drone, tray, charger, battery and screws are stored in the link. Copy it and others see the same box. |
+| **Shareable setup** | Drone, tray, charger, battery, screws and stickers are stored in the link. Copy it and others see the same box. |
 | **Works on your phone** | In portrait and in landscape. |
 
 ## Your own logo
@@ -40,7 +42,7 @@ Your image never leaves your device. The lid is put together in your browser.
 | BETAFPV Air75 | LAVA II 480, 580, 680 · LAVA 450, 550 |
 | BETAFPV Meteor75 Pro II, analog or O4 | LAVA II 480, 580, 680 · LAVA 450, 550 |
 
-Every drone goes with every charger. Outside sizes with M3 × 30 screws, click one to open it:
+Every drone goes with every charger, or without one. Outside sizes with M3 × 30 screws, click one to open it:
 
 | | Air65 | Air75 | Meteor75 Pro II, analog or O4 |
 |---|---|---|---|
@@ -49,20 +51,22 @@ Every drone goes with every charger. Outside sizes with M3 × 30 screws, click o
 | **ISDT E625** | [161 × 150 × 52 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=e625&akku=lava2-320&schraube=m3x30) | [178 × 150 × 55 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=e625&akku=lava2-580&schraube=m3x30) | [187 × 150 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=e625&akku=lava2-580&schraube=m3x30) |
 | **GEPRC WooPower W63** | [163 × 167 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=w63&akku=lava2-320&schraube=m3x30) | [180 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=w63&akku=lava2-580&schraube=m3x30) | [190 × 167 × 62 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=w63&akku=lava2-580&schraube=m3x30) |
 | **BETAFPV HexaCharger Pro** | [158 × 148 × 57 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=hexa&akku=lava2-320&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=hexa&akku=lava2-580&schraube=m3x30) | [185 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=hexa&akku=lava2-580&schraube=m3x30) |
+| **No charger, battery box instead** | [148 × 121 × 46 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=none&akku=lava2-320&schraube=m3x30) | [165 × 138 × 54 mm](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=none&akku=lava2-580&schraube=m3x30) | [175 × 148 × 59 mm](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=none&akku=lava2-580&schraube=m3x30) |
 
 **Inside every box**
 
 - A recess shaped for the drone, with room for its canopy in the lid
-- Four clips that hold the charger, and an opening where its ports are: in the front for the BETAFPV, VIFLY and HexaCharger Pro, in the left wall for the E625 and W63
-- Vents where the charger has its fan and air slots
-- A removable battery holder with six slots for five batteries. The free slot lets you sort out the empty ones
-- A spare parts compartment in the lid. Where the drone leaves enough room, there is a second one behind it: Air65 with every charger except the small BETAFPV, and Air75 with W63. To open it, put a finger under the handle, slide towards the springs and lift
+- Without a charger: a compartment with its own lid for six batteries standing side by side, on top of the five or six in the lid
+- With a charger: four clips that hold it, and an opening where its ports are: in the front for the BETAFPV, VIFLY and HexaCharger Pro, in the left wall for the E625 and W63
+- Vents where a charger has its fan and air slots
+- A removable battery holder for five or six batteries. It always has one more slot, so you can sort out the empty ones. Six batteries fit where the box is wide enough: Air65 with E625 or W63, Air75 and Meteor75 Pro II with every charger except the small BETAFPV. Without a charger there is one box size per drone and the holder takes five
+- A spare parts compartment in the lid. Where the drone leaves enough room, there is a second one behind it: Air65 with every charger except the small BETAFPV, and Air75 with W63. To open a compartment, hook a finger under the edge of the handle, slide the lid towards the springs and lift
 
 ## Air65 in a bigger box
 
 ![An open Air75 box with an orange tray that holds an Air65](bilder/einsatz.jpg)
 
-Pick the Air75 or the Meteor75 Pro II and switch on *Tray for Air65*. Each of the two has its own tray, the one for the Meteor75 Pro II has a raised floor because its recess is deeper. The tray drops into the big recess, so the same box carries either drone. Both trays work with all five chargers and with the batteries of both drones. To take it out, reach under its front and back edge. [Open with the Air75](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65) · [Open with the Meteor75 Pro II](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65)
+Pick the Air75 or the Meteor75 Pro II and switch on *Tray for Air65*. Each of the two has its own tray, the one for the Meteor75 Pro II has a raised floor because its recess is deeper. The tray drops into the big recess, so the same box carries either drone. Both trays work with all five chargers, without one and with the batteries of both drones. To take it out, reach under its front and back edge. [Open with the Air75](https://heifu1.github.io/whoop-transportbox/#drohne=air75&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65) · [Open with the Meteor75 Pro II](https://heifu1.github.io/whoop-transportbox/#drohne=meteor75pro2&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&einsatz=air65)
 
 ## From browser to box
 

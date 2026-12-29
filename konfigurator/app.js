@@ -5,8 +5,10 @@
   const el = (tag, eig = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), eig); e.append(...kinder); return e; };
   // [title, file name in the download]
   const TEILE = { unterteil: ['Base', 'base'], deckel: ['Lid', 'lid'], verschluss: ['Latch', 'latch'], akkueinsatz: ['Battery holder', 'battery-holder'], fachdeckel: ['Spare parts lid', 'spare-parts-lid'], fachdeckel_unten: ['Lower spare parts lid', 'lower-spare-parts-lid'], whoopeinsatz: ['Air65 tray', 'air65-tray'] };
+  // Without a charger the lower compartment is a box for more batteries
+  const teil = n => n === 'fachdeckel_unten' && box.vorrat ? ['Battery box lid', 'battery-box-lid'] : TEILE[n];
   // The lower compartment only exists where the drone leaves enough room, the tray only if it is switched on
-  const vorhanden = () => Object.fromEntries(Object.entries(TEILE).filter(([n]) => n === 'fachdeckel_unten' ? box.teile[n] : n !== 'whoopeinsatz' || mitEinsatz()));
+  const vorhanden = () => Object.fromEntries(Object.keys(TEILE).filter(n => n === 'fachdeckel_unten' ? box.teile[n] : n !== 'whoopeinsatz' || mitEinsatz()).map(n => [n, teil(n)]));
   const FARBEN = {
     box: [['Gray', '#8b9498'], ['Teal', '#37525a'], ['Black', '#25282a'], ['White', '#eceeed'], ['Red', '#b3261e'], ['Blue', '#24569c']],
     teile: [['Blue', '#1f6fd6'], ['Orange', '#f07a2a'], ['Yellow', '#f2c12e'], ['Green', '#4c9a4a'], ['White', '#eceeed'], ['Gray', '#8b9498'], ['Black', '#25282a']],
@@ -37,9 +39,21 @@
   function ausAdresse() {
     const p = new URLSearchParams(location.hash.slice(1));
     for (const [k, l] of [['drohne', 'drohnen'], ['ladegeraet', 'ladegeraete'], ['akku', 'akkus'], ['schraube', 'schrauben']]) if (finde(l, p.get(k))) wahl[k] = p.get(k);
-    einsatz = p.get('einsatz') === 'air65'; passend();
+    einsatz = p.get('einsatz') === 'air65'; passend(); const k = Math.min(9999, Math.max(0, p.get('sticker') | 0)); keim = k;
   }
-  const merken = () => history.replaceState(null, '', '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}) }));
+  const merken = () => history.replaceState(null, '', '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}), ...(keim ? { sticker: keim } : {}) }));
+  // Sticker bomb, just for fun and only in the preview. The number is in the link, so others see the same stickers. 0 is a clean box
+  let keim = 0, klebezeit = 0;
+  function kleben(warte = -1) {
+    clearTimeout(klebezeit); $('sticker').checked = !!keim; $('mischen').hidden = !keim; if (!betrachter || !netze) return; if (!keim) return betrachter.sticker(null);
+    // The one inside goes into the larger free corner between the batteries and the spare parts, in front of or behind the holder
+    const { deckel: { halb }, akkus, akkueinsatz: e, fachdeckel } = netze, x = [akkus.max[0] + 2, fachdeckel.min[0] - 6], y = [[7 - halb[1], e.min[1] - 2], [e.max[1] + 2, halb[1] - 7]].sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
+    const b = Sticker.bombe(keim, innerWidth <= 860 || innerHeight <= 500 ? 1024 : 2048, halb.map(h => h - 6), [x[1] - x[0], Math.min(45, y[1] - y[0])]), mitte = [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2];
+    // One after the other, or all at once when only the box has changed
+    if (warte < 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) { while (b.naechster()); return betrachter.sticker(b.bild, mitte); }
+    betrachter.sticker(null); klebezeit = setTimeout(function weiter() { const mehr = b.naechster(); betrachter.sticker(b.bild, mitte); if (mehr) klebezeit = setTimeout(weiter, 130); }, warte);
+  }
+  const neueSticker = warte => { const alt = keim; while (keim === alt) keim = 1 + Math.random() * 9999 | 0; merken(); kleben(warte); };
   // Only batteries that fit the drone; going back to a drone brings its last battery back
   function passend() {
     const s = Object.keys(PASST).find(s => PASST[s].includes(wahl.akku));
@@ -56,7 +70,7 @@
     k.translate(96, 54); k.rotate(-.42); k.fillStyle = '#08090a'; k.fillRect(-b / 2 + 8, -h / 2 + 5, b - 8, h); k.imageSmoothingQuality = 'high'; k.drawImage(e, -b / 2, -h / 2, b, h); return c;
   }
   function aufbauen() {
-    const klein = { air65: '65 mm frame', air75: '75 mm frame', meteor75pro2: 'Analog, 80 mm frame', 'meteor75pro2-o4': 'O4, 80 mm frame', betafpv: '80 × 47 × 20 mm', vifly: '108 × 55 × 30 mm', e625: '108 × 59 × 25 mm', w63: '125 × 61 × 28 mm', hexa: '106 × 56 × 26 mm' };
+    const klein = { air65: '65 mm frame', air75: '75 mm frame', meteor75pro2: 'Analog, 80 mm frame', 'meteor75pro2-o4': 'O4, 80 mm frame', betafpv: '80 × 47 × 20 mm', vifly: '108 × 55 × 30 mm', e625: '108 × 59 × 25 mm', w63: '125 × 61 × 28 mm', hexa: '106 × 56 × 26 mm', none: '6 more batteries' };
     // Both Meteor versions share a title, the line below tells them apart
     const titel = n => n.replace(/ (Analog|O4)$| WooPower/, '');
     for (const [l, g] of [['drohnen', 'drohne'], ['ladegeraete', 'ladegeraet']]) $(l).append(...daten[l].map(x => auswahl(g, x.id, el('img', { src: BASIS + x.bild, alt: '' }), el('span', { className: 'titel' }, ...geteilt(titel(x.name))), el('small', { textContent: klein[x.id] }))));
@@ -86,7 +100,7 @@
   // One row per part. The STL is put together in the browser when it is asked for
   function zeileTeil(titel, name, art) {
     const bild = el('canvas', { className: 'symbol', width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true');
-    const knopf = el('button', { type: 'button', textContent: 'STL', disabled: true, onclick() { if (netze) { const [endung, inhalt] = druckdatei(art); speichere(kennung() + '-' + name + endung, [inhalt], endung === '.stl' ? 'model/stl' : 'model/3mf'); } } }); knopf.setAttribute('aria-label', 'Download ' + titel + ' as STL');
+    const knopf = el('button', { type: 'button', textContent: 'STL', disabled: true, onclick() { if (netze) { const [endung, inhalt] = druckdatei(art); speichere(kennung() + '-' + teil(art)[1] + endung, [inhalt], endung === '.stl' ? 'model/stl' : 'model/3mf'); } } }); knopf.setAttribute('aria-label', 'Download ' + titel + ' as STL');
     const zeile = el('li', {}, bild, el('span', { className: 'titel', textContent: titel }), knopf); zeile.dataset.art = art; return zeile;
   }
 
@@ -96,7 +110,7 @@
     for (const k in wahl) for (const e of document.getElementsByName(k)) e.checked = e.value === wahl[k];
     for (const g of document.querySelectorAll('.gruppe')) { const aus = !passtZu(g.dataset.satz); g.classList.toggle('aus', aus); for (const e of g.querySelectorAll('input')) e.disabled = aus; }
     $('einsatzwahl').hidden = !box.einsatz; $('einsatz').checked = einsatz;
-    $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${l.name}, 5 × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
+    $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${box.vorrat ? 'no charger' : l.name}, ${box.plaetze - 1}${box.vorrat ? ' + ' + box.vorrat.anzahl : ''} × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
     $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i], 0), el('small', { textContent: ' mm' })))));
     const hinweise = ['This box has not been test printed yet.'];
     if (a.herkunft !== 'gemessen') hinweise.push(`The ${a.name} size is estimated from manufacturer data. Measure your battery before printing.`);
@@ -109,7 +123,7 @@
     $('hinweise').replaceChildren(...hinweise.map(t => el('li', { textContent: t })));
     $('schraubentext').textContent = `You need three ${s} mm socket head cap screws (ISO 4762): two for the hinges, one for the latch.`;
     $('zipstatus').textContent = '';
-    for (const z of document.querySelectorAll('#teile li')) z.hidden = !(z.dataset.art in vorhanden());
+    for (const z of document.querySelectorAll('#teile li')) { z.hidden = !(z.dataset.art in vorhanden()); z.querySelector('.titel').textContent = teil(z.dataset.art)[0]; }
     lade();
   }
   let wunsch = 0;
@@ -118,14 +132,14 @@
     for (const k of document.querySelectorAll('.teile button')) k.disabled = true;
     if (!betrachter) ersatz();
     try {
-      const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}.glb`, mitEinsatz(), logo.bild && praegen);
+      const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}${b.plaetze > 6 ? '-' + b.plaetze : ''}.glb`, mitEinsatz(), logo.bild && praegen);
       const satz = await Promise.all(schraubenbilder.map(async ([canvas, x]) => ({ canvas, netz: (await Bausteine.lade(BASIS + x.datei)).get('schraube-vorn'), art: 'schraube', weit: 18 })));
       // The tray turns next to its switch, also while it is off
       if (b.einsatz) satz.push({ canvas: $('einsatzbild'), netz: (await Bausteine.lade(BASIS + b.einsatz.teil)).values().next().value, art: 'whoopeinsatz' });
       if (nr !== wunsch) return;
       netze = g; logobild();
-      for (const z of document.querySelectorAll('#teile li')) { const k = z.querySelector('button'), typ = alsDreimf(z.dataset.art) ? '3MF' : 'STL'; k.textContent = typ; k.setAttribute('aria-label', `Download ${TEILE[z.dataset.art][0]} as ${typ}`); }
-      betrachter && (betrachter.etikett(Etikett(akku)), betrachter.zeige(g, Bausteine.achsen(b, s)));
+      for (const z of document.querySelectorAll('#teile li')) { const k = z.querySelector('button'), typ = alsDreimf(z.dataset.art) ? '3MF' : 'STL'; k.textContent = typ; k.setAttribute('aria-label', `Download ${teil(z.dataset.art)[0]} as ${typ}`); }
+      betrachter && (betrachter.etikett(Etikett(akku)), betrachter.zeige(g, Bausteine.achsen(b, s))); kleben();
       dreher && dreher.zeige([...satz, ...[...document.querySelectorAll('.teile li:not([hidden])')].map(z => ({ canvas: z.firstChild, netz: netze[z.dataset.art], art: z.dataset.art }))], farbe);
       $('zip').disabled = false; for (const k of document.querySelectorAll('.teile button')) k.disabled = false;
       if (betrachter) $('status').textContent = '';
@@ -206,6 +220,9 @@
   $('einsatz').onchange = e => { einsatz = e.target.checked; wahl.akku = zuletzt[einsatz ? 'air65' : SATZ[wahl.drohne]]; passend(); merken(); zeige(); };
   $('klappe').onclick = () => { auf = !auf; $('klappe').textContent = auf ? 'Close lid' : 'Open lid'; betrachter ? betrachter.klappe(auf) : ersatz(); };
   $('inhalt').onchange = e => betrachter && betrachter.inhalt(e.target.checked);
+  // The stickers are on top of the lid, so it closes to show them
+  $('sticker').onchange = e => { if (!e.target.checked) { keim = 0; merken(); return kleben(); } const offen = auf; if (offen) $('klappe').click(); neueSticker(offen ? 900 : 0); };
+  $('mischen').onclick = () => neueSticker(0);
   $('ansicht').onclick = () => betrachter && betrachter.zurueck();
   // Liquid glass: the rim bends what lies behind it. Only Chromium can use an SVG filter as backdrop, others keep the plain blur
   function glas() {

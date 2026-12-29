@@ -68,7 +68,8 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .aus .chips { opacity: .38; }
 .aus .chips label { cursor: not-allowed; box-shadow: none; }
 
-.farbzeile + .farbzeile { margin-top: 14px; }
+.farbzeile + .farbzeile, .sticker { margin-top: 14px; }
+.sticker label { flex: 1; padding: 9px 0; cursor: pointer; }
 .farbzeile > span { display: block; font-size: 16px; color: var(--leise); }
 .farben { display: flex; margin-left: -6px; }
 .farben label { flex: 0 1 44px; min-width: 0; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
@@ -85,7 +86,7 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .logokopf canvas { flex: none; width: 96px; height: 64px; border-radius: 12px; }
 .logokopf div { flex: 1; min-width: 0; }
 .logokopf span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.logokopf button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--fuellung); color: var(--link); font-size: 15px; cursor: pointer; }
+.logokopf button, #mischen { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--fuellung); color: var(--link); font-size: 15px; cursor: pointer; }
 .karten.arten label { padding: 12px 8px 13px; }
 .regler, .zeile { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 44px; color: var(--leise); }
 .regler { margin-top: 10px; }

@@ -8,9 +8,9 @@ part "Akkueinsatz" {
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
   param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
-  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
+  param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
-  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
@@ -20,7 +20,7 @@ part "Akkueinsatz" {
   use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   param faecher: count = 0 in 0..12 "Fächer (0 = wie Akkuanzahl)"
 
-  let nf = [akku_anzahl, faecher][min(faecher, 1)]
+  let nf = [m.plaetze, faecher][min(faecher, 1)]
   let zt = m.tiefe_o
   let yc = m.innen_b / 2 - m.rippen_y
   let rs = m.links + m.rippe_start

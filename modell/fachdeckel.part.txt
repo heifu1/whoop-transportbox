@@ -8,9 +8,9 @@ part "Fachdeckel" {
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
   param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
-  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
+  param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
-  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
@@ -26,10 +26,10 @@ part "Fachdeckel" {
   let ex = [m.links + m.ersatz_x + 2 mm, 0 mm][platz]
   let ix = ex + [m.oben_b, m.unten_b][platz]
   let iy = [m.innen_b / 2, m.unten_l][platz]
-  let g = m.fach_tief
+  let g = [m.fach_tief, m.unten_tief][platz]
   let h = m.griff_h
   // Der Griff sitzt nur beim echten unteren Fachdeckel anders als oben
-  let gy = [m.griff_oben, m.griff_unten][platz * m.fach2]
+  let gy = [m.griff_oben, m.griff_unten][platz]
   let x0 = ex + druckspiel
   let x1 = ix - hub - 0.3 mm
 
@@ -56,19 +56,14 @@ part "Fachdeckel" {
   // why: kurz statt lang, damit die Taschendächer im Deckel ohne Stützen drucken
   sketch nasen_plan on xy(g + 1.8 mm) { nasen = repeat(rect(2 mm, 6 mm, center: [ex, 0]), at: row(from: [0, -32.5 mm], to: [0, 32.5 mm], count: 6)) }
   nasen = extrude(nasen_plan, 1.2 mm)
-  // Muschelgriff auf ebener Platte: Finger unter die Haube legen, zur Federwand schieben und anheben
-  // why: der Nutzer wollte einen Griff wie an Schubladen, hinten mit dem größtmöglichen Radius und vorn mit scharfer gerader Kante.
-  // Gedruckt wird auf der Innenseite, die Haube schließt sich mit 45 Grad bis auf eine kurze Brücke
-  let gm = x0 + m.griff_rand[platz * m.fach2]
-  let gr = m.griff_b / 2
-  let ge = gm + m.griff_l
-  let r = m.griff_l - 0.1 mm
-  sketch haube_plan on xy(g + 0.7 mm) { haube = polygon([[gm, gy - gr], [ge, gy - gr], [ge, gy + gr], [gm, gy + gr]], corner: [0, r, r, 0]) }
-  haube = extrude(haube_plan, h + 0.1 mm, down: true)
-  haubenrund = fillet(edges(near: [ge, gy, g + 0.6 mm - h]) + edges(near: [ge - 0.293 * r, gy - gr + 0.293 * r, g + 0.6 mm - h]) + edges(near: [ge - 0.293 * r, gy + gr - 0.293 * r, g + 0.6 mm - h]), 6 mm)
-  // why: der Nutzer wollte keine Aushöhlung in der Platte, der Hohlraum beginnt deshalb erst auf ihrer Außenseite
-  sketch hohl_plan on xy(g + 0.6 mm) { hohl = polygon([[gm - 4.6 mm, gy - gr + 3 mm], [ge - 3 mm, gy - gr + 3 mm], [ge - 3 mm, gy + gr - 3 mm], [gm - 4.6 mm, gy + gr - 3 mm]], corner: [0, r - 3 mm, r - 3 mm, 0]) }
-  haube_hohl = cut(hohl_plan, depth: h - 1.2 mm, draft: 45 deg)
+  // Griff: gerader Steg quer zur Schieberichtung, oben steht er auf beiden Seiten 3 mm über
+  // why: der Nutzer wollte statt des Muschelgriffs einen einfachen Griff, der etwas nach außen ragt. Die Überstände steigen mit 45 Grad an und drucken ohne Stützen
+  let zt = g + 0.6 mm
+  let gs = m.griff_steg / 2
+  let gb = m.griff_l / 2
+  let gx = x0 + m.griff_rand[platz * m.unten_nr] + gb
+  sketch griff_plan on xz(-gy - m.griff_b / 2) { profil = polygon([[gx - gs, zt + 0.1 mm], [gx - gs, zt - 0.4 mm], [gx - gb, zt - 0.4 mm - gb + gs], [gx - gb, zt - h], [gx + gb, zt - h], [gx + gb, zt - 0.4 mm - gb + gs], [gx + gs, zt - 0.4 mm], [gx + gs, zt + 0.1 mm]], corner: [0, 0.8 mm, 0.4 mm, 0.6 mm, 0.6 mm, 0.4 mm, 0.8 mm, 0]) }
+  griff = extrude(griff_plan, m.griff_b)
 
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(platte.top, at: [0, 0])

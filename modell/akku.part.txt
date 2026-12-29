@@ -6,9 +6,9 @@ part "Akkus" {
   designation ""
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
   param whoop_typ: count = 0 in 0..3 "Drohne (0 = Air65, 1 = Air75, 2 = Meteor75 Pro II, 3 = Meteor75 Pro II O4)"
-  param lader_typ: count = 0 in 0..4 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro)"
+  param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
-  param akku_anzahl: count = 6 in 4..10 "Anzahl Akkufächer"
+  param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
@@ -17,7 +17,7 @@ part "Akkus" {
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
   use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   // why: ein Platz bleibt leer, damit man einen leeren Akku zum Merken umsetzen kann
-  let belegt = akku_anzahl - 1
+  let belegt = m.plaetze - 1
   mass belegt * m.akku_g
   // Die Akkus liegen links an der Rippe, oben auf der Platte und hinten an der Scharnierwand. Der Stecker zeigt zum Verschluss
   let x0 = m.links + m.rippe_start + m.rippe + m.akku_d / 2
