@@ -12,7 +12,7 @@ part "Maße" {
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
-  param schraube_typ: count = 0 in 0..3 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30)"
+  param schraube_typ: count = 0 in 0..7 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30, 4 = M3 x 35, 5 = M4 x 35, 6 = M3 x 40, 7 = M4 x 40)"
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
 
   // Geräte aus der Tabelle
@@ -156,19 +156,23 @@ part "Maße" {
   let durchgang = schraube_d + 0.4 mm
   let auge_r = kopf_d / 2 + 1.85 mm
   let achse = auge_r + 0.4 mm
-  // Die Schraubenspitze endet 1 mm vor dem Blockende, dort sitzt die gleiche Senkung wie am Kopf
-  let block_l = kopf_t + schraube + 1 mm
+  // Die Schraubenspitze endet 1 mm vor dem Blockende (M3 x 40: 1,6 mm), dort sitzt die gleiche Senkung wie am Kopf
+  // why: bei M3 x 40 läge die innere Säulenkante sonst genau auf dem Rand des Felds, die Rundung dort geht dann nicht
+  let block_l = kopf_t + schraube + [1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1.6 mm, 1 mm][schraube_typ]
   // why: der Nutzer will Scharniere und Verschluss symmetrisch, darum sind beide äußeren Lager gleich breit.
   // Über 17 mm Mitte druckt die Brücke am Deckel nicht mehr sauber frei
   let auge = min(16.8 mm, block_l - 2 * fuge - 15 mm)
   let lager_b = (block_l - 2 * fuge - auge) / 2
   let steg = lager_b - kopf_t
   let gewinde = lager_b - 1 mm
-  // why: der glatte Platz für die Blöcke ist für jede Schraube gleich groß, passend zur größten (M4 x 30).
+  // why: der glatte Platz für die Blöcke ist für jede Schraube gleich groß, passend zu M4 x 30. Mit 35 und 40 mm werden die Blöcke je Seite bis 5 mm breiter, die Wand reicht dort auch noch.
   // So gibt es jeden Körper nur einmal, und nur die aufgesetzten Blöcke wechseln
   let fenster_l = 35.3 mm
   let scharnier_m = -aussen_l / 2 + 15 mm + fenster_l / 2
   let scharnier_x = scharnier_m - block_l / 2
+  // So tief stecken die Blöcke in der Wand
+  // why: mit 40 mm reichen sie bis 1,4 mm in die Schräge der Felder, tiefer eingesteckt bleibt dahinter keine Lücke
+  let einsteck = [1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1 mm, 1.6 mm, 1.6 mm][schraube_typ]
 
   // Nut und Feder an der Trennfuge: Feder am Unterteil, Nut im Deckel. Abstände ab der Innenwand
   // why: 0,2 mm Luft je Seite, denn hinten wandert die Nut beim Zuklappen rund 0,16 mm zur Seite

@@ -63,7 +63,7 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .chips b { margin-top: 4px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .chips small { font-size: 12px; }
 .vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.vier canvas { width: 56px; height: 56px; }
+.gruppe .vier canvas { width: 56px; height: 56px; }
 .vier b { margin: 0 0 2px; font-size: 14px; white-space: nowrap; }
 .aus .chips { opacity: .38; }
 .aus .chips label { cursor: not-allowed; box-shadow: none; }
@@ -162,7 +162,7 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
   .chips label { padding: 6px 2px; border-radius: 12px; }
   .gruppe .chips canvas { width: 50px; height: 28px; }
   .chips b { margin-top: 1px; font-size: 14px; }
-  .vier canvas { width: 40px; height: 40px; }
+  .gruppe .vier canvas { width: 40px; height: 40px; }
   .vier b { margin: 0; font-size: 13px; }
   .farbzeile + .farbzeile { margin-top: 6px; }
   .farbzeile > span { font-size: 14px; }

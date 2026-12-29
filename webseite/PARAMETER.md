@@ -29,7 +29,7 @@ GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` s
 | Einsatz für Air65 | `mit_einsatz` | 0 = ohne, 1 = mit, wirkt bei Air75 und Meteor75 |
 | Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC WooPower W63, 4 = BETAFPV HexaCharger Pro, 5 = ohne Ladegerät mit Akkufach |
 | Akku | `akku_typ` | 0 bis 8, siehe Akkuliste |
-| Schraube | `schraube_typ` | 0 = M3 × 30, 1 = M3 × 20, 2 = M4 × 20, 3 = M4 × 30 |
+| Schraube | `schraube_typ` | 0 = M3 × 30, 1 = M3 × 20, 2 = M4 × 20, 3 = M4 × 30, 4 = M3 × 35, 5 = M4 × 35, 6 = M3 × 40, 7 = M4 × 40 |
 
 Drohne und Ladegerät (oder keins) ergeben 18 Boxversionen, Meteor75 Pro II analog und O4 teilen sich eine. Der Akku ändert nur den Akkueinsatz, jede Box hat einen Deckel für alle passenden Akkus. Die Schraube ändert Scharniere und Verschluss.
 

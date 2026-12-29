@@ -3,7 +3,7 @@ part "Zylinderschraube" {
   material "304 stainless"
   color "#b9bdc1"
   param d = 3 mm in 3..4 mm "Durchmesser"
-  param laenge = 30 mm in 20..35 mm "Länge"
+  param laenge = 30 mm in 20..40 mm "Länge"
   bought
   designation "ISO 4762 M{d:mm} x {laenge:mm}"
   // Kopfauflage bei z = 0, der Schaft zeigt nach +z

@@ -25,8 +25,9 @@
   const logo = { bild: null, name: '', art: 'relief', groesse: .6, umkehren: false }; let praegung = null;
   const zweifarbig = () => logo.bild && logo.art === 'farbe';
   const zuletzt = Object.fromEntries(Object.entries(PASST).map(([d, l]) => [d, l[0]]));
-  // Screws in the order shown. Each one has its own set of hinge and latch blocks
-  const SCHRAUBEN = ['m3x20', 'm3x30', 'm4x20', 'm4x30'];
+  // Screws in the order shown. Each one has its own set of hinge and latch blocks.
+  // 20 mm makes the latch only half as wide, 40 mm cuts a very long thread and its blocks reach over the edge of the flat wall. Both work, 30 and 35 mm have neither problem
+  const SCHRAUBEN = { Recommended: ['m3x30', 'm3x35', 'm4x30', 'm4x35'], Works: ['m3x20', 'm3x40', 'm4x20', 'm4x40'] };
   let netze = null, schraubenbilder = [];
   let daten, box, akku, schraube, auf = true, betrachter = null;
   let dreher = null;
@@ -82,10 +83,10 @@
       const g = el('div', { className: 'gruppe' }, el('h3', { id: 'akkus-' + satz }, el('b', { textContent: SATZNAME[satz] }), ' compatible'), el('div', { className: 'chips' }, ...chips));
       g.dataset.satz = satz; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'akkus-' + satz); $('akkus').append(g);
     }
-    $('schrauben').append(...SCHRAUBEN.map(id => {
+    for (const [titel, ids] of Object.entries(SCHRAUBEN)) { const g = el('div', { className: 'gruppe' }, el('h3', { id: 'schrauben-' + titel }, el('b', { textContent: titel })), el('div', { className: 'chips vier' }, ...ids.map(id => {
       const s = finde('schrauben', id), bild = el('canvas', { width: 144, height: 144 }); bild.setAttribute('aria-hidden', 'true'); schraubenbilder.push([bild, s]);
       return auswahl('schraube', id, bild, el('b', { textContent: s.name.replaceAll(' ', '\u00a0') }));
-    }));
+    }))); g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'schrauben-' + titel); $('schrauben').append(g); }
     for (const k of ['box', 'teile', 'logo']) $('farbe-' + k).append(...FARBEN[k].map(([n, f], i) => {
       const e = el('input', { type: 'radio', name: 'farbe-' + k, checked: !i, onchange() { farbe[k] = f; betrachter && betrachter.farben(farbe); dreher && dreher.farben(farbe); } }); e.style.setProperty('--f', f); e.setAttribute('aria-label', n); return el('label', { title: n }, e);
     }));
@@ -104,11 +105,22 @@
     const zeile = el('li', {}, bild, el('span', { className: 'titel', textContent: titel }), knopf); zeile.dataset.art = art; return zeile;
   }
 
+  // Pictures of all screws from only two files: the 30 mm one with a longer or shorter shaft
+  const schraubennetze = new Map();
+  async function schraubennetz({ id }) {
+    if (!schraubennetze.has(id)) {
+      const [m, l] = id.split('x'), n = (await Bausteine.lade(BASIS + finde('schrauben', m + 'x30').datei)).get('schraube-vorn'), mehr = l - 30, mitte = (n.min[0] + n.max[0]) / 2, P = n.P.slice();
+      for (let i = 0; i < P.length; i += 3) if (P[i] > mitte) P[i] += mehr;
+      schraubennetze.set(id, { ...n, P, max: [n.max[0] + mehr, n.max[1], n.max[2]] });
+    }
+    return schraubennetze.get(id);
+  }
+
   function zeige() {
     box = daten.boxen.find(b => b.drohne === wahl.drohne && b.ladegeraet === wahl.ladegeraet); akku = finde('akkus', wahl.akku); schraube = finde('schrauben', wahl.schraube);
     const d = finde('drohnen', box.drohne), l = finde('ladegeraete', box.ladegeraet), a = akku, s = schraube.name.replaceAll(' ', '\u00a0');
     for (const k in wahl) for (const e of document.getElementsByName(k)) e.checked = e.value === wahl[k];
-    for (const g of document.querySelectorAll('.gruppe')) { const aus = !passtZu(g.dataset.satz); g.classList.toggle('aus', aus); for (const e of g.querySelectorAll('input')) e.disabled = aus; }
+    for (const g of document.querySelectorAll('#akkus .gruppe')) { const aus = !passtZu(g.dataset.satz); g.classList.toggle('aus', aus); for (const e of g.querySelectorAll('input')) e.disabled = aus; }
     $('einsatzwahl').hidden = !box.einsatz; $('einsatz').checked = einsatz;
     $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${box.vorrat ? 'no charger' : l.name}, ${box.plaetze - 1}${box.vorrat ? ' + ' + box.vorrat.anzahl : ''} × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
     $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i], 0), el('small', { textContent: ' mm' })))));
@@ -133,7 +145,7 @@
     if (!betrachter) ersatz();
     try {
       const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}${b.plaetze > 6 ? '-' + b.plaetze : ''}.glb`, mitEinsatz(), logo.bild && praegen);
-      const satz = await Promise.all(schraubenbilder.map(async ([canvas, x]) => ({ canvas, netz: (await Bausteine.lade(BASIS + x.datei)).get('schraube-vorn'), art: 'schraube', weit: 18 })));
+      const satz = await Promise.all(schraubenbilder.map(async ([canvas, x]) => ({ canvas, netz: await schraubennetz(x), art: 'schraube', weit: 23 })));
       // The tray turns next to its switch, also while it is off
       if (b.einsatz) satz.push({ canvas: $('einsatzbild'), netz: (await Bausteine.lade(BASIS + b.einsatz.teil)).values().next().value, art: 'whoopeinsatz' });
       if (nr !== wunsch) return;

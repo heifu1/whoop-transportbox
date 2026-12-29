@@ -12,7 +12,7 @@ const akkus = [['lava2-580', 'LAVA II 580 mAh'], ['lava2-280', 'LAVA II 280 mAh'
 const passt = [[2, 1, 5, 6], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8], [0, 3, 4, 7, 8]];
 // Der Meteor75 Pro II O4 (3) faehrt in der Box der analogen Version (2) mit, nur die Drohne selbst ist eine andere
 const GLEICH = { 3: 2 };
-const schrauben = [['m3x30', 'M3 × 30'], ['m3x20', 'M3 × 20'], ['m4x20', 'M4 × 20'], ['m4x30', 'M4 × 30']];
+const schrauben = [['m3x30', 'M3 × 30'], ['m3x20', 'M3 × 20'], ['m4x20', 'M4 × 20'], ['m4x30', 'M4 × 30'], ['m3x35', 'M3 × 35'], ['m4x35', 'M4 × 35'], ['m3x40', 'M3 × 40'], ['m4x40', 'M4 × 40']];
 const mk = d => fs.mkdirSync(d, { recursive: true });
 
 // Klarer Kunststoff an der Drohne: Farbe im Modell und wie dicht er wirkt
@@ -107,7 +107,7 @@ function trennen(dir) {
 
 // ---------- Varianten bauen ----------
 const jobs = [];
-for (let d = 0; d < 4; d++) for (let l = 0; l < lader.length; l++) { const a0 = passt[d][0]; if (d in GLEICH) { jobs.push({ d, l, a: a0, s: 0 }, { d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); continue; } for (let s = 0; s < 4; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
+for (let d = 0; d < 4; d++) for (let l = 0; l < lader.length; l++) { const a0 = passt[d][0]; if (d in GLEICH) { jobs.push({ d, l, a: a0, s: 0 }, { d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); continue; } for (let s = 0; s < schrauben.length; s++) jobs.push({ d, l, a: a0, s }); for (const a of passt[d].slice(1)) jobs.push({ d, l, a, s: 0 }); jobs.push({ d, l, a: a0, s: 0, pose: 'scharnier=105deg,riegel=90deg' }); }
 // Air65 im Einsatz der Boxen von Air75 und Meteor75, dazu alle Akkus des Air65 in deren Deckel. Jede Box hat ihren Einsatz: Koerper im Modell, Datei, aufrecht gedruckt
 const einsaetze = { 1: ['whoopeinsatz', 'einsatz/air65.glb', false], 2: ['meteoreinsatz', 'einsatz/air65-meteor75pro2.glb', true] };
 for (let l = 0; l < lader.length; l++) for (const a of passt[0]) for (const d in einsaetze) jobs.push({ d: +d, l, a, s: 0, einsatz: 1 });

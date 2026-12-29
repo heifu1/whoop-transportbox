@@ -1,5 +1,5 @@
 // Bausteine der Box: Netze aus GLB lesen, zusammensetzen und als STL schreiben.
-// Jeder Boxkoerper liegt nur einmal vor. Scharnier und Verschluss kommen je Schraube aus einem eigenen Satz und stecken 1 mm tief in der Wand.
+// Jeder Boxkoerper liegt nur einmal vor. Scharnier und Verschluss kommen je Schraube aus einem eigenen Satz und stecken 1 mm tief in der Wand, bei 40-mm-Schrauben 1,6 mm.
 (function () {
   'use strict';
   // Netz: { P: Orte, N: Normalen -127..127, teile: [{ I: Ecken, farbe }], min, max }
