@@ -8,10 +8,10 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=dlkzvt02166136261;axis=z;parts=6q1vw,1,1 7o5xs,1,0 dd63a,2,0 dyast,1,0 e7yhw,2,0 ngvc0,1,0 pdfce,1,1 sk1gb,1,0 xdqrp,3,1;6q1vw:contact=-9.333,4.9,-2,4.9 -5.25,30.719,7.1,30.719 0,16.8,0,16.8;pdfce:contact=-9.333,4.9,-4.9,4.9 -5.25,30.719,-5.25,16.9 0,16.8,0,16.8;xdqrp:contact=-9.333,4.9,-2.75,2.75 -5.25,30.719,-2.75,2.75 0,16.8,0,16.8;pdfce:material=PETG;xdqrp:material=304 stainless;verschluss.arm @ verschluss.arm:mm1:3.5 @ verschluss.arm=3.5;pdfce:layout=17400,0,53.6,3,8.4,14.2,36,16.8;6q1vw:layout=16900,0,55.1,21,8.4,14.2,36,16.8;#=85d9we",
+  "loads": "source=dwmmxlj2166136261;axis=z;parts=1o2bh,1,0 6q1vw,1,1 7o5xs,1,0 dd63a,2,0 dyast,1,0 e7yhw,2,0 l27ko,1,0 ngvc0,1,0 pdfce,1,1 sk1gb,1,0 xdqrp,3,1;6q1vw:contact=-9.333,4.9,-2,4.9 -5.25,30.719,7.1,30.719 0,16.8,0,16.8;pdfce:contact=-9.333,4.9,-4.9,4.9 -5.25,30.719,-5.25,16.9 0,16.8,0,16.8;xdqrp:contact=-9.333,4.9,-2.75,2.75 -5.25,30.719,-2.75,2.75 0,16.8,0,16.8;pdfce:material=PETG;xdqrp:material=304 stainless;verschluss.arm @ verschluss.arm:mm1:3.5 @ verschluss.arm=3.5;pdfce:layout=17400,0,53.6,3,8.4,14.2,36,16.8;6q1vw:layout=16900,0,55.1,21,8.4,14.2,36,16.8;#=tad9tz",
   "touches": "0=1;0:pdfce=1;0:xdqrp=1;1=1;1:pdfce=1;1:6q1vw=1",
   "strength": "formed=",
-  "answer": "source=dlkzvt02166136261;axis=z;solid=1145391399;strength=519383116;up=[0,1,0];asked=1867554898;seconds=6"
+  "answer": "source=dwmmxlj2166136261;axis=z;solid=1145391399;strength=519383116;up=[0,1,0];asked=1867554898;seconds=6"
  },
  "partBox": [
   [-9.35,-5.25,0],

@@ -295,16 +295,11 @@ part "Unterteil" {
   // Scharnier: zwei Augen mit eigener Säule, dazwischen bleibt die Wand frei. Die Säulen sind so tief wie die Augen und stoßen bei gut 180 Grad an
   let yo = ya + m.auge_r - 0.1 mm
   let steh = formula(d, is: circle(r: m.auge_r, center: [ya, 0]) + polygon([[m.anbau_h - m.einsteck, unten + 4.1 mm - m.einsteck], [yo, unten + 4.1 mm + yo - m.anbau_h], [yo, -0.2 mm], [m.anbau_h - m.einsteck, -0.2 mm]], corner: [0, 6 mm, 0, 0]) - circle(d: d, center: [ya, 0]) - tropfen(d, ya, 0 mm, 1))
-  sketch auge_a on yz(xs) { profil = steh(m.kopf_d) }
-  auge_kopf = extrude(auge_a, m.kopf_t)
-  sketch auge_b on yz(xs + m.kopf_t) { profil = steh(m.durchgang) }
-  auge_steg = extrude(auge_b, m.steg)
-  sketch auge_c on yz(xs + m.block_l - m.gewinde - 1 mm) { profil = steh(m.kern) }
-  auge_gewinde = extrude(auge_c, m.gewinde)
-  // Gleiche Senkung wie auf der Kopfseite, damit beide Enden gleich aussehen
-  sketch auge_d on yz(xs + m.block_l - 1 mm) { profil = steh(m.kopf_d) }
-  auge_ende = extrude(auge_d, 1 mm)
-  zweites_scharnier = mirror(auge_kopf + auge_steg + auge_gewinde + auge_ende, across: yz)
+  sketch auge_a on yz(xs) { profil = steh(m.durchgang) }
+  auge_steg = extrude(auge_a, m.lager_b)
+  sketch auge_b on yz(xs + m.block_l - m.lager_b) { profil = steh(m.kern) }
+  auge_gewinde = extrude(auge_b, m.lager_b)
+  zweites_scharnier = mirror(auge_steg + auge_gewinde, across: yz)
   // Außenkanten der Säulen weich
   let x2 = xs + m.lager_b
   let x3 = xs + m.block_l - m.lager_b
@@ -315,22 +310,18 @@ part "Unterteil" {
   let zv = m.drehpunkt_z
   let k = min(m.achse + diag, zv - diag - unten)
   let bock = formula(d, is: circle(r: m.auge_r, center: [yv, zv]) + polygon([[m.anbau_v + m.einsteck, zv + m.auge_r], [yv, zv + m.auge_r], [yv - diag, zv - diag], [yv - diag + k, zv - diag - k], [m.anbau_v + 4.7 mm, zv - diag - k], [m.anbau_v + m.einsteck, zv - diag - k + 4.7 mm - m.einsteck]]) - circle(d: d, center: [yv, zv]) - tropfen(d, yv, zv, 1))
-  sketch bock_a on yz(xr) { profil = bock(m.kopf_d) }
-  bock_kopf = extrude(bock_a, m.kopf_t)
-  sketch bock_b on yz(xr + m.kopf_t) { profil = bock(m.durchgang) }
-  bock_steg = extrude(bock_b, m.steg)
-  sketch bock_c on yz(xr + m.block_l - m.gewinde - 1 mm) { profil = bock(m.kern) }
-  bock_gewinde = extrude(bock_c, m.gewinde)
-  sketch bock_d on yz(xr + m.block_l - 1 mm) { profil = bock(m.kopf_d) }
-  bock_ende = extrude(bock_d, 1 mm)
+  sketch bock_a on yz(xr) { profil = bock(m.durchgang) }
+  bock_steg = extrude(bock_a, m.lager_b)
+  sketch bock_b on yz(xr + m.block_l - m.lager_b) { profil = bock(m.kern) }
+  bock_gewinde = extrude(bock_b, m.lager_b)
 
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
   // Platz des zweiten Fachdeckels: im Fach oder, wenn es keins gibt, als Ersatz neben der Box
   frame fach2 = place(origin: [[m.aussen_l / 2 + 125 mm, tx, tx][nr], [-20 mm, ty, ty][nr], [unten + gh + 3 mm, 0 mm, 0 mm][nr]], z: [0, 0, -1], x: [vx, vy, 0])
   frame scharnier = place(origin: [0, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
   frame riegel_achse = place(origin: [m.riegel_x, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
-  frame schraube_links = place(origin: [xs + m.kopf_t, ya, 0], z: [1, 0, 0], x: [0, 1, 0])
-  frame schraube_rechts = place(origin: [-xs - m.kopf_t, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
-  frame schraube_vorn = place(origin: [xr + m.kopf_t, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
+  frame schraube_links = place(origin: [xs, ya, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame schraube_rechts = place(origin: [-xs, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame schraube_vorn = place(origin: [xr, yv, zv], z: [1, 0, 0], x: [0, 1, 0])
   frame print_bed = place(koerper.bottom, at: [0, 0])
 }

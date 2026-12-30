@@ -26,7 +26,7 @@
   const logo = { bild: null, name: '', art: 'relief', groesse: .6, umkehren: false }; let praegung = null;
   const zweifarbig = () => logo.bild && logo.art === 'farbe';
   // Screws in the order shown. Each one has its own set of hinge and latch blocks.
-  // 20 mm makes the latch only half as wide, 40 mm cuts a very long thread and its blocks reach over the edge of the flat wall. Both work, 30 and 35 mm have neither problem
+  // 20 mm makes the latch only half as wide, 40 mm cuts a very long thread. Both work, 30 and 35 mm have neither problem
   const SCHRAUBEN = { Recommended: ['m3x30', 'm3x35', 'm4x30', 'm4x35'], Works: ['m3x20', 'm3x40', 'm4x20', 'm4x40'] };
   let netze = null, schraubenbilder = [];
   let daten, box, akku, schraube, auf = true, betrachter = null;
@@ -137,7 +137,7 @@
     if (l.id === 'w63') hinweise.push('W63 size comes from the manufacturer, the positions of the ports, fan and vents are estimated from photos. XT60 and USB-C sit at the opening in the left wall. The PH2.0 sockets on its long sides are covered while it is in the box, the BT2.0 ports on top are free.');
     if (l.id === 'hexa') hinweise.push('HexaCharger Pro size comes from the manufacturer, the positions of the port, fan and vents are estimated from photos. Put it in with the USB-C port facing the front opening. Its fan pulls air from below through the front slots, warm air leaves at the hinge side.');
     $('hinweise').replaceChildren(...hinweise.map(t => el('li', { textContent: t })));
-    $('schraubentext').textContent = `You need three ${s} mm socket head cap screws (ISO 4762): two for the hinges, one for the latch.`;
+    $('schraubentext').textContent = `You need three ${s} mm socket head cap screws (ISO 4762): two for the hinges, one for the latch. The heads sit on the outside, so other heads with a flat underside fit too.`;
     $('zipstatus').textContent = '';
     for (const z of document.querySelectorAll('#teile li')) { z.hidden = !(z.dataset.art in vorhanden()); z.querySelector('.titel').textContent = teil(z.dataset.art)[0]; }
     lade();
@@ -229,7 +229,7 @@
     // Walls and infill are not shown on the page, so they travel with the files
     const druck = Object.entries(vorhanden()).map(([n, [t]]) => `${t}: ${daten.druck[n].walls} walls, ${daten.druck[n].infill} % infill`), name = kennung() + '.zip';
     const deckel = !logo.bild ? [] : zweifarbig() ? ['Logo: open lid.3mf, load the box color as filament 1 and the logo color as filament 2. The logo is 0.6 mm deep.', ''] : ['Logo: one 0.2 mm layer deep in the bottom of lid.stl. Keep the first layer height at 0.2 mm.', ''];
-    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', ...deckel, `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762)`, '', ...LIZENZ, ''].join('\r\n');
+    const text = ['PETG, 0.4 mm nozzle, no supports', '', ...druck, '', ...deckel, `Screws: 3 x ${schraube.name.replace('×', 'x')} mm, socket head cap (ISO 4762) or any other head with a flat underside`, '', ...LIZENZ, ''].join('\r\n');
     speichere(name, [zip([...stl, ['print-settings.txt', new TextEncoder().encode(text)]])], 'application/zip');
     $('zipstatus').textContent = name + ' is ready.';
   };

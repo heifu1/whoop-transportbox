@@ -78,9 +78,9 @@ Pick the Air75 or the Meteor75 Pro II and switch on *Tray for Air65*. Each of th
 
 1. **[Configure your box](https://heifu1.github.io/whoop-transportbox/)** and press *Download all files*.
 2. **Print the parts** in PETG with a 0.4 mm nozzle. No supports needed. Walls and infill for each part are in `print-settings.txt` inside the ZIP.
-3. **Screw it together** with three identical socket head cap screws (ISO 4762), M3 or M4, 20, 30, 35 or 40 mm long. 30 and 35 mm are recommended. Two go into the hinges, one into the latch.
+3. **Screw it together** with three identical socket head cap screws (ISO 4762), M3 or M4, 20, 30, 35 or 40 mm long. 30 and 35 mm are recommended. Two go into the hinges, one into the latch. The heads sit on the outside, so any other head with a flat underside fits too. A longer screw sticks out at the far end, a shorter one does not reach the thread.
 
-The hinge and latch blocks sit 1 mm deep in the wall (1.6 mm with 40 mm screws). Your slicer merges them by itself.
+The hinge and latch blocks sit 1 mm deep in the wall. Your slicer merges them by itself.
 
 ## Good to know
 
