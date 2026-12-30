@@ -42,7 +42,8 @@
     for (const [k, l] of [['drohne', 'drohnen'], ['ladegeraet', 'ladegeraete'], ['akku', 'akkus'], ['schraube', 'schrauben']]) if (finde(l, p.get(k))) wahl[k] = p.get(k);
     einsatz = p.get('einsatz') === 'air65'; doppelt = p.get('etagen') === '2'; if (!finde('akkus', p.get('akku'))) wahl.akku = zuletzt[platz()]; passend(); const k = Math.min(9999, Math.max(0, p.get('sticker') | 0)); keim = k;
   }
-  const merken = () => history.replaceState(null, '', '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}), ...(doppelt ? { etagen: 2 } : {}), ...(keim ? { sticker: keim } : {}) }));
+  const anker = () => '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}), ...(doppelt ? { etagen: 2 } : {}), ...(keim ? { sticker: keim } : {}) });
+  const merken = () => history.replaceState(null, '', anker());
   // Sticker bomb, just for fun and only in the preview. The number is in the link, so others see the same stickers. 0 is a clean box
   let keim = 0, klebezeit = 0;
   function kleben(warte = -1) {
@@ -122,6 +123,8 @@
     for (const e of document.getElementsByName('akku')) e.disabled = !passt(e.value);
     $('einsatzwahl').hidden = !box.einsatz; $('einsatz').checked = einsatz; $('doppelt').checked = doppelt;
     $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${box.vorrat ? 'no charger' : l.name}, ${doppelt ? 2 * box.plaetze - 1 : box.plaetze - 1}${box.vorrat ? ' + ' + box.vorrat.anzahl : ''} × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
+    // The Google form starts with the box on screen. The numbers are its questions "Your box" and "Link to your box"
+    $('feedback').search = new URLSearchParams({ usp: 'pp_url', 'entry.1402129462': $('name').textContent.replaceAll('\u00a0', ' '), 'entry.1053612395': 'https://heifu1.github.io/whoop-transportbox/' + anker() });
     $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i] + (doppelt && i === 2 ? box.etagen.mehr : 0), 0), el('small', { textContent: ' mm' })))));
     const hinweise = ['This box has not been test printed yet.'];
     // Opened flat on a table, a lid deeper than the base lifts the hinge side

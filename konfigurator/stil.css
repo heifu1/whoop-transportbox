@@ -34,6 +34,8 @@ canvas { display: block; }
 
 .wahl { position: absolute; top: var(--rahmen); right: var(--rahmen); bottom: var(--rahmen); width: var(--breite); padding: 32px 28px 40px; overflow-y: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--tafel); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 12px 48px #00000026, 0 0 0 1px var(--rand); }
 h1 { position: absolute; top: calc(var(--rahmen) + 8px); left: calc(var(--rahmen) + 8px); z-index: 1; pointer-events: none; margin: 0; font-size: 30px; white-space: nowrap; font-weight: 300; line-height: 1.12; letter-spacing: -.022em; }
+h1 small { font-size: .6em; letter-spacing: 0; opacity: .6; }
+@media (min-width: 861px) and (max-width: 900px) { h1 { font-size: 27px; } }
 h2 { margin: 0; font-size: 30px; font-weight: 300; letter-spacing: -.015em; }
 h3 { margin: 36px 0 10px; font-size: 19px; font-weight: 300; }
 fieldset { border: 0; margin: 40px 0 0; padding: 0; min-width: 0; }
@@ -135,6 +137,11 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 @media (min-width: 861px) and (max-width: 1080px) { .kofi { right: calc(var(--platz) + 12px); } .steuerung { left: calc((100% - var(--platz) - 56px) / 2); } }
 @media (min-width: 861px) and (max-width: 980px) { #ansicht { display: none; } }
 @media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 501px) { .kofi { position: fixed; right: 24px; bottom: 16px; } }
+/* Feedback sits above the coffee link in a quiet gray. In portrait it moves to the top of the preview, so only one button floats over the choices */
+.rueck { bottom: calc(var(--rahmen) + 60px); background: #3a3a3d; color: var(--text); }
+.rueck:hover { filter: brightness(1.25); }
+@media (max-width: 1340px) { .rueck { bottom: 84px; } }
+@media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 501px) { .rueck { position: absolute; top: 50px; right: 18px; bottom: auto; width: 40px; height: 40px; } }
 
 /* Stacked: preview on top, choices below. Phones in landscape keep the choices on the right, see further down */
 @media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 501px) {
@@ -177,8 +184,9 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
   .steuerung { left: calc((100% - var(--platz)) / 2); bottom: 8px; }
   .steuerung button, .schalter { padding: 0 10px; font-size: 13px; }
   #klappe { min-width: 100px; }
-  h1 { top: 12px; left: 14px; font-size: min(24px, 3vw); }
+  h1 { top: 12px; left: 14px; font-size: min(24px, 2.7vw); }
   .kofi { top: 8px; right: calc(var(--platz) + 8px); bottom: auto; width: 40px; height: 40px; }
+  .rueck { top: 56px; }
 }
 /* Statistics prompt, only shown once a Google Analytics ID is set. Both answers look the same on purpose */
 .privat { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline; cursor: pointer; }

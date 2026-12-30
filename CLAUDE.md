@@ -1,6 +1,6 @@
 # Whoop-Transportbox: Hinweise für Claude
 
-Mit dem Nutzer Deutsch sprechen, per du. Die Webseite selbst ist auf Englisch und heißt genau „Whoop-box-configurator“.
+Mit dem Nutzer Deutsch sprechen, per du. Die Webseite selbst ist auf Englisch und heißt genau „Whoop-box-configurator“, im Seitentitel und Browser-Tab mit „(beta)“ dahinter.
 
 ## Aufbau
 - `index.html`, `konfigurator/`: Konfigurator ohne Bibliotheken und ohne Bauschritt. `app.js` ist die Auswahl, `bausteine.js` setzt die Box aus ihren Netzen zusammen und schreibt die STL, `betrachter.js` der WebGL2-Betrachter und die drehenden Symbole der Druckteile, `logo.js` setzt ein hochgeladenes Logo in die Außenseite des Deckels. Welche Akkus zu welcher Drohne passen, steht in `AKKUS` und `passt` in `app.js`: die kleinen (260 bis 320) bei allen Drohnen (Wunsch des Nutzers), die großen bei allen außer dem Air65, der 680 nicht beim Meteor65. `zuletzt` merkt sich je Drohne den Akku, Standard ist der empfohlene.
@@ -12,6 +12,7 @@ Mit dem Nutzer Deutsch sprechen, per du. Die Webseite selbst ist auf Englisch un
 - `modell/`: Quelldateien (Partdown 3). Das Original ist das 3D-Builds-Artefakt „Whoop-Transportbox“, der Ordner ist eine Kopie.
 - Statistik: `konfigurator/statistik.js` lädt Google Analytics erst nach Zustimmung (Abfrage und Datenschutztext in `index.html`). Die Mess-ID steht dort in `ID`, ohne sie ist alles aus und unsichtbar. Gemeldet wird `box_download` mit Drohne, Einsatz, Etagen, Ladegerät, Akku, Schraube, Teil und Logo-Art, nie Name oder Inhalt eines Logos.
 - `README.md` ist die Startseite auf GitHub: auf Englisch, zeigt vor allem, was der Konfigurator kann. Die Bilder in `bilder/` sind Aufnahmen aus dem Konfigurator und müssen nach sichtbaren Änderungen neu gemacht werden.
+- Feedback-Knopf (Wunsch des Nutzers): grau über dem Ko-fi-Knopf, öffnet ein Google-Formular im Konto des Nutzers, weil viele Tester kein GitHub-Konto haben. Name und Link der gewählten Box sind vorausgefüllt, die Nummern der beiden Fragen (`entry.…`) stehen in `app.js`. Wird eine der beiden Fragen gelöscht und neu angelegt, ändert sich ihre Nummer. Der Datenschutztext in `index.html` nennt das Formular.
 - Lizenz: CC BY-NC-SA 4.0 (`LICENSE`), Rechteinhaber „heifu1“. Hinweis steht in der README, unten im Auswahlfeld (`index.html`) und in der `print-settings.txt` im ZIP (`LIZENZ` in `app.js`).
 - `werkzeuge/`: `server.cjs` startet die Seite lokal. `web_export.cjs` und `kollisionen.cjs` brauchen den Kernel von 3D Builds und die Ordner der ursprünglichen Sitzung.
 
