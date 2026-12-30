@@ -12,15 +12,16 @@ Free, no account, nothing to install.
 
 | Feature | What you get |
 |---|---|
-| **Fits your gear** | 6 drones, 5 chargers or none, 9 batteries and 8 screw sizes make 2256 combinations. You only get batteries that fit your drone. |
+| **Fits your gear** | 6 drones, 5 chargers or none, 9 batteries, 8 screw sizes and one or two layers of batteries make 4512 combinations. You only get batteries that fit your drone. |
 | **One box, two drones** | A tray for the Air75 and Meteor75 Pro II boxes holds an Air65 as well. |
+| **Two layers of batteries** | A deeper lid with a two-layer holder takes 11 or 13 batteries instead of 5 or 6. |
 | **No charger? More batteries** | Leave the charger out and its place becomes a closed box for six more batteries. |
 | **Live 3D preview** | Rotate, zoom, open and close the lid, and show or hide the contents. |
 | **Your logo on the lid** | Upload an SVG, PNG or JPG, set its size and invert it if you like. |
 | **Your colors** | See the box and its accent pieces in different filament colors before you print. |
 | **Sticker bomb** | Just for fun: put big random stickers on the lid in the preview and shuffle until you like it. The print files stay clean. |
 | **Files ready to print** | Get everything as one ZIP or each part on its own, already turned the right way up for the print bed. |
-| **Shareable setup** | Drone, tray, charger, battery, screws and stickers are stored in the link. Copy it and others see the same box. |
+| **Shareable setup** | Drone, tray, charger, battery, layers, screws and stickers are stored in the link. Copy it and others see the same box. |
 | **Works on your phone** | In portrait and in landscape. |
 
 ## Your own logo
@@ -62,6 +63,10 @@ Every drone goes with every charger, or without one. Outside sizes with M3 × 30
 - Vents where a charger has its fan and air slots
 - A removable battery holder for five or six batteries. It always has one more slot, so you can sort out the empty ones. Six batteries fit where the box is wide enough: Air65 and Meteor65 Pro II with E625 or W63, Air75 and Meteor75 Pro II with every charger except the small BETAFPV. Without a charger there is one box size per drone and the holder takes five
 - A spare parts compartment in the lid. Where the drone leaves enough room, there is a second one behind it: Air65 with every charger except the small BETAFPV, and Air75 and Meteor65 Pro II with W63. To open a compartment, hook a finger under the edge of the handle, slide the lid towards the springs and lift
+
+## Two layers of batteries
+
+Switch on *Two layers of batteries* below the batteries. The holder gets a second layer behind the first and the lid gets deeper by one battery, 12 mm on the Air65 box and 18 mm on the others. The base stays the same, so you can print the second lid and holder later for a box you already have. Take out the front battery first to reach the one behind it. If you open the lid flat on a table, it lifts the hinge side of the base by 7 to 20 mm, because it is deeper than the base. [Open it with the Air65](https://heifu1.github.io/whoop-transportbox/#drohne=air65&ladegeraet=betafpv&akku=lava2-320&schraube=m3x30&etagen=2)
 
 ## Air65 in a bigger box
 

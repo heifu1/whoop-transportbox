@@ -19,7 +19,7 @@
   const passt = id => AKKUS.klein.includes(id) || wahl.drohne !== 'air65' && !(id === 'lava2-680' && wahl.drohne.startsWith('meteor65'));
   // Default battery of each drone, then the last one picked for it. The tray holds an Air65 in the boxes of the Air75 and Meteor75, it starts with the battery of the Air65
   const zuletzt = { air65: 'lava2-320', tray: 'lava2-320', meteor65pro2: 'lava2-480', 'meteor65pro2-o4': 'lava2-480', air75: 'lava2-580', meteor75pro2: 'lava2-580', 'meteor75pro2-o4': 'lava2-580' };
-  let einsatz = false;
+  let einsatz = false, doppelt = false;
   const mitEinsatz = () => einsatz && /75/.test(wahl.drohne), platz = () => mitEinsatz() ? 'tray' : wahl.drohne;
   const wahl = { drohne: 'air65', ladegeraet: 'betafpv', akku: 'lava2-320', schraube: 'm3x30' }, farbe = { box: FARBEN.box[0][1], teile: FARBEN.teile[0][1], logo: FARBEN.logo[0][1] };
   // Own logo on the lid: art is 'relief' (one layer deep) or 'farbe' (second filament), groesse is the share of the largest size that fits
@@ -35,20 +35,20 @@
 
   const finde = (liste, id) => daten[liste].find(x => x.id === id);
   const dicke = () => akku.masse_modell[2].toFixed(1).replace('.', '-') + 'mm';
-  const kennung = () => `whoop-box-${box.id}${mitEinsatz() ? '-with-tray' : ''}-${akku.id}-${schraube.id}`;
+  const kennung = () => `whoop-box-${box.id}${mitEinsatz() ? '-with-tray' : ''}${doppelt ? '-two-layers' : ''}-${akku.id}-${schraube.id}`;
 
   function ausAdresse() {
     const p = new URLSearchParams(location.hash.slice(1));
     for (const [k, l] of [['drohne', 'drohnen'], ['ladegeraet', 'ladegeraete'], ['akku', 'akkus'], ['schraube', 'schrauben']]) if (finde(l, p.get(k))) wahl[k] = p.get(k);
-    einsatz = p.get('einsatz') === 'air65'; if (!finde('akkus', p.get('akku'))) wahl.akku = zuletzt[platz()]; passend(); const k = Math.min(9999, Math.max(0, p.get('sticker') | 0)); keim = k;
+    einsatz = p.get('einsatz') === 'air65'; doppelt = p.get('etagen') === '2'; if (!finde('akkus', p.get('akku'))) wahl.akku = zuletzt[platz()]; passend(); const k = Math.min(9999, Math.max(0, p.get('sticker') | 0)); keim = k;
   }
-  const merken = () => history.replaceState(null, '', '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}), ...(keim ? { sticker: keim } : {}) }));
+  const merken = () => history.replaceState(null, '', '#' + new URLSearchParams({ ...wahl, ...(mitEinsatz() ? { einsatz: 'air65' } : {}), ...(doppelt ? { etagen: 2 } : {}), ...(keim ? { sticker: keim } : {}) }));
   // Sticker bomb, just for fun and only in the preview. The number is in the link, so others see the same stickers. 0 is a clean box
   let keim = 0, klebezeit = 0;
   function kleben(warte = -1) {
     clearTimeout(klebezeit); $('sticker').checked = !!keim; $('mischen').hidden = !keim; if (!betrachter || !netze) return; if (!keim) return betrachter.sticker(null);
     // The one inside goes into the larger free corner between the batteries and the spare parts, in front of or behind the holder
-    const { deckel: { halb }, akkus, akkueinsatz: e, fachdeckel } = netze, x = [akkus.max[0] + 2, fachdeckel.min[0] - 6], y = [[7 - halb[1], e.min[1] - 2], [e.max[1] + 2, halb[1] - 7]].sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
+    const { deckel: { halb }, akkus, akkus_hinten = akkus, akkueinsatz: e, fachdeckel } = netze, x = [akkus_hinten.max[0] + 2, fachdeckel.min[0] - 6], y = [[7 - halb[1], e.min[1] - 2], [e.max[1] + 2, halb[1] - 7]].sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
     const b = Sticker.bombe(keim, innerWidth <= 860 || innerHeight <= 500 ? 1024 : 2048, halb.map(h => h - 6), [x[1] - x[0], Math.min(45, y[1] - y[0])]), mitte = [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2];
     // One after the other, or all at once when only the box has changed
     if (warte < 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) { while (b.naechster()); return betrachter.sticker(b.bild, mitte); }
@@ -90,7 +90,7 @@
     $('farbe-logo').addEventListener('change', logobild);
   }
   function speichere(name, teile, art) {
-    Statistik.melde('box_download', { part: name.slice(kennung().length + 1), drone: wahl.drohne, charger: wahl.ladegeraet, battery: wahl.akku, screws: wahl.schraube, tray: mitEinsatz() ? 'air65' : 'none', logo: !logo.bild ? 'none' : zweifarbig() ? 'multicolor' : 'recessed' });
+    Statistik.melde('box_download', { part: name.slice(kennung().length + 1), drone: wahl.drohne, charger: wahl.ladegeraet, battery: wahl.akku, screws: wahl.schraube, tray: mitEinsatz() ? 'air65' : 'none', layers: doppelt ? 2 : 1, logo: !logo.bild ? 'none' : zweifarbig() ? 'multicolor' : 'recessed' });
     const url = URL.createObjectURL(new Blob(teile, { type: art })), link = el('a', { href: url, download: name }); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
   // A lid with a logo in a second color needs a 3MF, because an STL cannot hold two filaments
   const alsDreimf = art => art === 'deckel' && netze.logo;
@@ -115,13 +115,17 @@
 
   function zeige() {
     box = daten.boxen.find(b => b.drohne === wahl.drohne && b.ladegeraet === wahl.ladegeraet); akku = finde('akkus', wahl.akku); schraube = finde('schrauben', wahl.schraube);
+    // Two layers need a deeper lid, everything else of the box stays the same
+    const { etagen, ...einfach } = box; box = doppelt ? { ...einfach, hoch: etagen.hoch, teile: { ...box.teile, deckel: etagen.deckel }, etagen: { mehr: etagen.mehr, etage: akku.etage } } : einfach;
     const d = finde('drohnen', box.drohne), l = finde('ladegeraete', box.ladegeraet), a = akku, s = schraube.name.replaceAll(' ', '\u00a0');
     for (const k in wahl) for (const e of document.getElementsByName(k)) e.checked = e.value === wahl[k];
     for (const e of document.getElementsByName('akku')) e.disabled = !passt(e.value);
-    $('einsatzwahl').hidden = !box.einsatz; $('einsatz').checked = einsatz;
-    $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${box.vorrat ? 'no charger' : l.name}, ${box.plaetze - 1}${box.vorrat ? ' + ' + box.vorrat.anzahl : ''} × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
-    $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i], 0), el('small', { textContent: ' mm' })))));
+    $('einsatzwahl').hidden = !box.einsatz; $('einsatz').checked = einsatz; $('doppelt').checked = doppelt;
+    $('name').textContent = `${d.name}${mitEinsatz() ? ' with Air65 tray' : ''}, ${box.vorrat ? 'no charger' : l.name}, ${doppelt ? 2 * box.plaetze - 1 : box.plaetze - 1}${box.vorrat ? ' + ' + box.vorrat.anzahl : ''} × ${a.name.replaceAll(" ", "\u00a0")}, ${s}\u00a0mm screws`;
+    $('masse').replaceChildren(...['Width', 'Depth', 'Height'].map((n, i) => el('div', {}, el('dt', { textContent: n }), el('dd', {}, zahl(box.aussen[schraube.id][i] + (doppelt && i === 2 ? box.etagen.mehr : 0), 0), el('small', { textContent: ' mm' })))));
     const hinweise = ['This box has not been test printed yet.'];
+    // Opened flat on a table, a lid deeper than the base lifts the hinge side
+    if (doppelt && box.hoch - box.tief > 3) hinweise.push(`With two layers the lid is deeper than the base. Opened flat on a table, it lifts the hinge side of the base by about ${zahl(box.hoch - box.tief, 0)} mm.`);
     if (a.herkunft !== 'gemessen') hinweise.push(`The ${a.name} size is estimated from manufacturer data. Measure your battery before printing.`);
     if (d.id === 'air75') hinweise.push('Air75 ducts and canopy are assumed. Only the motor spacing comes from the manufacturer.');
     if (d.id.startsWith('meteor')) hinweise.push(`${d.id.slice(0, 8).replace('m', 'M')} Pro II frame size comes from the manufacturer, the canopy is estimated from photos. The box is the same for analog and O4.`);
@@ -137,13 +141,14 @@
   }
   let wunsch = 0;
   async function lade() {
-    const nr = ++wunsch, b = box, s = schraube, a = akku, langsam = setTimeout(() => { $('status').textContent = 'Loading model …'; }, 250); netze = null; $('zip').disabled = true;
+    const nr = ++wunsch, b = box, s = schraube, a = akku, doppelhalter = a.doppelhalter.replace('.glb', b.plaetze > 6 ? `-${b.plaetze}.glb` : '.glb'), langsam = setTimeout(() => { $('status').textContent = 'Loading model …'; }, 250); netze = null; $('zip').disabled = true;
     for (const k of document.querySelectorAll('.teile button')) k.disabled = true;
     if (!betrachter) ersatz();
     try {
-      const g = await Bausteine.box(BASIS, b, s, a.id, `halter/akku-${dicke()}${b.plaetze > 6 ? '-' + b.plaetze : ''}.glb`, mitEinsatz(), logo.bild && praegen);
+      const g = await Bausteine.box(BASIS, b, s, a.id, b.etagen ? doppelhalter : `halter/akku-${dicke()}${b.plaetze > 6 ? '-' + b.plaetze : ''}.glb`, mitEinsatz(), logo.bild && praegen);
       const satz = await Promise.all(schraubenbilder.map(async ([canvas, x]) => ({ canvas, netz: await schraubennetz(x), art: 'schraube', weit: 23 })));
-      // The tray turns next to its switch, also while it is off
+      // The two-layer holder and the tray turn next to their switches, also while they are off
+      satz.push({ canvas: $('doppeltbild'), netz: (await Bausteine.lade(BASIS + doppelhalter)).values().next().value, art: 'akkueinsatz' });
       if (b.einsatz) satz.push({ canvas: $('einsatzbild'), netz: (await Bausteine.lade(BASIS + b.einsatz.teil)).values().next().value, art: 'whoopeinsatz' });
       if (nr !== wunsch) return;
       netze = g; logobild();
@@ -227,6 +232,7 @@
   };
   // The Air65 comes with its own battery, switching back brings the battery of the larger drone back
   $('einsatz').onchange = e => { einsatz = e.target.checked; wahl.akku = zuletzt[platz()]; merken(); zeige(); };
+  $('doppelt').onchange = e => { doppelt = e.target.checked; merken(); zeige(); };
   $('klappe').onclick = () => { auf = !auf; $('klappe').textContent = auf ? 'Close lid' : 'Open lid'; betrachter ? betrachter.klappe(auf) : ersatz(); };
   $('inhalt').onchange = e => betrachter && betrachter.inhalt(e.target.checked);
   // The stickers are on top of the lid, so it closes to show them

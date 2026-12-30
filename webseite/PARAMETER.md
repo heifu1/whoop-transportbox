@@ -6,9 +6,9 @@ Alle Maße in mm. Die Webseite setzt jede Box aus Bausteinen zusammen, sowohl di
 
 | Ordner | Inhalt |
 |---|---|
-| `boxen/<box>/` | Unterteil und Deckel ohne Scharnier- und Verschlussblöcke, Fachdeckel, bei Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und bei Air75 und Meteor65 Pro II mit W63 auch `fachdeckel_unten`, zwei Bilder. Bei den O4-Versionen der Meteors nur ein Bild, die Box ist die der analogen Version |
+| `boxen/<box>/` | Unterteil, Deckel und tieferer Deckel für zwei Etagen Akkus (`deckel-doppelt`) ohne Scharnier- und Verschlussblöcke, Fachdeckel, bei Air65 mit VIFLY, E625, W63 oder HexaCharger Pro und bei Air75 und Meteor65 Pro II mit W63 auch `fachdeckel_unten`, zwei Bilder. Bei den O4-Versionen der Meteors nur ein Bild, die Box ist die der analogen Version |
 | `schrauben/` | je Schraube eine Datei mit Verschluss, Schrauben und allen Blöcken |
-| `halter/` | Akkueinsatz je Akkudicke, `-7` am Ende heißt sieben statt sechs Fächer |
+| `halter/` | Akkueinsatz je Akkudicke, `-7` am Ende heißt sieben statt sechs Fächer. `doppelt-…` ist der Halter mit zwei Etagen je Dicke × Höhe des Akkus |
 | `einsatz/` | Einsätze, die den Air65 in der Box von Air75 oder Meteor75 Pro II halten, für alle Ladegeräte gleich |
 | `drohnen/`, `ladegeraete/`, `akkus/` | Vorschau der Geräte, Bilder nur bei Drohnen und Ladegeräten. Akkus im Fünferpack, `-6` am Ende sind sechs. Den Aufdruck der Akkus zeichnet `Etikett` in `konfigurator/betrachter.js` |
 
@@ -17,7 +17,8 @@ GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` s
 - `tief`, `hoch`: Höhe von Unterteil und Deckel, wählt das passende Stück, etwa `unterteil-hinten-23`.
 - `vorrat`: nur bei den Boxen ohne Ladegerät. Anzahl der Akkus im Akkufach, `ort` ist ihre Mitte und der Fachboden, `wand` die linke Innenwand. `fachdeckel_unten` ist dort der Deckel des Akkufachs.
 - `plaetze`: Akkufächer im Halter, eines bleibt frei.
-- `platz`: Lage von Geräten und Akkueinsatz, deren Nullpunkt in der unteren Ecke liegt.
+- `etagen`: tieferer Deckel für zwei Etagen Akkus. `deckel` ist die Datei, `hoch` seine Höhe und `mehr` der Unterschied zum normalen Deckel. Die hinteren Akkus und der Halter rücken um `mehr` nach oben, die vorderen stehen um `etage` (beim Akku, Höhe + 0,1) davor. Hinten sind alle Fächer belegt, vorn bleibt eins frei.
+- `platz`: Lage von Geräten und Akkus, deren Nullpunkt in der unteren Ecke liegt. Beim Akkueinsatz ist die Höhe seine Oberseite, denn er reicht je nach Akkudicke verschieden tief.
 - `einsatz`: nur bei den Boxen von Air75 und Meteor75, Datei und Lage des Einsatzes und Lage des Air65 darin. `aufrecht` heißt, er druckt so, wie er in der Box steht, sonst kopfüber.
 - `aussen`: Außenmaß der geschlossenen Box je Schraube.
 
@@ -27,6 +28,7 @@ GLB in Millimetern, Z oben, in der Lage der geschlossenen Box. In `daten.json` s
 |---|---|---|
 | Drohne | `whoop_typ` | 0 = Air65, 1 = Air75, 2 = Meteor75 Pro II analog, 3 = Meteor75 Pro II O4, 4 = Meteor65 Pro II analog, 5 = Meteor65 Pro II O4 |
 | Einsatz für Air65 | `mit_einsatz` | 0 = ohne, 1 = mit, wirkt bei Air75 und Meteor75 |
+| Zwei Etagen Akkus | `etagen` | 1 oder 2, im Link `etagen=2` |
 | Ladegerät | `lader_typ` | 0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC WooPower W63, 4 = BETAFPV HexaCharger Pro, 5 = ohne Ladegerät mit Akkufach |
 | Akku | `akku_typ` | 0 bis 8, siehe Akkuliste |
 | Schraube | `schraube_typ` | 0 = M3 × 30, 1 = M3 × 20, 2 = M4 × 20, 3 = M4 × 30, 4 = M3 × 35, 5 = M4 × 35, 6 = M3 × 40, 7 = M4 × 40 |
@@ -116,7 +118,7 @@ Jede Box hat ein Fach im Deckel. Air65 mit VIFLY, E625, W63 oder HexaCharger Pro
 | Innenlänge | `max(whoop_mitte + fach/2 + 0,42; whoop_mitte + canopy_breite/2 + 1 + ersatz_breite)` |
 | Innenbreite | `max(84; fach + 0,74; lader_länge + 4; 70, 76 oder 86 + 14)` |
 | Tiefe Unterteil | `max(whoop_tiefe; lader_tiefe)` |
-| Tiefe Deckel | `max(20; canopy_höhe + 3; 12 oder 17,5 + 5)` |
+| Tiefe Deckel | `max(20; canopy_höhe + 3; 12 oder 17,5 + 5)`, mit zwei Etagen `+ 12,1 oder 17,6` |
 | Gehäusemaß ohne Scharniere und Verschluss | `innen + 2 × 4,8 + 2 × 1,5` |
 | Gesamthöhe | `tiefe_unterteil + tiefe_deckel + 2 × 3` |
 

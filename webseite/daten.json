@@ -148,7 +148,9 @@
     17,
     76,
     7.3
-   ]
+   ],
+   "etage": 17.1,
+   "doppelhalter": "halter/doppelt-7-3x17mm.glb"
   },
   {
    "id": "lava2-280",
@@ -161,7 +163,9 @@
     12,
     60,
     6.8
-   ]
+   ],
+   "etage": 12.1,
+   "doppelhalter": "halter/doppelt-6-8x12mm.glb"
   },
   {
    "id": "lava2-320",
@@ -174,7 +178,9 @@
     12,
     70,
     6.8
-   ]
+   ],
+   "etage": 12.1,
+   "doppelhalter": "halter/doppelt-6-8x12mm.glb"
   },
   {
    "id": "lava2-480",
@@ -187,7 +193,9 @@
     17.5,
     67,
     6.8
-   ]
+   ],
+   "etage": 17.6,
+   "doppelhalter": "halter/doppelt-6-8x17-5mm.glb"
   },
   {
    "id": "lava2-680",
@@ -200,7 +208,9 @@
     17,
     86,
     7.3
-   ]
+   ],
+   "etage": 17.1,
+   "doppelhalter": "halter/doppelt-7-3x17mm.glb"
   },
   {
    "id": "lava-260",
@@ -213,7 +223,9 @@
     12,
     60.5,
     6.8
-   ]
+   ],
+   "etage": 12.1,
+   "doppelhalter": "halter/doppelt-6-8x12mm.glb"
   },
   {
    "id": "lava-300",
@@ -226,7 +238,9 @@
     12,
     70,
     6.8
-   ]
+   ],
+   "etage": 12.1,
+   "doppelhalter": "halter/doppelt-6-8x12mm.glb"
   },
   {
    "id": "lava-450",
@@ -239,7 +253,9 @@
     17.5,
     67,
     6.8
-   ]
+   ],
+   "etage": 17.6,
+   "doppelhalter": "halter/doppelt-6-8x17-5mm.glb"
   },
   {
    "id": "lava-550",
@@ -252,7 +268,9 @@
     17,
     73.5,
     7.8
-   ]
+   ],
+   "etage": 17.1,
+   "doppelhalter": "halter/doppelt-7-8x17mm.glb"
   }
  ],
  "schrauben": [
@@ -586,11 +604,16 @@
     "akkueinsatz": [
      -67.2,
      -5.5,
-     5.8
+     19.9
     ]
    },
    "bild_offen": "boxen/air65-betafpv/offen.png",
-   "bild_zu": "boxen/air65-betafpv/zu.png"
+   "bild_zu": "boxen/air65-betafpv/zu.png",
+   "etagen": {
+    "deckel": "boxen/air65-betafpv/deckel-doppelt.glb",
+    "hoch": 35.1,
+    "mehr": 12.1
+   }
   },
   {
    "id": "air65-vifly",
@@ -689,11 +712,16 @@
     "akkueinsatz": [
      -71.7,
      9,
-     5.8
+     19.9
     ]
    },
    "bild_offen": "boxen/air65-vifly/offen.png",
-   "bild_zu": "boxen/air65-vifly/zu.png"
+   "bild_zu": "boxen/air65-vifly/zu.png",
+   "etagen": {
+    "deckel": "boxen/air65-vifly/deckel-doppelt.glb",
+    "hoch": 35.1,
+    "mehr": 12.1
+   }
   },
   {
    "id": "air65-e625",
@@ -792,11 +820,16 @@
     "akkueinsatz": [
      -73.45,
      9,
-     5.8
+     19.9
     ]
    },
    "bild_offen": "boxen/air65-e625/offen.png",
-   "bild_zu": "boxen/air65-e625/zu.png"
+   "bild_zu": "boxen/air65-e625/zu.png",
+   "etagen": {
+    "deckel": "boxen/air65-e625/deckel-doppelt.glb",
+    "hoch": 35.1,
+    "mehr": 12.1
+   }
   },
   {
    "id": "air65-w63",
@@ -895,11 +928,16 @@
     "akkueinsatz": [
      -74.7,
      17.5,
-     5.8
+     19.9
     ]
    },
    "bild_offen": "boxen/air65-w63/offen.png",
-   "bild_zu": "boxen/air65-w63/zu.png"
+   "bild_zu": "boxen/air65-w63/zu.png",
+   "etagen": {
+    "deckel": "boxen/air65-w63/deckel-doppelt.glb",
+    "hoch": 35.1,
+    "mehr": 12.1
+   }
   },
   {
    "id": "air65-hexa",
@@ -998,11 +1036,16 @@
     "akkueinsatz": [
      -72.2,
      8,
-     5.8
+     19.9
     ]
    },
    "bild_offen": "boxen/air65-hexa/offen.png",
-   "bild_zu": "boxen/air65-hexa/zu.png"
+   "bild_zu": "boxen/air65-hexa/zu.png",
+   "etagen": {
+    "deckel": "boxen/air65-hexa/deckel-doppelt.glb",
+    "hoch": 35.1,
+    "mehr": 12.1
+   }
   },
   {
    "id": "air65-none",
@@ -1096,7 +1139,7 @@
     "akkueinsatz": [
      -67.2,
      -5.5,
-     5.8
+     19.9
     ]
    },
    "bild_offen": "boxen/air65-none/offen.png",
@@ -1109,6 +1152,11 @@
      -17.9
     ],
     "wand": -67.9
+   },
+   "etagen": {
+    "deckel": "boxen/air65-none/deckel-doppelt.glb",
+    "hoch": 35.1,
+    "mehr": 12.1
    }
   },
   {
@@ -1232,7 +1280,7 @@
     "akkueinsatz": [
      -75.585,
      -2.865,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/air75-betafpv/offen.png",
@@ -1249,6 +1297,11 @@
      -41.13,
      -19.9
     ]
+   },
+   "etagen": {
+    "deckel": "boxen/air75-betafpv/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -1372,7 +1425,7 @@
     "akkueinsatz": [
      -80.085,
      3.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/air75-vifly/offen.png",
@@ -1389,6 +1442,11 @@
      -41.13,
      -19.9
     ]
+   },
+   "etagen": {
+    "deckel": "boxen/air75-vifly/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -1512,7 +1570,7 @@
     "akkueinsatz": [
      -81.835,
      3.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/air75-e625/offen.png",
@@ -1529,6 +1587,11 @@
      -41.13,
      -19.9
     ]
+   },
+   "etagen": {
+    "deckel": "boxen/air75-e625/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -1653,7 +1716,7 @@
     "akkueinsatz": [
      -83.085,
      11.75,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/air75-w63/offen.png",
@@ -1670,6 +1733,11 @@
      -55.695,
      -19.9
     ]
+   },
+   "etagen": {
+    "deckel": "boxen/air75-w63/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -1793,7 +1861,7 @@
     "akkueinsatz": [
      -80.585,
      2.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/air75-hexa/offen.png",
@@ -1810,6 +1878,11 @@
      -41.13,
      -19.9
     ]
+   },
+   "etagen": {
+    "deckel": "boxen/air75-hexa/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -1929,7 +2002,7 @@
     "akkueinsatz": [
      -75.585,
      -2.865,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/air75-none/offen.png",
@@ -1955,6 +2028,11 @@
      -41.13,
      -19.9
     ]
+   },
+   "etagen": {
+    "deckel": "boxen/air75-none/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2078,7 +2156,7 @@
     "akkueinsatz": [
      -80.355,
      1.905,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-betafpv/offen.png",
@@ -2096,6 +2174,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-betafpv/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2219,7 +2302,7 @@
     "akkueinsatz": [
      -84.855,
      3.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-vifly/offen.png",
@@ -2237,6 +2320,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-vifly/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2360,7 +2448,7 @@
     "akkueinsatz": [
      -86.605,
      3.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-e625/offen.png",
@@ -2378,6 +2466,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-e625/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2501,7 +2594,7 @@
     "akkueinsatz": [
      -87.855,
      11.75,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-w63/offen.png",
@@ -2519,6 +2612,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-w63/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2642,7 +2740,7 @@
     "akkueinsatz": [
      -85.355,
      2.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-hexa/offen.png",
@@ -2660,6 +2758,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-hexa/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2779,7 +2882,7 @@
     "akkueinsatz": [
      -80.355,
      1.905,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-none/offen.png",
@@ -2806,6 +2909,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-none/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -2929,7 +3037,7 @@
     "akkueinsatz": [
      -80.355,
      1.905,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-betafpv/offen.png",
@@ -2947,6 +3055,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-betafpv/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -3070,7 +3183,7 @@
     "akkueinsatz": [
      -84.855,
      3.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-vifly/offen.png",
@@ -3088,6 +3201,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-vifly/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -3211,7 +3329,7 @@
     "akkueinsatz": [
      -86.605,
      3.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-e625/offen.png",
@@ -3229,6 +3347,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-e625/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -3352,7 +3475,7 @@
     "akkueinsatz": [
      -87.855,
      11.75,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-w63/offen.png",
@@ -3370,6 +3493,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-w63/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -3493,7 +3621,7 @@
     "akkueinsatz": [
      -85.355,
      2.25,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-hexa/offen.png",
@@ -3511,6 +3639,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-hexa/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -3630,7 +3763,7 @@
     "akkueinsatz": [
      -80.355,
      1.905,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor75pro2-o4-none/offen.png",
@@ -3657,6 +3790,11 @@
      -19.9
     ],
     "aufrecht": true
+   },
+   "etagen": {
+    "deckel": "boxen/meteor75pro2-none/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -3775,11 +3913,16 @@
     "akkueinsatz": [
      -71.985,
      -2.38,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-betafpv/offen.png",
-   "bild_zu": "boxen/meteor65pro2-betafpv/zu.png"
+   "bild_zu": "boxen/meteor65pro2-betafpv/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-betafpv/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-vifly",
@@ -3897,11 +4040,16 @@
     "akkueinsatz": [
      -76.485,
      7.5,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-vifly/offen.png",
-   "bild_zu": "boxen/meteor65pro2-vifly/zu.png"
+   "bild_zu": "boxen/meteor65pro2-vifly/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-vifly/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-e625",
@@ -4019,11 +4167,16 @@
     "akkueinsatz": [
      -78.235,
      7.5,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-e625/offen.png",
-   "bild_zu": "boxen/meteor65pro2-e625/zu.png"
+   "bild_zu": "boxen/meteor65pro2-e625/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-e625/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-w63",
@@ -4142,11 +4295,16 @@
     "akkueinsatz": [
      -79.485,
      16,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-w63/offen.png",
-   "bild_zu": "boxen/meteor65pro2-w63/zu.png"
+   "bild_zu": "boxen/meteor65pro2-w63/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-w63/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-hexa",
@@ -4264,11 +4422,16 @@
     "akkueinsatz": [
      -76.985,
      6.5,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-hexa/offen.png",
-   "bild_zu": "boxen/meteor65pro2-hexa/zu.png"
+   "bild_zu": "boxen/meteor65pro2-hexa/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-hexa/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-none",
@@ -4382,7 +4545,7 @@
     "akkueinsatz": [
      -71.985,
      -2.38,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-none/offen.png",
@@ -4395,6 +4558,11 @@
      -25.4
     ],
     "wand": -72.69
+   },
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-none/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   },
   {
@@ -4513,11 +4681,16 @@
     "akkueinsatz": [
      -71.985,
      -2.38,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-o4-betafpv/offen.png",
-   "bild_zu": "boxen/meteor65pro2-betafpv/zu.png"
+   "bild_zu": "boxen/meteor65pro2-betafpv/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-betafpv/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-o4-vifly",
@@ -4635,11 +4808,16 @@
     "akkueinsatz": [
      -76.485,
      7.5,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-o4-vifly/offen.png",
-   "bild_zu": "boxen/meteor65pro2-vifly/zu.png"
+   "bild_zu": "boxen/meteor65pro2-vifly/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-vifly/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-o4-e625",
@@ -4757,11 +4935,16 @@
     "akkueinsatz": [
      -78.235,
      7.5,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-o4-e625/offen.png",
-   "bild_zu": "boxen/meteor65pro2-e625/zu.png"
+   "bild_zu": "boxen/meteor65pro2-e625/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-e625/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-o4-w63",
@@ -4880,11 +5063,16 @@
     "akkueinsatz": [
      -79.485,
      16,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-o4-w63/offen.png",
-   "bild_zu": "boxen/meteor65pro2-w63/zu.png"
+   "bild_zu": "boxen/meteor65pro2-w63/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-w63/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-o4-hexa",
@@ -5002,11 +5190,16 @@
     "akkueinsatz": [
      -76.985,
      6.5,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-o4-hexa/offen.png",
-   "bild_zu": "boxen/meteor65pro2-hexa/zu.png"
+   "bild_zu": "boxen/meteor65pro2-hexa/zu.png",
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-hexa/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
+   }
   },
   {
    "id": "meteor65pro2-o4-none",
@@ -5120,7 +5313,7 @@
     "akkueinsatz": [
      -71.985,
      -2.38,
-     8.3
+     22.4
     ]
    },
    "bild_offen": "boxen/meteor65pro2-o4-none/offen.png",
@@ -5133,6 +5326,11 @@
      -25.4
     ],
     "wand": -72.69
+   },
+   "etagen": {
+    "deckel": "boxen/meteor65pro2-none/deckel-doppelt.glb",
+    "hoch": 43.1,
+    "mehr": 17.6
    }
   }
  ],

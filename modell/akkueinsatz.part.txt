@@ -11,13 +11,14 @@ part "Akkueinsatz" {
   param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
+  param etagen: count = 1 in 1..2 "Etagen im Akkuhalter (2 = doppelt so viele Akkus, höherer Deckel)"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
   param schraube_typ: count = 0 in 0..7 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30, 4 = M3 x 35, 5 = M4 x 35, 6 = M3 x 40, 7 = M4 x 40)"
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
-  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, etagen: etagen, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   param faecher: count = 0 in 0..12 "Fächer (0 = wie Akkuanzahl)"
 
   let nf = [m.plaetze, faecher][min(faecher, 1)]
@@ -25,25 +26,60 @@ part "Akkueinsatz" {
   let yc = m.innen_b / 2 - m.rippen_y
   let rs = m.links + m.rippe_start
   let ke = rs + nf * m.raster + m.rippe
-  let zl = zt - m.rippen_h
+  // Unterseite der Platte, dort liegen die Akkus an. zl ist die Bezugshöhe der vorderen Etage
+  let zu = zt - m.platte - 0.1 mm
+  let zl = zu - (m.etagen - 1) * m.etage - m.rippen_h + m.platte + 0.1 mm
   // Akkulage: linke Fläche an der Rippe, rechts drückt der Federarm
   let kontakt = m.rippe + m.oeffnung
   let mund = m.rippe + m.akku_max + 0.2 mm
-  let fm = feder / 2
-  let bogen = (m.raster + 0.4 mm - mund - fm) / 2
-  // why: der Nutzer wollte Rippe und Federbogen oben als eine glatte runde Kuppe statt mit Kerbe dazwischen
-  let kuppe = 1.2 mm
-  let kuppe_b = m.raster + m.rippe - mund
-  let kuppe_r = min(2.5 mm, kuppe_b / 2 - 0.05 mm)
-  let zb = zl + fm + bogen
+  // Form der Federn vom Nutzer überarbeitet: Kuppe als ein Halbkreis, innen durchgehend rund, Federspitze mit 2 mm Radius weggebogen
+  // why: die Rundung nimmt an der Spitze 0,1 mm weg, darum sitzt die Ecke 0,08 mm weiter vorn. So bleibt die Klemmung wie eingestellt
+  let ka = (m.raster + m.rippe - mund - 0.3 mm) / 2
+  let ki = ka - 1.3 mm
+  let xa = m.raster + m.rippe - ka
+  let za = zl - 1.514 mm + ka
+  let xi = m.raster - ki
+  let zi = zl + 0.591 mm + ki
+  // Knick im Arm, außen und innen
+  let xk = kontakt + 0.334 mm
+  let zk = zl + 5.637 mm
+  let xj = kontakt + 1.126 mm
+  let zj = zl + 5.763 mm
+  // Tangenten vom Knick an die beiden Halbkreise
+  let la = sqrt((xk - xa) * (xk - xa) + (zk - za) * (zk - za))
+  let wa = sqrt(la * la - ka * ka)
+  let txa = xa + ka * (ka * (xk - xa) - wa * (zk - za)) / (la * la)
+  let tza = za + ka * (ka * (zk - za) + wa * (xk - xa)) / (la * la)
+  let li = sqrt((xj - xi) * (xj - xi) + (zj - zi) * (zj - zi))
+  let wi = sqrt(li * li - ki * ki)
+  let txi = xi + ki * (ki * (xj - xi) - wi * (zj - zi)) / (li * li)
+  let tzi = zi + ki * (ki * (zj - zi) + wi * (xj - xi)) / (li * li)
+  let reihen = row(from: [0, 0], to: [(nf - 1) * m.raster, 0], count: nf)
+  // Hintere Etage: dieselbe Feder hängt gespiegelt an der Platte. zs ist die Grenze zwischen den Etagen
+  // Bei einer Etage schneidet weg alles ab, was unter der Platte läge. Übrig bleibt nur, was ohnehin in der Platte steckt
+  let zs = zu - m.etage
+  let ko = ki + 0.03 mm
+  let xo = m.raster - ko
+  let zo = 8.95 mm
+  let zjs = m.rippen_h - m.platte - 0.1 mm - 5.763 mm
+  let lo = sqrt((xj - xo) * (xj - xo) + (zo - zjs) * (zo - zjs))
+  let wo = sqrt(lo * lo - ko * ko)
+  let txo = xo + ko * (ko * (xj - xo) - wo * (zo - zjs)) / (lo * lo)
+  let tzo = zs + zo - ko * (ko * (zo - zjs) + wo * (xj - xo)) / (lo * lo)
+  // Untere Höhe z in die hintere Etage gespiegelt: zq - z
+  let zh = zs - m.rippen_h + m.platte + 0.1 mm
+  let weg = zu + 0.5 mm - (m.etagen - 1) * 200 mm
 
   sketch kamm_plan on xz(-yc - m.rippen_l / 2) {
-    platte = polygon([[rs - 0.1 mm - m.schwalbe, zt - 0.1 mm], [ke + 0.1 mm + m.schwalbe, zt - 0.1 mm], [ke + 0.1 mm, zt - m.platte - 0.1 mm], [rs - 0.1 mm, zt - m.platte - 0.1 mm]])
-    rippen = repeat(rect(m.rippe, m.rippen_h - 0.5 mm, center: [rs + m.rippe / 2, zl + m.rippen_h / 2 - 0.25 mm], corner: 0.9 mm), at: row(from: [0, 0], to: [nf * m.raster, 0], count: nf + 1))
-    erste = rect(m.rippe, 4 mm + kuppe, center: [rs + m.rippe / 2, zl + 2 mm - kuppe / 2], corner: 0.95 mm)
-    kuppen = repeat(polygon([[rs + mund, zb], [rs + mund, zl - kuppe], [rs + mund + kuppe_b, zl - kuppe], [rs + mund + kuppe_b, zb]], corner: [0, kuppe_r, kuppe_r, 0]) - circle(r: bogen - fm, center: [rs + m.raster + 0.4 mm - bogen, zb]), at: row(from: [0, 0], to: [(nf - 1) * m.raster, 0], count: nf))
-    // Haarnadelfeder: unten gerundet als Einführhilfe, oben flache Anlage, Ende weggebogen
-    federn = repeat(stroke([rs + m.raster + 0.4 mm, zl + fm + bogen + 1 mm], line([rs + m.raster + 0.4 mm, zl + fm + bogen]), arc([rs + mund + fm, zl + fm + bogen], center: [rs + m.raster + 0.4 mm - bogen, zl + fm + bogen], way: cw), line([rs + kontakt + fm + 0.33 mm, zl + 5.7 mm]), line([rs + kontakt + fm, zl + 9.4 mm]), line([rs + kontakt + fm + 0.4 mm, zl + 10.2 mm]), width: feder), at: row(from: [0, 0], to: [(nf - 1) * m.raster, 0], count: nf))
+    platte = polygon([[rs - 0.1 mm - m.schwalbe, zt - 0.1 mm], [ke + 0.1 mm + m.schwalbe, zt - 0.1 mm], [ke + 0.1 mm, zu], [rs - 0.1 mm, zu]])
+    erste = rect(m.rippe, zu + 0.5 mm - zl + 1.2 mm, center: [rs + m.rippe / 2, (zu + 0.5 mm + zl - 1.2 mm) / 2], corner: 0.95 mm)
+    rippen = repeat(rect(m.rippe, zu + 0.5 mm - za, center: [rs + m.raster + m.rippe / 2, (zu + 0.5 mm + za) / 2]), at: reihen)
+    kuppen = repeat(circle(r: ka, center: [rs + xa, za]) + polygon([[rs + txa, tza], [rs + xk, zk], [rs + xj, zj], [rs + m.raster + 0.5 mm, zj], [rs + m.raster + 0.5 mm, za], [rs + xa, za]]) - circle(r: ki, center: [rs + xi, zi]) - polygon([[rs + txi, tzi], [rs + xj, zj], [rs + xj, zj + 1 mm], [rs + m.raster, zj + 1 mm], [rs + m.raster, zi], [rs + xi, zi]]), at: reihen)
+    spitzen = repeat(polygon([[rs + (txa + xk) / 2, (tza + zk) / 2], [rs + xk, zk], [rs + kontakt - 0.077 mm, zl + 9.117 mm], [rs + kontakt + 1.38 mm, zl + 10.58 mm], [rs + kontakt + 1.947 mm, zl + 10.015 mm], [rs + kontakt + 0.753 mm, zl + 8.817 mm], [rs + xj, zj], [rs + (txi + xj) / 2, (tzi + zj) / 2]], corner: [0, 0, 2 mm, 0, 0, 2 mm, 0, 0]), at: reihen)
+    federn_hinten = repeat(polygon([[rs + xk, 2 * zs - zh - 5.637 mm], [rs + mund, zs + zo], [rs + mund, zu + 1 mm], [rs + m.raster + 0.5 mm, zu + 1 mm], [rs + m.raster + 0.5 mm, 2 * zs - zh - 5.763 mm], [rs + xj, 2 * zs - zh - 5.763 mm]]) - circle(r: ko, center: [rs + xo, zs + zo]) - polygon([[rs + txo, tzo], [rs + xj, 2 * zs - zh - 5.763 mm], [rs + xj, 2 * zs - zh - 6.763 mm], [rs + m.raster, 2 * zs - zh - 6.763 mm], [rs + m.raster, zs + zo], [rs + xo, zs + zo]]), at: reihen)
+    spitzen_hinten = repeat(polygon([[rs + (mund + xk) / 2, zs + (zo + m.rippen_h - m.platte - 0.1 mm - 5.637 mm) / 2], [rs + xk, 2 * zs - zh - 5.637 mm], [rs + kontakt - 0.077 mm, 2 * zs - zh - 9.117 mm], [rs + kontakt + 1.38 mm, 2 * zs - zh - 10.58 mm], [rs + kontakt + 1.947 mm, 2 * zs - zh - 10.015 mm], [rs + kontakt + 0.753 mm, 2 * zs - zh - 8.817 mm], [rs + xj, 2 * zs - zh - 5.763 mm], [rs + (txo + xj) / 2, (tzo + 2 * zs - zh - 5.763 mm) / 2]], corner: [0, 0, 2 mm, 0, 0, 2 mm, 0, 0]), at: reihen)
+    hinten = federn_hinten + spitzen_hinten - rect(400 mm, 100 mm, center: [0, weg - 50 mm])
+    rippenfuss = platte + erste + rippen + kuppen + spitzen + hinten
   }
   kamm = extrude(kamm_plan, m.rippen_l)
 

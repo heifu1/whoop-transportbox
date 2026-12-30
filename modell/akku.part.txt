@@ -9,39 +9,43 @@ part "Akkus" {
   param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
+  param etagen: count = 1 in 1..2 "Etagen im Akkuhalter (2 = doppelt so viele Akkus, höherer Deckel)"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
   param feder = 0.8 mm in 0.6..1.2 mm "Dicke der Federarme"
   param schraube_typ: count = 0 in 0..7 "Schraube (0 = M3 x 30, 1 = M3 x 20, 2 = M4 x 20, 3 = M4 x 30, 4 = M3 x 35, 5 = M4 x 35, 6 = M3 x 40, 7 = M4 x 40)"
   param kern_plus = -0.1 mm in -0.2..0.3 mm "Kernloch größer oder kleiner"
-  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
+  use m = part("masse.part", whoop_typ: whoop_typ, lader_typ: lader_typ, akku_typ: akku_typ, akku_anzahl: akku_anzahl, etagen: etagen, ersatz_breite: ersatz_breite, druckspiel: druckspiel, klemmung: klemmung, feder: feder, schraube_typ: schraube_typ, kern_plus: kern_plus)
   // why: ein Platz bleibt leer, damit man einen leeren Akku zum Merken umsetzen kann
   let belegt = m.plaetze - 1
-  mass belegt * m.akku_g
+  mass (m.etagen * m.plaetze - 1) * m.akku_g
   // Die Akkus liegen links an der Rippe, oben auf der Platte und hinten an der Scharnierwand. Der Stecker zeigt zum Verschluss
   let x0 = m.links + m.rippe_start + m.rippe + m.akku_d / 2
   let z0 = m.tiefe_o - m.platte - 0.1 mm - m.akku_h / 2
-  let reihe = row(from: [0, 0], to: [(belegt - 1) * m.raster, 0], count: belegt)
+  // Zweite Etage: hinten im Deckel ist jeder Platz belegt, vorn bleibt der eine frei. Bei einer Etage liegen beide Reihen aufeinander
+  let e2 = m.etagen - 1
+  let vorn = row(from: [0, -e2 * m.etage], to: [(belegt - 1) * m.raster, -e2 * m.etage], count: belegt)
+  let hinten = row(from: [0, 0], to: [(belegt - 1 + e2) * m.raster, 0], count: belegt + e2)
   let yh = m.innen_b / 2
   let spitze = 4 mm
   let kappe = 9 mm
-  sketch plan on xz(-yh) { zellen = repeat(rect(m.akku_d - 0.1 mm, m.akku_h, center: [x0, z0], corner: 0.8 mm), at: reihe) }
+  sketch plan on xz(-yh) { zellen = repeat(rect(m.akku_d - 0.1 mm, m.akku_h, center: [x0, z0], corner: 0.8 mm), at: hinten) + repeat(rect(m.akku_d - 0.1 mm, m.akku_h, center: [x0, z0], corner: 0.8 mm), at: vorn) }
   akkus = extrude(plan, m.akku_l - spitze - kappe)
   // Aufdruck auf beiden breiten Seiten: LAVA II grün, LAVA der ersten Reihe orange. Der falsche steckt schmal im Akku. Den genauen Aufdruck zeichnet die Webseite
   let alt = [0, 0, 0, 0, 0, 1, 1, 1, 1][akku_typ]
   let bg = [m.akku_d, m.akku_d - 1 mm][alt]
   let bo = [m.akku_d - 1 mm, m.akku_d][alt]
-  sketch gruen_plan on xz(0.6 mm - yh) { gruen = repeat(rect(bg, m.akku_h - 1.6 mm, center: [x0, z0]), at: reihe) }
+  sketch gruen_plan on xz(0.6 mm - yh) { gruen = repeat(rect(bg, m.akku_h - 1.6 mm, center: [x0, z0]), at: hinten) + repeat(rect(bg, m.akku_h - 1.6 mm, center: [x0, z0]), at: vorn) }
   gruen = extrude(gruen_plan, m.akku_l - spitze - kappe - 0.8 mm)
   color gruen "#b4e01e"
-  sketch orange_plan on xz(0.6 mm - yh) { orange = repeat(rect(bo, m.akku_h - 1.6 mm, center: [x0, z0]), at: reihe) }
+  sketch orange_plan on xz(0.6 mm - yh) { orange = repeat(rect(bo, m.akku_h - 1.6 mm, center: [x0, z0]), at: hinten) + repeat(rect(bo, m.akku_h - 1.6 mm, center: [x0, z0]), at: vorn) }
   orange = extrude(orange_plan, m.akku_l - spitze - kappe - 0.8 mm)
   color orange "#ee5a1c"
-  sketch kappe_plan on xz(m.akku_l - spitze - kappe - yh - 0.1 mm) { kappen = repeat(rect(m.akku_d - 0.3 mm, m.akku_h - 0.3 mm, center: [x0, z0], corner: 0.5 mm), at: reihe) }
+  sketch kappe_plan on xz(m.akku_l - spitze - kappe - yh - 0.1 mm) { kappen = repeat(rect(m.akku_d - 0.3 mm, m.akku_h - 0.3 mm, center: [x0, z0], corner: 0.5 mm), at: hinten) + repeat(rect(m.akku_d - 0.3 mm, m.akku_h - 0.3 mm, center: [x0, z0], corner: 0.5 mm), at: vorn) }
   kappen = extrude(kappe_plan, kappe + 0.1 mm)
   color kappen "#202325"
-  sketch spitze_plan on xz(m.akku_l - spitze - yh - 0.1 mm) { spitzen = repeat(rect(3.6 mm, 5 mm, center: [x0, z0 + m.akku_h / 2 - 3.5 mm], corner: 0.6 mm), at: reihe) }
+  sketch spitze_plan on xz(m.akku_l - spitze - yh - 0.1 mm) { spitzen = repeat(rect(3.6 mm, 5 mm, center: [x0, z0 + m.akku_h / 2 - 3.5 mm], corner: 0.6 mm), at: hinten) + repeat(rect(3.6 mm, 5 mm, center: [x0, z0 + m.akku_h / 2 - 3.5 mm], corner: 0.6 mm), at: vorn) }
   spitzen = extrude(spitze_plan, spitze + 0.1 mm)
   color spitzen "#2c3033"
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])

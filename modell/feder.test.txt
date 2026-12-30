@@ -1,6 +1,6 @@
 {
  "title": "Federarme belasten",
- "format": "5.160",
+ "format": "5.161",
  "target": 1.5,
  "body": "akkueinsatz",
  "inputs": [
@@ -9,14 +9,14 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d1w8ret12166136261;axis=z;parts=6q1vw,1,1 7o5xs,1,1 dd63a,1,0 dyast,1,0 e7yhw,1,0 ngvc0,1,0 oo6jw,1,0 pdfce,1,0 sk1gb,1,1 xdqrp,3,0;6q1vw:contact=-66.8,11.6,-66.8,11.6 -8,22,-8,22 7,19.9,7,19.9;7o5xs:contact=-66.8,11.6,-63.8,5 -8,22,-8,22 7,19.9,7,17.9;sk1gb:contact=-66.8,11.6,-15.7,11.6 -8,22,-8,22 7,19.9,7,15;6q1vw:material=PETG;main.klemmung @ main.klemmung:mm1:0.5 @ main.klemmung=0.5;main.feder^3 @ main.feder:mm1:0.8 @ main.feder^3=0.512;6q1vw:layout=16400,0,0,1.5,9,78.4,30,12.9;7o5xs:layout=4820,0,-29.4,7,11.9,78.4,30,12.9;#=1r1e07z",
+  "loads": "source=d6m4yyw2166136261;axis=z;parts=1o2bh,1,0 6q1vw,1,1 7o5xs,1,1 dd63a,2,0 dyast,1,0 e7yhw,1,0 l27ko,1,0 ngvc0,1,0 oo6jw,1,0 pdfce,1,1 sk1gb,1,1 xdqrp,3,0;6q1vw:contact=-67.2,11.8,-67.2,11.8 -5.5,24.5,-5.5,24.5 5.5,19.9,5.5,19.9;7o5xs:contact=-67.2,11.8,-64.2,-7.4 -5.5,24.5,-5.5,24.5 5.5,19.9,5.9,17.9;pdfce:contact=-67.2,11.8,-67.2,11.8 -5.5,24.5,-5.5,24.5 5.5,19.9,5.5,5.5;sk1gb:contact=-67.2,11.8,-15.3,11.8 -5.5,24.5,-5.5,24.5 5.5,19.9,5.5,15.5;6q1vw:material=PETG;main.klemmung @ main.klemmung:mm1:0.6 @ main.klemmung=0.6;main.feder^3 @ main.feder:mm1:0.8 @ main.feder^3=0.512;6q1vw:layout=16900,0,0,1.5,9,79,30,14.4;7o5xs:layout=3980,0,-35.8,7,11.9,79,30,14.4;#=1dbcrdg",
   "touches": "0=1;0:6q1vw=1;1=1;1:6q1vw=1;1:7o5xs=1",
   "strength": "formed=",
-  "answer": "source=d1w8ret12166136261;axis=z;solid=3442908755;strength=4138600558;up=[0,0,1];asked=1214916248;seconds=52"
+  "answer": "source=d6m4yyw2166136261;axis=z;solid=754971773;strength=4138600558;up=[0,0,1];asked=948286636;seconds=16"
  },
  "partBox": [
-  [-66.8,-8,7],
-  [11.6,22,19.9]
+  [-67.2,-5.5,5.49],
+  [11.8,24.5,19.9]
  ],
  "partUp": [0,0,1],
  "down": [0,0,-1],
@@ -25,7 +25,7 @@
   {
    "name": "Platte im Deckel",
    "faces": [
-    "kamm flat [0,0,1] from [-66.8,-8,19.9] to [11.6,22,19.9] 0t7z-lpm3-100-@qbkc"
+    "kamm flat [0,0,1] from [-67.2,-5.5,19.9] to [11.8,24.5,19.9] 0t7z-lpm3-100-@qbkc"
    ]
   }
  ],
@@ -33,9 +33,9 @@
   {
    "name": "Dicker Akku",
    "faces": [
-    "kamm flat [-1,0,-0.09] from [-32.71,-8,12.64] to [-32.37,22,16.48] 0t7z-ct13-100-74yd-6ft9-@quh9"
+    "kamm flat [-0.99,0,-0.12] from [-32.96,-5.5,12.64] to [-32.67,24.5,15.16] 0t7z-ct13-101-g51b-6gts-@n9au"
    ],
-   "force": ["7.6 N",0,0]
+   "force": ["12 N",0,0]
   }
  ]
 }

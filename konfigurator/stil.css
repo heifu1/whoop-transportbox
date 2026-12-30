@@ -92,7 +92,8 @@ label:has(:focus-visible) { outline: 3px solid var(--blau); outline-offset: 3px;
 .karten.arten label { padding: 12px 8px 13px; }
 .regler, .zeile { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 44px; color: var(--leise); }
 .regler { margin-top: 10px; }
-#einsatzwahl { margin-top: 8px; }
+#einsatzwahl, #doppeltwahl { margin-top: 8px; }
+#doppeltwahl span { flex: 1; }
 #einsatzwahl span { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 #einsatzwahl small { font-size: 13px; white-space: nowrap; opacity: .8; }
 .regler input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--blau); cursor: pointer; }

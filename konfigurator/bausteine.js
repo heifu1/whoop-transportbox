@@ -38,6 +38,10 @@
     const a = einAkku(netz), d = a.max[0] + .2, l = a.max[1];
     return setze(Array.from({ length: anzahl }, (_, i) => [a, [ort[0] + (i - anzahl / 2) * d + .1, ort[1] - l / 2, ort[2]]]));
   }
+  // Zwei Etagen im Akkuhalter: hinten im tieferen Deckel sind alle Faecher belegt, vorn bleibt eins frei. etagen: { mehr, etage }, siehe PARAMETER.md
+  function zweiReihen(netz, [x, y, z], { mehr, etage }, plaetze) {
+    return { akkus: setze([[netz, [x, y, z + mehr - etage]]]), akkus_hinten: setze([[netz, [x, y, z + mehr]], [einAkku(netz), [x + (plaetze - 1) * 12.5, y, z + mehr]]]) };
+  }
   // Drucklage: welche Seite auf dem Bett liegt
   const LAGE = { deckel: ([x, y, z]) => [x, -y, -z], fachdeckel: ([x, y, z]) => [x, -y, -z], /* fachdeckel_unten liegt schon richtig */ whoopeinsatz: ([x, y, z]) => [x, -y, -z], akkueinsatz: ([x, y, z]) => [x, -z, y], verschluss: ([x, y, z]) => [y, z, x] };
   // Binaere STL, mittig ueber dem Nullpunkt und mit der Unterseite auf z = 0
@@ -84,18 +88,18 @@
   // Alle Netze einer Box in geschlossener Lage: { unterteil, deckel, ..., schraube }
   // mitEinsatz legt den Einsatz in die grosse Mulde und den Air65 hinein. Der fuer den Meteor hat einen Boden und druckt aufrecht
   // praegung(Netz des Deckels) setzt ein eigenes Logo ein und liefert { deckel, einlage }, siehe logo.js
-  // Breitere Boxen haben mehr Akkufaecher (plaetze), eins davon bleibt frei
+  // Breitere Boxen haben mehr Akkufaecher (plaetze), eins davon bleibt frei. b.etagen: zwei Etagen, dann ist b.hoch schon die Hoehe des tieferen Deckels
   async function box(basis, b, s, akku, halter, mitEinsatz, praegung) {
     const holen = async (datei, name) => { const m = await lade(basis + datei); return name ? m.get(name) : m.values().next().value; };
     const [satz, tray, whoop, lader, zellen, einsatz, ...k] = await Promise.all([lade(basis + s.datei), mitEinsatz && holen(b.einsatz.teil), holen(`drohnen/${mitEinsatz ? 'air65' : b.drohne}.glb`), !b.vorrat && holen(`ladegeraete/${b.ladegeraet}.glb`), holen(`akkus/${akku}${b.plaetze > 6 ? '-' + (b.plaetze - 1) : ''}.glb`), holen(halter), ...['unterteil', 'deckel', 'fachdeckel', 'fachdeckel_unten'].filter(n => b.teile[n]).map(n => holen(b.teile[n]))]);
-    const p = praegung && praegung(k[1]), [x, y] = b.anker, hinten = [x, y, 0], vorn = [0, -y, 0], paar = n => [[satz.get(n), hinten], [satz.get(n), hinten, true]];
+    const p = praegung && praegung(k[1]), [x, y] = b.anker, hinten = [x, y, 0], vorn = [0, -y, 0], halterort = [b.platz.akkueinsatz[0], b.platz.akkueinsatz[1], b.platz.akkueinsatz[2] + (b.etagen ? b.etagen.mehr : 0) - einsatz.max[2]], paar = n => [[satz.get(n), hinten], [satz.get(n), hinten, true]];
     return {
       unterteil: setze([[k[0]], ...paar('unterteil-hinten-' + b.tief), [satz.get('unterteil-vorn-' + b.tief), vorn]]),
       // halb: halbe Breite und Tiefe ohne Scharnier- und Verschlussbloecke, fuer die Sticker
       deckel: { halb: k[1].max.slice(0, 2), ...setze([[p ? p.deckel : k[1]], ...paar('deckel-hinten-' + b.hoch), [satz.get('deckel-vorn'), vorn]]) },
-      verschluss: setze([[satz.get('verschluss'), vorn]]), akkueinsatz: setze([[einsatz, b.platz.akkueinsatz]]), fachdeckel: k[2], ...(k[3] ? { fachdeckel_unten: k[3] } : {}),
+      verschluss: setze([[satz.get('verschluss'), vorn]]), akkueinsatz: setze([[einsatz, halterort]]), fachdeckel: k[2], ...(k[3] ? { fachdeckel_unten: k[3] } : {}),
       ...(tray ? { whoopeinsatz: { ...setze([[tray, b.einsatz.platz]]), aufrecht: b.einsatz.aufrecht } } : {}),
-      whoop: setze([[whoop, tray ? b.einsatz.drohne : b.platz.whoop]]), ...(b.vorrat ? { vorrat: vorrat(zellen, b.vorrat) } : { ladegeraet: setze([[lader, b.platz.ladegeraet]]) }), akkus: setze([[zellen, b.platz.akkus[akku]]]),
+      whoop: setze([[whoop, tray ? b.einsatz.drohne : b.platz.whoop]]), ...(b.vorrat ? { vorrat: vorrat(zellen, b.vorrat) } : { ladegeraet: setze([[lader, b.platz.ladegeraet]]) }), ...(b.etagen ? zweiReihen(zellen, b.platz.akkus[akku], b.etagen, b.plaetze) : { akkus: setze([[zellen, b.platz.akkus[akku]]]) }),
       schrauben: setze([...paar('schraube-hinten'), [satz.get('schraube-vorn'), vorn]]), ...(p && p.einlage ? { logo: p.einlage } : {}),
     };
   }

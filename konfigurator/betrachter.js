@@ -57,7 +57,7 @@ void main(){
   vec3 c = grund * (himmel + d * vec3(.95, .92, .86)) + vec3(glanz) * pow(max(dot(n, h), 0.), 28.) * d + vec3(.03) * pow(1. - max(dot(n, v), 0.), 4.);
   aus = vec4(mix(12.92 * c, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.) * deckung;
 }`;
-  const DECKEL = ['deckel', 'logo', 'akkueinsatz', 'akkus', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus', 'vorrat'], AKKUS = ['akkus', 'vorrat'];
+  const DECKEL = ['deckel', 'logo', 'akkueinsatz', 'akkus', 'akkus_hinten', 'fachdeckel'], INHALT = ['whoop', 'ladegeraet', 'akkus', 'akkus_hinten', 'vorrat'], AKKUS = ['akkus', 'akkus_hinten', 'vorrat'];
   const BOX = ['unterteil', 'deckel'], TEILE = ['verschluss', 'akkueinsatz', 'fachdeckel', 'fachdeckel_unten', 'whoopeinsatz'];
   const FOV = .5, AUF = 1.88, RIEGEL_AUF = 1.75, FACH_AUF = 1.9, BODEN = 330;
 

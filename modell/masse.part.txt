@@ -8,6 +8,7 @@ part "Maße" {
   param lader_typ: count = 0 in 0..5 "Ladegerät (0 = BETAFPV, 1 = VIFLY WhoopStor 3, 2 = ISDT E625, 3 = GEPRC W63, 4 = BETAFPV HexaCharger Pro, 5 = keins, dafür Akkufach)"
   param akku_typ: count = 2 in 0..8 "Akku (Nummer aus der Akkuliste)"
   param akku_anzahl: count = 6 in 4..10 "Akkufächer, mindestens"
+  param etagen: count = 1 in 1..2 "Etagen im Akkuhalter (2 = doppelt so viele Akkus, höherer Deckel)"
   param ersatz_breite = 31 mm in 22..60 mm "Ersatzteilfach, Mindestbreite"
   param druckspiel = 0.2 mm in 0.1..0.4 mm "Druckspiel je Seite"
   param klemmung = 0.6 mm in 0..1 mm "Klemmung der Akkus"
@@ -94,7 +95,10 @@ part "Maße" {
   let innen_l = max(whoop_x + fach / 2 + rand, whoop_x + canopy_b / 2 + canopy_spiel + ersatz_breite)
   let innen_b = max(84 mm, fach + 0.74 mm, lader_l0 + 4 mm, max(akku_l, g.fach_laenge[whoop_typ]) + 14 mm)
   let tiefe_u = max(whoop_t, lader_t)
-  let tiefe_o = max(20 mm, canopy_h + 3 mm, fach_h + platte + 3 mm)
+  // Zweite Etage im Akkuhalter: der Deckel wird um eine Akkuhöhe tiefer, das Unterteil bleibt gleich
+  // why: 0,1 mm Luft zwischen den Akkus, wie in der zweistöckigen Version des Nutzers. Tiefer nach dem höchsten passenden Akku, damit ein Deckel für alle reicht
+  let etage = akku_h + 0.1 mm
+  let tiefe_o = max(20 mm, canopy_h + 3 mm, fach_h + platte + 3 mm) + (etagen - 1) * (fach_h + 0.1 mm)
   let ersatz_x = whoop_x + canopy_b / 2 + canopy_spiel
 
   // Das Ladegerät liegt immer gleich nah an der Kabelöffnung

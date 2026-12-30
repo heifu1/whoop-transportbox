@@ -114,7 +114,11 @@ for (let d = 0; d < drohnen.length; d++) for (let l = 0; l < lader.length; l++) 
 // Air65 im Einsatz der Boxen von Air75 und Meteor75, dazu alle Akkus des Air65 in deren Deckel. Jede Box hat ihren Einsatz: Koerper im Modell, Datei, aufrecht gedruckt
 const einsaetze = { 1: ['whoopeinsatz', 'einsatz/air65.glb', false], 2: ['meteoreinsatz', 'einsatz/air65-meteor75pro2.glb', true] };
 for (let l = 0; l < lader.length; l++) for (const a of passt[0]) for (const d in einsaetze) jobs.push({ d: +d, l, a, s: 0, einsatz: 1 });
-for (const j of jobs) j.id = '' + j.d + j.l + j.a + j.s + (j.pose ? 'offen' : '') + (j.einsatz ? 'einsatz' : '');
+// Zwei Etagen im Akkuhalter: jede Box bekommt einen zweiten, tieferen Deckel. Schrauben und Halter braucht es nur je Deckelhoehe, Akku und Fachzahl einmal, der Rest wird nachgerechnet
+for (let d = 0; d < drohnen.length; d++) if (!(d in GLEICH)) for (let l = 0; l < lader.length; l++) jobs.push({ d, l, a: passt[d][0], s: 0, e: 2 });
+for (const d of [0, 1]) for (let s = 1; s < schrauben.length; s++) jobs.push({ d, l: 0, a: passt[d][0], s, e: 2 });
+for (const l of [0, 2]) for (const a of [2, 3, 8]) jobs.push({ d: 1, l, a, s: 0, e: 2 });
+for (const j of jobs) j.id = '' + j.d + j.l + j.a + j.s + (j.pose ? 'offen' : '') + (j.einsatz ? 'einsatz' : '') + (j.e ? 'etagen' : '');
 // --ohne-bau nimmt alle vorhandenen Bauten, --nur-neue baut nur, was noch fehlt. Beides nur, wenn sich am Modell nichts daran geaendert hat
 const fertig = process.argv.includes('--ohne-bau'), nurNeue = process.argv.includes('--nur-neue');
 const build = j => new Promise((ok, no) => {
@@ -122,7 +126,7 @@ const build = j => new Promise((ok, no) => {
   const dir = path.join(W, j.id, 'project'), f = path.join(W, j.id + '.json'); mk(dir);
   for (const x of fs.readdirSync(src)) if (/\.(part|asm)\.txt$|^design\.json$|^manifest\.txt$/.test(x)) fs.copyFileSync(path.join(src, x), path.join(dir, x));
   const m = path.join(dir, 'main.asm.txt'); let t = fs.readFileSync(m, 'utf8');
-  for (const [n, v] of [['whoop_typ', j.d], ['lader_typ', j.l], ['akku_typ', j.a], ['schraube_typ', j.s], ['mit_einsatz', j.einsatz || 0]]) { const re = new RegExp('(param ' + n + ': count = )\\d+'); if (!re.test(t)) throw new Error(n); t = t.replace(re, '$1' + v); }
+  for (const [n, v] of [['whoop_typ', j.d], ['lader_typ', j.l], ['akku_typ', j.a], ['schraube_typ', j.s], ['mit_einsatz', j.einsatz || 0], ['etagen', j.e || 1]]) { const re = new RegExp('(param ' + n + ': count = )\\d+'); if (!re.test(t)) throw new Error(n); t = t.replace(re, '$1' + v); }
   fs.writeFileSync(m, t); trennen(dir); if (fs.existsSync(f)) fs.unlinkSync(f);
   const c = spawn(process.execPath, [path.join(S, 'cad.cjs'), path.join(S, 'cad-e15f'), dir, '--built', f, ...(j.pose ? ['--pose', j.pose] : [])]); let o = ''; c.stdout.on('data', x => o += x); c.stderr.on('data', x => o += x);
   c.on('close', () => { const e = o.split(/\r?\n/).filter(l => /^ERROR|Fault found/.test(l)); if (!fs.existsSync(f) || e.length) return no(new Error(j.id + ' ' + (e[0] || o.slice(-400)))); ok(f); });
@@ -137,17 +141,38 @@ const groesse = s => s.hi.map((h, k) => h - s.lo[k]);
 function einmal(m, s) { const a = m.get(s.name); if (!a) { m.set(s.name, s); return true; } const g = groesse(s), h = groesse(a); if (g.some((x, k) => Math.abs(x - h[k]) > .1 || Math.abs(s.lo[k] - a.lo[k]) > .1)) throw new Error('Stueck nicht ueberall gleich: ' + s.name + ' ' + r3(g) + ' / ' + r3(h)); return false; }
 // Stueck mit der unteren Ecke im Nullpunkt, dazu sein Platz in dieser Box
 function versetzt(rel, b, welt = true) { const roh = stueck(b, 'netz', { welt }), s = stueck(b, 'netz', { welt, anker: roh.lo }); s.name = rel; if (einmal(bekannt, s)) { const name = rel.split('/').pop(); put(rel, glb([{ ...s, name }])); } return r3(roh.lo); }
+// Der Halter haengt an seiner Oberseite: die ist bei jedem Akku gleich hoch, die Kuppen reichen je nach Akkudicke verschieden tief
+function halterplatz(rel, b) { const g = box(tris(body(b, 'akkueinsatz'), true)), [x, y] = versetzt(rel, body(b, 'akkueinsatz')); return r3([x, y, g.hi[2]]); }
 function geraet(ordner, id, name, extra, ts, az, el) { return { id, name, ...extra, masse_modell: box(ts).size, ...(az === undefined ? {} : { bild: put(`${ordner}/${id}.png`, render(ts, az, el)) }) }; }
 const dicke = a => a.masse_modell[2].toFixed(1).replace('.', '-');
 // Faecher im Halter: mindestens 6, mehr wo die Box breit genug ist (plaetze in masse.part.txt). Zahl aus der Breite des Halters: 12,5 mm je Fach, dazu Rippe und zwei Schwalbenschwaenze. Ein Fach bleibt frei
 const faecher = b => { const g = box(tris(body(b, 'akkueinsatz'), true)).size[0], n = Math.round((g - 4) / 12.5); if (Math.abs(g - 4 - n * 12.5) > .1) throw new Error('Halter unerwartet breit: ' + g); return n; };
 const halterdatei = (a, n) => `halter/akku-${dicke(a)}mm${n > 6 ? '-' + n : ''}.glb`, akkudatei = (id, n) => `akkus/${id}${n > 6 ? '-' + (n - 1) : ''}.glb`;
+// Halter fuer zwei Etagen: haengt auch an der Hoehe des Akkus
+const doppelhalter = (a, n) => `halter/doppelt-${[a.masse_modell[2], a.masse_modell[0]].map(x => String(x).replace('.', '-')).join('x')}mm${n > 6 ? '-' + n : ''}.glb`;
+// Zweite Etage: tieferer Deckel dieser Box, dazu Scharnierbloecke fuer seine Hoehe. Die Webseite rechnet: Deckel um mehr hoeher, vordere Akkus eine etage tiefer als die hinteren
+function auswertenEtagen(j, b) {
+  const [D, L, A] = [drohnen[j.d][0], lader[j.l][0], akkus[j.a][0]], e = daten.boxen.find(x => x.id === `${D}-${L}`), AK = daten.akkus[j.a], d = stueck(body(b, 'deckel'), 'deckel'), hoch = +d.hi[2].toFixed(1), mehr = +(hoch - e.hoch).toFixed(1);
+  const gleich = (a, b, was) => { if (Math.abs(a - b) > .06) throw new Error(`${was}: ${a} statt ${b}`); };
+  if (faecher(b) !== e.plaetze) throw new Error('andere Fachzahl');
+  if (!e.etagen) { d.name = `boxen/${e.id}/deckel-doppelt.glb`; e.etagen = { deckel: put(d.name, glb([{ ...d, name: 'deckel-doppelt' }])), hoch, mehr }; for (const z in GLEICH) if (GLEICH[z] === j.d) daten.boxen.find(x => x.id === `${drohnen[z][0]}-${L}`).etagen = e.etagen; }
+  gleich(hoch, e.etagen.hoch, 'Deckelhoehe');
+  const datei = doppelhalter(AK, e.plaetze), ort = halterplatz(datei, b), k = box(tris(body(b, 'akkus'), true)), alt = e.platz.akkus[A];
+  gleich(ort[0], e.platz.akkueinsatz[0], 'Halter x'); gleich(ort[1], e.platz.akkueinsatz[1], 'Halter y'); gleich(ort[2], e.platz.akkueinsatz[2] + mehr, 'Halter oben');
+  if (alt) { gleich(k.lo[0], alt[0], 'Akkus x'); gleich(k.lo[1], alt[1], 'Akkus y'); gleich(k.lo[2], alt[2] + mehr - AK.etage, 'Akkus unten'); } gleich(k.size[0], (e.plaetze - 1) * 12.5 + AK.masse_modell[2], 'Akkus breit');
+  if (j.a === passt[j.d][0]) {
+    gleich(box(['unterteil', 'unterteil_bloecke', 'deckel', 'deckel_bloecke', 'verschluss', 'akkueinsatz', 'fachdeckel', 'schraube_links', 'schraube_rechts', 'schraube_vorn'].flatMap(n => tris(body(b, n), true))).size[2], e.aussen[schrauben[j.s][0]][2] + mehr, 'Aussenhoehe');
+    const [sm, y] = e.anker, h = { anker: [sm, y, 0], wahl: c => c[1] > 0 && c[0] < 0 }, vo = { anker: [0, -y, 0], wahl: c => c[1] < 0 }, O = body(b, 'deckel_bloecke');
+    for (const s of [stueck(O, 'deckel-hinten-' + hoch, h), stueck(O, 'deckel-vorn', vo), stueck(body(b, 'verschluss'), 'verschluss', vo)]) einmal(saetze[j.s], s);
+  }
+}
 function auswerten(j, f) {
   const b = JSON.parse(fs.readFileSync(f));
   if (j.d in GLEICH) for (const x of [...b.bodies, ...Object.values(b.shapes).flatMap(s => s.faces)]) if (x.color) x.color = O4(x.color);
   const D = drohnen[j.d][0], L = lader[j.l][0], A = akkus[j.a][0], v = `${D}-${L}`, alles = (...l) => l.flat().flatMap(n => tris(body(b, n), true)), a0 = j.a === passt[j.d][0], alleTeile = fach2(j) ? [...teile, 'fachdeckel_unten'] : teile;
+  if (j.e) return auswertenEtagen(j, b);
   if (j.einsatz) {
-    const e = daten.boxen.find(x => x.id === v), halter = versetzt(halterdatei(daten.akkus[j.a], faecher(b)), body(b, 'akkueinsatz')); if (halter.join() !== e.platz.akkueinsatz.join()) throw new Error('Halter sitzt anders');
+    const e = daten.boxen.find(x => x.id === v), halter = halterplatz(halterdatei(daten.akkus[j.a], faecher(b)), b); if (halter.some((x, k) => Math.abs(x - e.platz.akkueinsatz[k]) > .001)) throw new Error('Halter sitzt anders');
 const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.split('#')[1] === teil);
     e.einsatz = { teil: datei, platz: versetzt(datei, body(b, teil)), drohne: versetzt(`drohnen/${drohnen[0][0]}.glb`, body(b, 'whoop')), ...(aufrecht ? { aufrecht } : {}) };
     e.platz.akkus[A] = versetzt(akkudatei(A, faecher(b)), body(b, 'akkus')); daten.druck.whoopeinsatz = q.print || {};
@@ -178,7 +203,7 @@ const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.spli
   e.platz.whoop = versetzt(`drohnen/${D}.glb`, body(b, 'whoop')); if (j.l !== AKKUFACH) e.platz.ladegeraet = versetzt(`ladegeraete/${L}.glb`, body(b, 'ladegeraet'));
   // Mitte und Boden des Akkufachs, dazu die linke Innenwand. Die Akkus darin setzt die Webseite aus dem Netz des gewaehlten Akkus zusammen
   else if (!e.vorrat) { const g = box(tris(body(b, 'ladegeraet'), true)); e.vorrat = { anzahl: VORRAT, ort: r3([(g.lo[0] + g.hi[0]) / 2, (g.lo[1] + g.hi[1]) / 2, g.lo[2]]), wand: +(u.lo[0] + 6.3).toFixed(2) }; }
-  e.platz.akkus[A] = versetzt(akkudatei(A, faecher(b)), body(b, 'akkus')); e.platz.akkueinsatz = versetzt(halterdatei(AK, e.plaetze), body(b, 'akkueinsatz'));
+  e.platz.akkus[A] = versetzt(akkudatei(A, faecher(b)), body(b, 'akkus')); const hp = halterplatz(halterdatei(AK, e.plaetze), b); if (e.platz.akkueinsatz && hp.some((x, k) => Math.abs(x - e.platz.akkueinsatz[k]) > .001)) throw new Error('Halter sitzt anders ' + hp); e.platz.akkueinsatz = hp;
   // Der Schraubensatz: linkes Scharnier zum Anker, Verschluss zur vorderen Wand. Das rechte Scharnier spiegelt die Webseite
   if (a0) {
     e.aussen[schrauben[j.s][0]] = box(alles(teile, schr)).size;
@@ -194,6 +219,8 @@ const [teil, datei, aufrecht] = einsaetze[j.d], q = b.bodies.find(x => x.id.spli
   await Promise.all([0, 1, 2, 3, 4].map(async () => { while (i < jobs.length) { const j = jobs[i++]; try { res.set(j, await build(j)); } catch (e) { fehler.push(e.message); } } }));
   for (const j of jobs) if (res.has(j)) try { auswerten(j, res.get(j)); } catch (e) { fehler.push(j.id + ' ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
   schrauben.forEach(([id], k) => put(`schrauben/${id}.glb`, glb([...saetze[k].values()])));
+  // Akkus stehen 0,1 mm auseinander. Halter fuer zwei Etagen gibt es mit sechs und mit sieben Faechern (-7)
+  for (const a of daten.akkus) { a.etage = +(a.masse_modell[0] + .1).toFixed(1); a.doppelhalter = doppelhalter(a, 6); for (const n of [6, 7]) if (!fs.existsSync(path.join(OUT, doppelhalter(a, n)))) fehler.push('fehlt: ' + doppelhalter(a, n)); }
   daten.drohnen.sort((a, b) => REIHE.indexOf(a.id) - REIHE.indexOf(b.id));
   fs.writeFileSync(path.join(OUT, 'daten.json'), JSON.stringify(daten, null, 1));
   let gr = 0, nr = 0; const lauf = d => { for (const x of fs.readdirSync(d, { withFileTypes: true })) x.isDirectory() ? lauf(path.join(d, x.name)) : (nr++, gr += fs.statSync(path.join(d, x.name)).size); }; lauf(OUT);
