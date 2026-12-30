@@ -2,7 +2,8 @@ partdown 3
 part "Deckel" {
   material "PETG"
   color "#3f5a63"
-  made by print(walls: 4, infill: 20, supports: false)
+  // why: mit 30 % Füllung hält auch das Dach den Zug am Haken aus, mit 20 % war es die schwächste Stelle
+  made by print(walls: 4, infill: 30, supports: false)
   or made by print(process: "SLS"), material "PA12"
   or made by print(walls: 4, infill: 25), material "ABS"
   // Eingaben, von der Baugruppe durchgereicht. Alle Maße kommen aus masse.part
@@ -143,13 +144,21 @@ part "Deckel" {
   wangenkanten = fillet(edges(near: [-w1 - m.lager_b, yv - 2 mm, 4 mm]) + edges(near: [w1 + m.lager_b, yv - 2 mm, 4 mm]), 1 mm)
   sketch bruecke_plan on yz(-w1 - 2 mm) { stab = polygon([[yv - 2 mm, 0.6 mm], [yv + 2 mm, 0.6 mm], [yv + 2 mm, m.bruecke_z - 0.8 mm], [yv + 1.2 mm, m.bruecke_z], [yv - 1.2 mm, m.bruecke_z], [yv - 2 mm, m.bruecke_z - 0.8 mm]]) }
   bruecke = extrude(bruecke_plan, 2 * w1 + 4 mm)
-  // why: 45-Grad-Schrägen von den Wangen zur Brücke, so bleiben nur gut 9 mm frei zu drucken
   let bz = m.bruecke_z
-  sketch schraegen_plan on xz(-yv - 1.2 mm) {
-    links = polygon([[-w1 - 1 mm, bz + m.raste_h], [-w1, bz + m.raste_h], [-w1 + m.raste_h + 0.5 mm, bz - 0.5 mm], [-w1 - 1 mm, bz - 0.5 mm]])
-    rechts = polygon([[w1 + 1 mm, bz + m.raste_h], [w1, bz + m.raste_h], [w1 - m.raste_h - 0.5 mm, bz - 0.5 mm], [w1 + 1 mm, bz - 0.5 mm]])
+  // why: die Brücke hing nur an ihren Enden und riss dort zwischen den Schichten. Der Steg zur Wand liegt in der Schichtebene und trägt die Last des Hakens.
+  // Über ihm bleibt Platz für die Hakennase, die kleine Schräge an der Wand nimmt der Kehle die Spannung
+  sketch steg_plan on yz(-w1 - 1 mm) { steg = polygon([[yv + 1 mm, 0.6 mm], [m.anbau_v + m.einsteck, 0.6 mm], [m.anbau_v + m.einsteck, bz - 0.1 mm], [m.anbau_v, bz - 0.1 mm], [m.anbau_v - 1.1 mm, bz - 1.2 mm], [yv + 1 mm, bz - 1.2 mm]]) }
+  steg = extrude(steg_plan, 2 * w1 + 2 mm)
+  // why: 45-Grad-Schrägen von den Wangen zur Brücke, so bleiben nur gut 9 mm frei zu drucken. Sie reichen bis in die Wand, schmale Schrägen rissen an der Wange ab
+  let rh = m.raste_h
+  sketch schraegen_plan on xz(-m.anbau_v - m.einsteck) {
+    links = polygon([[-w1 - 1 mm, bz + rh], [-w1, bz + rh], [-w1 + rh + 1.3 mm, bz - 1.3 mm], [-w1 - 1 mm, bz - 1.3 mm]])
+    rechts = polygon([[w1 + 1 mm, bz + rh], [w1, bz + rh], [w1 - rh - 1.3 mm, bz - 1.3 mm], [w1 + 1 mm, bz - 1.3 mm]])
   }
-  schraegen = extrude(schraegen_plan, 2.4 mm)
+  schraegen = extrude(schraegen_plan, m.anbau_v + m.einsteck - yv + 2 mm)
+  // Die Rundung vorn an den Wangen läuft über die Schrägen weiter, sonst bleibt dort eine Stufe stehen (Wunsch des Nutzers)
+  sketch schraegenrundung_plan on yz(w1 + 1.5 mm) { ecke = polygon([[yv - 3 mm, 7 mm], [yv - 1 mm, 7 mm], [yv - 1 mm, 10.5 mm], [yv - 3 mm, 10.5 mm]]) - wangen_profil() }
+  schraegenrundung = cut(schraegenrundung_plan, depth: 2 * w1 + 3 mm)
 
   frame null = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame scharnier = place(origin: [0, ya, 0], z: [-1, 0, 0], x: [0, 1, 0])

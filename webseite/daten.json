@@ -5341,7 +5341,7 @@
   },
   "deckel": {
    "walls": 4,
-   "infill": 20
+   "infill": 30
   },
   "verschluss": {
    "walls": 5,
